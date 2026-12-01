@@ -74,7 +74,7 @@ A `Theory` is append-only. Each operation checks that the name is fresh.
 | `new_basic_type_definition(op, abs, rep, th)` | from `th = (∅ ⊢_P φ x)`, declares `op` with arity `k`, plus `abs : ρ → (ᾱ)op` and `rep : (ᾱ)op → ρ`. Returns `⊢_P abs (rep a) = a` and `⊢_P φ r = (rep (abs r) = r)` | fresh names (and pairwise distinct); `th` has no hypotheses; `φ` has **no free variables**; `ᾱ` = the type variables of `φ`, sorted, `k = |ᾱ|`; `ρ` = the domain type of `φ` |
 | `new_postulate(n, p)` | returns `⊢_{n} p` | fresh name; `p : bool`, well-formed |
 
-Postulates are the only non-conservative operation. They exist for the foundational axioms (`ETA_AX`, `SELECT_AX`, `INFINITY_AX`, declared by the library once the needed constants are defined) and nothing else. Domain premises (Kant's, frame conditions, bridge principles) are **hypotheses**, never postulates (ADR 0006, AGENTS.md §4).
+Postulates are the only non-conservative operation. They exist for the foundational axioms (`EXCLUDED_MIDDLE` per ADR 0012; `ETA_AX`, `SELECT_AX`, `INFINITY_AX` once a proof needs them; all declared by the library once the needed constants are defined) and nothing else. Domain premises (Kant's, frame conditions, bridge principles) are **hypotheses**, never postulates (ADR 0006, AGENTS.md §4).
 
 ## 6. Reporting
 

@@ -11,8 +11,11 @@
 //! - `\x : ty. body` is an abstraction (`λ` also accepted). Binders extend as
 //!   far right as possible.
 //! - Application is juxtaposition, left-associative, tighter than any operator.
-//! - Operators come from a [`Notation`] table; `=` is built in (precedence 10,
-//!   non-associative).
+//! - Operators come from a [`Notation`] table; `=` is built in (precedence 40,
+//!   non-associative). It binds tighter than the connectives, as in ordinary
+//!   mathematics: `x = T \/ x = F` is `(x = T) \/ (x = F)`. (HOL Light ranks `=`
+//!   below `/\` because it doubles as "iff"; argument texts mostly compare
+//!   individuals, so we do not.)
 //! - Inside a binder for `x : T`, writing the free variable `(x : T)` is an
 //!   error (it would be captured); the printer never produces it.
 //!
@@ -47,7 +50,7 @@ pub struct Notation {
 impl Default for Notation {
     fn default() -> Self {
         Notation {
-            infix: vec![("=".into(), "=".into(), 10, Assoc::None)],
+            infix: vec![("=".into(), "=".into(), 40, Assoc::None)],
             prefix: Vec::new(),
             binders: Vec::new(),
         }

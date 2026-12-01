@@ -4,10 +4,10 @@ This is the single source of truth for "what next". Milestones run in order unle
 
 ## Current focus
 
-**M1: Trusted kernel.** Next task: write `docs/kernel/spec.md`.
+**M2/M3: core library and assumption audit.** M1 is done (except the OpenTheory trace). Kernel-certified countermodels and consistency witnesses over two-element domains work (`canon-audit`). Next tasks: finite enumerated types (M2 definitional packages), so that domains can be larger than 2; then the premise report and `canon check` CLI.
 
 **Parallel tracks:**
-- **T (theory):** original formal results, prototyped in `crates/lab`. Next: T2.
+- **T (theory):** original formal results, prototyped in `crates/lab`. T1 and T2 are done. Next: T2b, then T3.
 - **K0 (docs only, good for a human philosopher):** verify Ak citations and build the premise catalog.
 
 ```mermaid
@@ -78,7 +78,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] `crates/syntax` (`canon-syntax`): core notation (ASCII, `λ` accepted), Pratt parser with an infix/prefix/binder notation table and inference of polymorphic instances, exact printer with clash-free binder renaming. 3,000 random round trips `parse(print(t)) == t`, with asserted counts of binder clashes and polymorphic notation.
 - [x] The bool theory from equality (`crates/logic`, `canon-logic`): `T`, `/\`, `==>`, `!`, `?`, `\/`, `F`, `~` *defined* (HOL Light `bool.ml`), with no postulates. Derived rules: SYM, AP_TERM, AP_THM, head beta, unfold, TRUTH, EQT_INTRO/ELIM, PROVE_HYP, CONJ, CONJUNCT1/2, MP, DISCH, GEN (`generalize`), SPEC.
 - [x] Derived rules for `?`, `\/`, `~`, `F`: EXISTS, CHOOSE, DISJ1/2, DISJ_CASES, NOT_INTRO/ELIM, CONTR (tests check the exact hypothesis sets)
-- [ ] Classical postulates as tracked kernel postulates (`ETA_AX`, `SELECT_AX` with the `@` constant, `INFINITY_AX`), and excluded middle derived from them. Every result that needs classical logic then reports it.
+- [x] Classical logic as the tracked postulate `EXCLUDED_MIDDLE` (ADR 0012, `Logic::new_classical`): `excluded_middle`, `ccontr`, `bool_cases`, `eqf_intro`/`eqf_elim`. Every result that needs classical logic reports it; intuitionistic results report nothing.
+- [ ] `ETA_AX`, `SELECT_AX` (with the `@` constant) and `INFINITY_AX`, each added only when a proof first needs it (ADR 0012)
 - [ ] Untrusted automation that produces kernel proofs: rewriting, a tautology checker, a first-order search for small goals
 - [ ] Definitional packages: finite enumerated types and records (needed for `Maxim`); naturals only if needed
 - [ ] `crates/cli`: `canon check <file>.cn` prints each theorem with its premises
@@ -86,11 +87,13 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 ## M3. Assumption audit, consistency witnesses & countermodels: ADR 0006
 
 - [ ] Premise report per claim (labels + statements); `definitions_used` reported separately
-- [ ] Decision procedure for closed formulas over finite types (untrusted, kernel-producing)
-- [ ] Countermodel certification: instantiate parameters with finite definitions, then kernel-prove the premises and the negated conclusion
+- [x] Decision procedure for closed boolean formulas (`Logic::eval`: `⊢ φ = T` or `⊢ φ = F` for T, F, ~, /\, \/, ==>, boolean =, quantifiers over bool, beta-redexes); 300 random formulas checked against direct evaluation
+- [ ] Extend the evaluator to enumerated types once the definitional package exists (domains larger than 2)
+- [x] Countermodel certification (`crates/audit`, `canon-audit`): sorts are instantiated with `bool` (domain size 2), parameters with closed truth-table terms. The kernel proves every premise instance and the negated conclusion, with no hypotheses and only `EXCLUDED_MIDDLE`. Search is brute force, capped at 2^22 assignments.
 - [ ] SAT-backed finite model finder behind a `SatBackend` trait (default `cadical`) that proposes instantiations
-- [ ] Mandatory consistency-witness check for named premise sets
-- [ ] Minimal-premise-set search (selector literals + MUS); report "needed (countermodel)" or "not shown necessary" per premise
+- [x] Consistency witnesses (`canon_audit::consistency`), certified the same way. Making them *mandatory* for named premise sets waits for the CLI (M2 `canon check`).
+- [x] Per-premise necessity (`canon_audit::necessity`): "needed" with a certified countermodel, or "not shown necessary" (bounded evidence)
+- [ ] Minimal-premise-set search (selector literals + MUS) over all subsets, not just one premise at a time
 
 ## M4. Intensional logics (L2): survey 03
 

@@ -1,0 +1,16 @@
+[package]
+name = "canon-audit"
+version = "0.0.0"
+description = "Canon assumption audit: kernel-certified consistency witnesses and countermodels (ADR 0006)"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+canon-kernel = { path = "../kernel" }
+canon-logic = { path = "../logic" }
+
+[lints]
+workspace = true

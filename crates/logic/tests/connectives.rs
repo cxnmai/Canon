@@ -78,3 +78,25 @@ fn negation_and_ex_falso() {
     assert_eq!(show(&l, &np).0, "~ (p : bool)");
     assert_eq!(show(&l, &l.not_elim(&np).unwrap()).0, "(p : bool) ==> F");
 }
+
+/// Rules must return exactly the promised instance when a component is itself a
+/// beta-redex; reducing it further would break `disch`, `conjunct1` and `spec`.
+#[test]
+fn redex_components_are_not_reduced() {
+    let l = logic();
+    let r = "(\\x : bool. x) (p : bool)";
+    let rt = l.parse(r).unwrap();
+    let conj = l.parse(&format!("({r}) /\\ (q : bool)")).unwrap();
+    let c1 = l.conjunct1(&l.thy.assume(&conj).unwrap()).unwrap();
+    assert_eq!(c1.concl(), &rt);
+    let d = l.disch(&rt, &l.thy.assume(&rt).unwrap()).unwrap();
+    assert_eq!(d.concl(), &l.parse(&format!("({r}) ==> ({r})")).unwrap());
+    let all = l.parse("! y : bool. (\\x : bool. x) y").unwrap();
+    let s = l
+        .spec(
+            &l.parse("(p : bool)").unwrap(),
+            &l.thy.assume(&all).unwrap(),
+        )
+        .unwrap();
+    assert_eq!(s.concl(), &rt);
+}

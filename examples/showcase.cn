@@ -70,14 +70,19 @@ Proof.
   Thus it is forbidden that an agent adopts fp, by L1 and Hi.
 This proves the claim.
 
--- 7. Audit: premises used, consistency, necessity, minimality, negative controls.  [planned M3; the kernel already
---    reports a theorem's exact premises and postulates (canon-logic test `premises_are_reported_exactly`)]
+-- 7. Audit: premises used, consistency, necessity, minimality, negative controls.  [planned M5 for the
+--    sentences. The engine works today on core notation: the kernel reports a theorem's exact premises
+--    and postulates (canon-logic test `premises_are_reported_exactly`), and canon-audit certifies
+--    consistency witnesses, per-premise countermodels and negative controls over two-element domains
+--    (canon-audit test `kant.rs`). Domains larger than 2 and full minimization: planned M3.]
 Report premises of T1.
 ⟦ T1 rests on: Hi (interpretive, reading practical), Trust (empirical). Stipulations: none. Postulates: none. ⟧
-Check consistency of Hi, Trust, Happy, Someone.      -- needs a model, proved by the kernel
-Show that Trust is needed for T1.                    -- a countermodel where Hi holds and T1 fails
-Minimize premises of T1.
-Show that T1 does not follow from definitions alone.  -- negative control (ADR 0008)
+Check consistency of Hi, Trust, Happy, Someone.      -- needs a model, proved by the kernel   [works, core notation]
+Show that Trust is needed for T1.                    -- a countermodel where Hi holds and T1 fails   [works, core notation]
+⟦ Trust is needed. Countermodel (maxim := bool): fp := T, passes := \x0. x0, forbidden := \x0. ~ x0.
+  Kernel certificates: ⊢ Hi (postulates: EXCLUDED_MIDDLE), ⊢ ~ T1 (postulates: none). ⟧
+Minimize premises of T1.                                                                     -- [planned M3]
+Show that T1 does not follow from definitions alone.  -- negative control (ADR 0008)   [works, core notation]
 
 -- 8. Ambiguity is an error, never a guess. Uncommenting the claim below fails,  [planned M5]
 --    because "cannot will" has two scopes (the reading Kant's 4:424 test turns on):

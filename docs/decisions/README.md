@@ -15,6 +15,7 @@ One file per decision: `NNNN-kebab-title.md`. Never edit the substance of an acc
 | [0009](0009-premise-justification.md) | Premise justification types: no appeal to intuition | Accepted |
 | [0010](0010-name-canon.md) | The language is called Canon; source files use `.cn` | Accepted |
 | [0011](0011-kernel-recursion-bound.md) | Kernel traversals: bounded recursion and memoization instead of explicit stacks | Accepted (supersedes one clause of 0005) |
+| [0012](0012-excluded-middle-postulate.md) | Classical logic enters as the named postulate `EXCLUDED_MIDDLE` | Accepted (supersedes the derivation route of 0005) |
 
 ## Template
 

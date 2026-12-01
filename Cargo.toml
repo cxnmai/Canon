@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/kernel", "crates/lab", "crates/logic", "crates/syntax"]
+members = ["crates/audit", "crates/kernel", "crates/lab", "crates/logic", "crates/syntax"]
 
 [workspace.package]
 edition = "2024"
@@ -21,3 +21,13 @@ opt-level = 2
 # ADR 0005: arithmetic overflow must never be silent, in any build.
 [profile.release]
 overflow-checks = true
+
+# The derived-rule library builds large proofs; optimize it (and the kernel it calls) in dev/test builds.
+[profile.dev.package.canon-logic]
+opt-level = 2
+
+[profile.dev.package.canon-kernel]
+opt-level = 2
+
+[profile.dev.package.canon-audit]
+opt-level = 2

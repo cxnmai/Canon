@@ -15,6 +15,7 @@
 //! ~    = \p. p ==> F
 //! ```
 
+mod classical;
 use canon_kernel::{KernelError, Term, Theory, Thm, Type, TypeKind, View};
 use canon_syntax::{Assoc, Notation, ParseError, parse_term, print_term};
 use std::collections::BTreeMap;
@@ -47,6 +48,8 @@ pub struct Logic {
     pub nota: Notation,
     defs: BTreeMap<&'static str, Thm>,
     truth: Option<Thm>,
+    /// `⊢ ! p. p \/ ~ p`, tracked as the postulate `EXCLUDED_MIDDLE` (ADR 0012).
+    lem: Option<Thm>,
 }
 
 /// (constant, definiens, notation to register after defining it)
@@ -121,6 +124,7 @@ impl Logic {
             nota: Notation::default(),
             defs: BTreeMap::new(),
             truth: None,
+            lem: None,
         };
         for (name, rhs, op) in DEFS {
             let rhs = parse_term(rhs, &l.thy, &l.nota)?;
@@ -152,7 +156,8 @@ impl Logic {
         self.defs.get(name)
     }
 
-    fn konst(&self, name: &str) -> R<Term> {
+    /// A bool-theory constant (`T`, `and`, `not`, ...) at its declared type.
+    pub fn konst(&self, name: &str) -> R<Term> {
         let ty = self
             .thy
             .const_type(name)
@@ -187,25 +192,31 @@ impl Logic {
         Ok(self.thy.mk_comb(th, &self.thy.refl(x)?)?)
     }
 
-    /// `⊢ t = t'` where `t'` reduces head redexes of `t` (including in function position).
+    /// `⊢ t = t'` contracting the redexes on the application spine of `t`:
+    /// `(\x1 … xk. b) a1 … an` becomes `b[a1 … ak] a(k+1) … an`. Redexes that the
+    /// contraction creates inside `b` are left alone, so `spec`, `unfold` and
+    /// friends produce exactly the instance they promise even when an argument
+    /// is itself a redex.
     pub fn head_beta(&self, t: &Term) -> R<Thm> {
         let thy = &self.thy;
-        if let Ok(step) = thy.beta(t) {
-            let (_, r) = step.concl().dest_eq().expect("beta gives an equation");
-            let rest = self.head_beta(&r.clone())?;
-            return Ok(thy.trans(&step, &rest)?);
+        let Some((f, a)) = t.dest_comb() else {
+            return Ok(thy.refl(t)?);
+        };
+        if matches!(f.view(), View::Abs(..)) {
+            return Ok(thy.beta(t)?);
         }
-        if let Some((f, a)) = t.dest_comb() {
-            let fth = self.head_beta(f)?;
-            let (_, f2) = fth.concl().dest_eq().expect("equation");
-            if f2 != f {
-                let step = self.ap_thm(&fth, a)?; // f a = f' a
-                let (_, r) = step.concl().dest_eq().expect("equation");
-                let rest = self.head_beta(&r.clone())?;
-                return Ok(thy.trans(&step, &rest)?);
-            }
+        let fth = self.head_beta(f)?;
+        let (_, f2) = fth.concl().dest_eq().expect("equation");
+        if !matches!(f2.view(), View::Abs(..)) {
+            return if f2 == f {
+                Ok(thy.refl(t)?)
+            } else {
+                self.ap_thm(&fth, a)
+            };
         }
-        Ok(thy.refl(t)?)
+        let step = self.ap_thm(&fth, a)?; // ⊢ f a = (\x. b) a
+        let r = step.concl().dest_eq().expect("equation").1.clone();
+        Ok(thy.trans(&step, &thy.beta(&r)?)?)
     }
 
     /// From `⊢ l = r`, reduce head redexes on the right: `⊢ l = r'`.
@@ -313,8 +324,13 @@ impl Logic {
         let applied = self.ap_thm(&lam_eq, &selector)?;
         let (l, r) = applied.concl().dest_eq().expect("equation");
         let (l, r) = (l.clone(), r.clone());
-        let left = self.head_beta(&l)?;
-        let right = self.head_beta(&r)?;
+        // (\f. f p q) sel  →  sel p q  →  p (or q), contracting exactly these redexes.
+        let select = |t: &Term| -> R<Thm> {
+            let step = thy.beta(t)?;
+            let r = step.concl().dest_eq().expect("equation").1.clone();
+            Ok(thy.trans(&step, &self.head_beta(&r)?)?)
+        };
+        let (left, right) = (select(&l)?, select(&r)?);
         let th = thy.trans(&thy.trans(&self.sym(&left)?, &applied)?, &right)?; // ⊢ p = T
         self.eqt_elim(&th)
     }
@@ -392,7 +408,8 @@ impl Logic {
         Ok(Term::free(&name, ty.clone())?)
     }
 
-    fn mk_binop(&self, c: &str, l: &Term, r: &Term) -> R<Term> {
+    /// `c l r` for a binary bool-theory constant `c` (`and`, `or`, `imp`).
+    pub fn mk_binop(&self, c: &str, l: &Term, r: &Term) -> R<Term> {
         Ok(Term::comb(&Term::comb(&self.konst(c)?, l)?, r)?)
     }
 
