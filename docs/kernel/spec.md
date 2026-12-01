@@ -11,7 +11,7 @@
     | (τ1, …, τn) op    type operator application, op declared with arity n
 ```
 
-Built in: `bool` (arity 0) and `fun` (arity 2), written `σ → τ`. A type is **well-formed in a theory** iff every operator in it is declared there with the arity used. Type instantiation `τ[θ]` replaces type variables simultaneously.
+Built in: `bool` (arity 0) and `fun` (arity 2), written `σ → τ`. A type is **well-formed in a theory** iff every operator in it is declared there with the arity used. Type instantiation `τ[θ]` replaces type variables simultaneously. Type constructors refuse types deeper than `MAX_DEPTH`, so every `Type` value is bounded. That makes recursion over types, `Drop` included, bounded too.
 
 ## 2. Terms (locally nameless)
 
@@ -24,8 +24,9 @@ t ::= x:τ          free variable (name, type)
 
 - **Typing** is checked at construction. `t u` requires `t : σ → τ` and `u : σ`, giving `τ`. `λx:σ. t` has type `σ → type(t)`. There is no other way to build a term.
 - **Local closure.** Every term handed out by the kernel is locally closed (no dangling indices). Abstraction is built by *closing* a free variable `x:σ` in a body. Every occurrence of exactly that variable, matching name **and** type, becomes the index of the new binder.
-- **α-equivalence is equality.** Binder hints are ignored by `==`, hashing and ordering. Because bound variables are indices, substitution never captures.
-- **Depth bound.** Terms deeper than `MAX_DEPTH` (2,000) cannot be built. This bounds recursion in every traversal. A construction that would exceed it returns an error.
+- **α-equivalence is equality.** Binder hints are ignored by `==` and ordering. Because bound variables are indices, substitution never captures. `Term` has no `Hash` implementation, and any future one must also ignore binder hints.
+- **Depth bound.** The depth of a node is `1 + max(depth of its children, depth of its type)`. Terms deeper than `MAX_DEPTH` (2,000) cannot be built: the construction returns `TooDeep`. Every traversal is recursive (ADR 0011), and the combined bound limits its recursion, types included.
+- **Sharing.** Terms and types are DAGs. Every traversal (checking, free variables, substitution, closing and opening, type instantiation, comparison) visits each distinct node once, memoized on node identity. Its cost is linear in graph size, not tree size.
 - **Well-formed in a theory** iff every type in it is well-formed, and every constant `c:τ` is declared with a generic type `τc` such that `τ = τc[θ]` for some `θ`.
 
 Equality is the constant `= : α → α → bool`, declared in every theory. `s = t` abbreviates `((= s) t)`.

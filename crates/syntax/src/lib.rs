@@ -125,7 +125,7 @@ pub(crate) fn instance_from_args(
     let mut vars = BTreeSet::new();
     generic.tyvars(&mut vars);
     if vars.iter().all(|v| theta.contains_key(v)) {
-        Some(generic.subst(&theta))
+        generic.subst(&theta).ok()
     } else {
         None
     }

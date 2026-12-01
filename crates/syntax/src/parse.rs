@@ -87,9 +87,15 @@ struct Parser<'a> {
     nota: &'a Notation,
     /// Enclosing binders, innermost last.
     bound: Vec<(String, Type)>,
+    /// Current recursion depth of `expr`/`ty`, bounded by `MAX_NEST`.
+    nest: u32,
 }
 
 type R<T> = Result<T, ParseError>;
+
+/// Parser recursion bound: deeply nested input fails cleanly instead of
+/// overflowing the stack. The kernel's own bound (`MAX_DEPTH`) is lower anyway.
+const MAX_NEST: u32 = 2500;
 
 impl<'a> Parser<'a> {
     fn peek(&self) -> Option<&Tok> {
@@ -98,6 +104,14 @@ impl<'a> Parser<'a> {
 
     fn here(&self) -> usize {
         self.toks.get(self.pos).map_or(self.end, |(_, p)| *p)
+    }
+
+    fn enter(&mut self) -> R<()> {
+        self.nest += 1;
+        if self.nest > MAX_NEST {
+            return self.err("input is nested too deeply");
+        }
+        Ok(())
     }
 
     fn err<T>(&self, msg: impl Into<String>) -> R<T> {
@@ -138,14 +152,17 @@ impl<'a> Parser<'a> {
     // ---- types ----
 
     fn ty(&mut self) -> R<Type> {
+        self.enter()?;
         let dom = self.ty_app()?;
-        if self.is_sym("->") {
+        let out = if self.is_sym("->") {
             self.pos += 1;
             let cod = self.ty()?;
-            Ok(Type::fun(dom, cod))
+            self.kernel(Type::fun(dom, cod))
         } else {
             Ok(dom)
-        }
+        };
+        self.nest -= 1;
+        out
     }
 
     fn ty_app(&mut self) -> R<Type> {
@@ -156,7 +173,7 @@ impl<'a> Parser<'a> {
             };
             self.pos += 1;
             let args = (0..arity).map(|_| self.ty_atom()).collect::<R<Vec<_>>>()?;
-            return Ok(Type::app(&op, args));
+            return self.kernel(Type::app(&op, args));
         }
         self.ty_atom()
     }
@@ -174,7 +191,7 @@ impl<'a> Parser<'a> {
                     ));
                 }
                 self.pos += 1;
-                Ok(Type::app(&op, Vec::new()))
+                self.kernel(Type::app(&op, Vec::new()))
             }
             Some(Tok::Sym(s)) if s == "(" => {
                 self.pos += 1;
@@ -189,6 +206,13 @@ impl<'a> Parser<'a> {
     // ---- terms ----
 
     fn expr(&mut self, min: u8) -> R<Term> {
+        self.enter()?;
+        let out = self.expr_inner(min);
+        self.nest -= 1;
+        out
+    }
+
+    fn expr_inner(&mut self, min: u8) -> R<Term> {
         let mut lhs = self.prefix_expr()?;
         let mut last_nonassoc: Option<u8> = None;
         while let Some(Tok::Sym(s)) = self.peek().cloned() {
@@ -338,6 +362,7 @@ fn parser<'a>(src: &str, thy: &'a Theory, nota: &'a Notation) -> R<Parser<'a>> {
         thy,
         nota,
         bound: Vec::new(),
+        nest: 0,
     })
 }
 

@@ -24,7 +24,7 @@ fn b() -> Type {
     Type::bool()
 }
 fn bb() -> Type {
-    Type::fun(b(), b())
+    fun(b(), b())
 }
 fn a() -> Type {
     Type::var("a")
@@ -33,12 +33,11 @@ fn a() -> Type {
 /// A theory with constants `and`, `not`, `all` (polymorphic binder), `T`, `I` (polymorphic).
 fn setup() -> (Theory, Notation) {
     let mut thy = Theory::new();
-    thy.new_constant("and", &Type::fun(b(), bb())).unwrap();
+    thy.new_constant("and", &fun(b(), bb())).unwrap();
     thy.new_constant("not", &bb()).unwrap();
-    thy.new_constant("all", &Type::fun(Type::fun(a(), b()), b()))
-        .unwrap();
+    thy.new_constant("all", &fun(fun(a(), b()), b())).unwrap();
     thy.new_constant("T", &b()).unwrap();
-    thy.new_constant("I", &Type::fun(a(), a())).unwrap();
+    thy.new_constant("I", &fun(a(), a())).unwrap();
     let mut nota = Notation::default();
     nota.infix
         .push(("/\\".into(), "and".into(), 20, Assoc::Right));
@@ -73,10 +72,7 @@ fn rand_term(rng: &mut Rng, ty: &Type, depth: u32) -> Term {
                 Term::mk_eq(&rand_term(rng, &s, d), &rand_term(rng, &s, d)).unwrap()
             }
             2 => app(
-                &app(
-                    &konst("and", Type::fun(b(), bb())),
-                    &rand_term(rng, &b(), d),
-                ),
+                &app(&konst("and", fun(b(), bb())), &rand_term(rng, &b(), d)),
                 &rand_term(rng, &b(), d),
             ),
             3 => app(&konst("not", bb()), &rand_term(rng, &b(), d)),
@@ -85,7 +81,7 @@ fn rand_term(rng: &mut Rng, ty: &Type, depth: u32) -> Term {
                 let v = var(rng, &s);
                 let body = rand_term(rng, &b(), d);
                 let lam = Term::abs(&v, &body).unwrap();
-                app(&konst("all", Type::fun(Type::fun(s, b()), b())), &lam)
+                app(&konst("all", fun(fun(s, b()), b())), &lam)
             }
             5 => app(&konst("I", bb()), &rand_term(rng, &b(), d)),
             _ => app(&rand_term(rng, &bb(), d), &rand_term(rng, &b(), d)),
@@ -97,10 +93,7 @@ fn rand_term(rng: &mut Rng, ty: &Type, depth: u32) -> Term {
                 Term::abs(&v, &rand_term(rng, &b(), d)).unwrap()
             }
             1 => konst("not", bb()),
-            _ => app(
-                &konst("I", Type::fun(bb(), bb())),
-                &rand_term(rng, &bb(), d),
-            ),
+            _ => app(&konst("I", fun(bb(), bb())), &rand_term(rng, &bb(), d)),
         }
     }
 }
@@ -139,12 +132,12 @@ fn types_round_trip() {
     let mut thy = Theory::new();
     thy.new_type("list", 1).unwrap();
     thy.new_type("pair", 2).unwrap();
-    let list = |t: Type| Type::app("list", vec![t]);
+    let list = |t: Type| tapp("list", vec![t]);
     let cases = [
         b(),
         a(),
-        Type::fun(Type::fun(b(), a()), list(list(b()))),
-        Type::app("pair", vec![Type::fun(b(), b()), list(a())]),
+        fun(fun(b(), a()), list(list(b()))),
+        tapp("pair", vec![fun(b(), b()), list(a())]),
     ];
     for ty in cases {
         let s = print_type(&ty);
@@ -186,4 +179,11 @@ fn readable_output_and_errors() {
             .msg
             .contains("do not fit")
     );
+}
+
+fn fun(a: Type, b: Type) -> Type {
+    Type::fun(a, b).unwrap()
+}
+fn tapp(op: &str, args: Vec<Type>) -> Type {
+    Type::app(op, args).unwrap()
 }

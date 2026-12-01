@@ -3,7 +3,7 @@
 use crate::KernelError as E;
 use crate::term::{Term, View};
 use crate::types::{Name, Type, TypeKind};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 type R<T> = Result<T, E>;
@@ -74,11 +74,11 @@ impl Theory {
         types.insert(Name::from("bool"), 0);
         types.insert(Name::from("fun"), 2);
         let a = Type::var("a");
+        let shallow = "the base signature is three levels deep";
+        let eq_ty =
+            Type::fun(a.clone(), Type::fun(a, Type::bool()).expect(shallow)).expect(shallow);
         let mut consts = BTreeMap::new();
-        consts.insert(
-            Name::from("="),
-            Type::fun(a.clone(), Type::fun(a, Type::bool())),
-        );
+        consts.insert(Name::from("="), eq_ty);
         Theory {
             id: NEXT_THEORY.fetch_add(1, Ordering::Relaxed),
             types,
@@ -117,8 +117,14 @@ impl Theory {
     }
 
     pub fn check_type(&self, ty: &Type) -> R<()> {
-        if ty.too_deep() {
-            return Err(E::TooDeep);
+        self.check_type_seen(ty, &mut HashSet::new())
+    }
+
+    /// `check_type`, visiting each shared type node once. Depth is bounded by
+    /// construction (every `Type` is at most `MAX_DEPTH` deep).
+    fn check_type_seen(&self, ty: &Type, seen: &mut HashSet<usize>) -> R<()> {
+        if !seen.insert(ty.key()) {
+            return Ok(());
         }
         match ty.kind() {
             TypeKind::Var(_) => Ok(()),
@@ -130,7 +136,7 @@ impl Theory {
                 if *arity != args.len() {
                     return Err(E::WrongArity(op.clone()));
                 }
-                args.iter().try_for_each(|a| self.check_type(a))
+                args.iter().try_for_each(|a| self.check_type_seen(a, seen))
             }
         }
     }
@@ -140,8 +146,9 @@ impl Theory {
         if !t.is_locally_closed() {
             return Err(E::NotLocallyClosed);
         }
+        let mut seen = HashSet::new();
         t.for_each_node(&mut |c, ty| {
-            self.check_type(ty)?;
+            self.check_type_seen(ty, &mut seen)?;
             if let Some(name) = c {
                 let generic = self
                     .consts
@@ -366,9 +373,9 @@ impl Theory {
         let rho = x.ty().clone();
         let mut tvs = BTreeSet::new();
         pred.tyvars(&mut tvs);
-        let new_ty = Type::app(op, tvs.iter().map(|v| Type::var(v)).collect());
-        let abs_ty = Type::fun(rho.clone(), new_ty.clone());
-        let rep_ty = Type::fun(new_ty.clone(), rho.clone());
+        let new_ty = Type::app(op, tvs.iter().map(|v| Type::var(v)).collect())?;
+        let abs_ty = Type::fun(rho.clone(), new_ty.clone())?;
+        let rep_ty = Type::fun(new_ty.clone(), rho.clone())?;
         // Build every term before mutating the theory, so a failure leaves it unchanged.
         let absc = Term::constant(abs, abs_ty.clone())?;
         let repc = Term::constant(rep, rep_ty.clone())?;

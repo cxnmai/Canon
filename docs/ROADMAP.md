@@ -70,6 +70,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Postulates and premise tracking: `Thm::hyps()` (exact) and `Thm::postulates()`. Labels for hypotheses live outside the kernel (spec §6).
 - [x] Adversarial corpus in `crates/kernel/tests/rules.rs`: 19 tests, each must-fail case asserting its specific `KernelError`. Four side conditions were mutation-checked (disabling each one makes a test fail).
 - [x] Property tests (`crates/kernel/tests/properties.rs`, deterministic, no dependencies): 4,000 random rule applications with invariant I1 checked on every theorem produced, α-invariance, ordering consistency, `INST` round trips
+- [x] Independent adversarial review: no soundness bug found; robustness and spec findings fixed (ADR 0011, [`kernel/reviews/2026-12-01.md`](kernel/reviews/2026-12-01.md))
 - [ ] Proof trace: an OpenTheory-compatible article writer, and a replay test against an independent checker if one can run in CI
 
 ## M2. Core notation & core library (L1): ADR 0007

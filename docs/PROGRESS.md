@@ -143,3 +143,24 @@ Template:
 - **Evidence:** `cargo test --workspace`: 19 kernel rule + 3 kernel property + 6 T1 + 3 T2 + 3 syntax tests pass. The syntax round-trip test asserts `parse(print(t)) == t` and stable re-printing on 3,000 random terms, and that more than 100 of them needed binder renaming and more than 500 used polymorphic notation. clippy and fmt clean.
 - **Next:** Integrate the kernel review findings. Then the M2 bool library (connectives and quantifiers from equality, plus derived rules).
 - **Blockers / risks:** None.
+
+## 2026-12-01: Independent kernel review: no soundness bug; robustness fixes (ADR 0011)
+- **Who:** omp agent (claude-opus-5-5); review by an independent `reviewer` subagent (claude-opus-5-5)
+- **Did:**
+  - The reviewer tried 12 attack vectors with PoC code (record: `docs/kernel/reviews/2026-12-01.md`). No false theorem and no under-reported premises.
+  - Fixed:
+    - (R1/R2) Type constructors are bounded, and a term node's depth includes its type's depth.
+    - (R3) Every kernel traversal is memoized on node identity, including term and type comparison.
+    - (S1) ADR 0011 supersedes 0005's explicit-stack clause.
+    - (S2) The missing must-fail tests, including `ForeignTheorem` for every rule.
+    - (Nit) The spec's hashing claim.
+  - API change: `Type::app`, `Type::fun` and `Type::subst` return `Result`. Callers in the syntax crate and tests are updated.
+  - The `canon-syntax` parser got a nesting guard (`MAX_NEST`).
+- **Evidence:**
+  - `crates/kernel/tests/review_2026_12_01.rs` (5 tests) pass:
+    - the worst admissible comparison on a 2 MiB stack in debug;
+    - `deep_type(MAX_DEPTH + 1)` refused;
+    - 2⁴⁰-node shared trees through `refl`/`trans`/`inst`/`assume`/`abs`/`inst_type` in about 0.03 s (the reviewer measured 10.9 s at 2²⁴ before the fix).
+  - All workspace tests pass: 19 + 3 + 5 kernel, 6 + 3 lab, 3 syntax. clippy and fmt clean. Kernel at 893 of 2,000 lines.
+- **Next:** The M2 bool library. The OpenTheory trace (M1's last item) waits until there is a library to export.
+- **Blockers / risks:** Comparing two distinct, structurally equal terms allocates a memo set per call. That's fine for now. Watch it if hypothesis sets grow large.

@@ -29,11 +29,7 @@ fn id(binder: &str) -> Term {
 /// Derived symmetry: from `⊢ l = r` get `⊢ r = l` (MK_COMB, REFL, EQ_MP).
 fn sym(thy: &Theory, th: &Thm) -> Thm {
     let (l, _) = th.concl().dest_eq().unwrap();
-    let eqc = Term::constant(
-        "=",
-        Type::fun(l.ty().clone(), Type::fun(l.ty().clone(), b())),
-    )
-    .unwrap();
+    let eqc = Term::constant("=", fun(l.ty().clone(), fun(l.ty().clone(), b()))).unwrap();
     let step = thy.mk_comb(&thy.refl(&eqc).unwrap(), th).unwrap(); // (= l) = (= r)
     let step = thy.mk_comb(&step, &thy.refl(l).unwrap()).unwrap(); // (l = l) = (r = l)
     thy.eq_mp(&step, &thy.refl(l).unwrap()).unwrap()
@@ -75,7 +71,7 @@ fn alpha_equivalence_is_equality() {
 #[test]
 fn mk_comb_rejects_ill_typed_application() {
     let thy = Theory::new();
-    let f = var("f", Type::fun(b(), b()));
+    let f = var("f", fun(b(), b()));
     let (x, z) = (var("x", b()), var("z", a()));
     let rf = thy.refl(&f).unwrap();
     assert!(thy.mk_comb(&rf, &thy.refl(&x).unwrap()).is_ok());
@@ -96,7 +92,7 @@ fn abs_rejects_variable_free_in_hypotheses_and_non_variables() {
     assert_eq!(ok.concl(), &eq(&lam(&z, &x), &lam(&z, &y)));
     // Same name, different type: not the hypothesis variable, so allowed.
     assert!(thy.abs(&var("x", a()), &th).is_ok());
-    let c = Term::constant("=", Type::fun(b(), Type::fun(b(), b()))).unwrap();
+    let c = Term::constant("=", fun(b(), fun(b(), b()))).unwrap();
     assert_eq!(thy.abs(&c, &th).unwrap_err(), E::NotAVariable);
 }
 
@@ -189,12 +185,12 @@ fn inst_type_checks_declared_types_and_arity() {
     let ok = thy.inst_type(&[("a", b())], &th).unwrap();
     assert_eq!(ok.concl(), &eq(&var("z", b()), &var("z", b())));
     assert_eq!(
-        thy.inst_type(&[("a", Type::app("num", vec![]))], &th)
+        thy.inst_type(&[("a", tapp("num", vec![]))], &th)
             .unwrap_err(),
         E::UnknownType("num".into())
     );
     assert_eq!(
-        thy.inst_type(&[("a", Type::app("bool", vec![b()]))], &th)
+        thy.inst_type(&[("a", tapp("bool", vec![b()]))], &th)
             .unwrap_err(),
         E::WrongArity("bool".into())
     );
@@ -207,12 +203,12 @@ fn inst_type_checks_declared_types_and_arity() {
 #[test]
 fn constants_must_be_instances_of_their_generic_type() {
     let thy = Theory::new();
-    let good = Term::constant("=", Type::fun(b(), Type::fun(b(), b()))).unwrap();
+    let good = Term::constant("=", fun(b(), fun(b(), b()))).unwrap();
     assert!(thy.refl(&good).is_ok());
     for bad in [
-        Type::fun(b(), b()),
-        Type::fun(b(), Type::fun(a(), b())),
-        Type::fun(b(), Type::fun(b(), a())),
+        fun(b(), b()),
+        fun(b(), fun(a(), b())),
+        fun(b(), fun(b(), a())),
     ] {
         let t = Term::constant("=", bad).unwrap();
         assert_eq!(thy.refl(&t).unwrap_err(), E::NotAnInstance("=".into()));
@@ -221,7 +217,7 @@ fn constants_must_be_instances_of_their_generic_type() {
 
 #[test]
 fn depth_bound_is_enforced() {
-    let f = var("f", Type::fun(b(), b()));
+    let f = var("f", fun(b(), b()));
     let mut t = var("x", b());
     let mut result = Ok(());
     for _ in 0..MAX_DEPTH {
@@ -284,9 +280,9 @@ fn type_definition_produces_bijection_theorems() {
         .new_basic_type_definition("one", "abs_one", "rep_one", &w)
         .unwrap();
     assert_eq!(thy.type_arity("one"), Some(0));
-    let one = Type::app("one", vec![]);
-    let absc = Term::constant("abs_one", Type::fun(b(), one.clone())).unwrap();
-    let repc = Term::constant("rep_one", Type::fun(one.clone(), b())).unwrap();
+    let one = tapp("one", vec![]);
+    let absc = Term::constant("abs_one", fun(b(), one.clone())).unwrap();
+    let repc = Term::constant("rep_one", fun(one.clone(), b())).unwrap();
     let av = var("a", one);
     assert_eq!(th1.concl(), &eq(&app(&absc, &app(&repc, &av)), &av));
     let (lhs, _) = th2.concl().dest_eq().unwrap();
@@ -361,4 +357,11 @@ fn postulates_are_tracked_through_every_two_premise_rule() {
 
 fn w_concl(thy: &Theory) -> Term {
     witness(thy).concl().clone()
+}
+
+fn fun(a: Type, b: Type) -> Type {
+    Type::fun(a, b).unwrap()
+}
+fn tapp(op: &str, args: Vec<Type>) -> Type {
+    Type::app(op, args).unwrap()
 }

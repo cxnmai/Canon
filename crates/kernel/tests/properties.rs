@@ -24,7 +24,7 @@ fn b() -> Type {
     Type::bool()
 }
 fn bb() -> Type {
-    Type::fun(b(), b())
+    fun(b(), b())
 }
 
 /// A random well-typed term of type `ty` (bool or bool → bool).
@@ -156,4 +156,8 @@ fn inst_round_trip_with_fresh_variable() {
         let back = thy.inst(&[(fresh.clone(), x.clone())], &there).unwrap();
         assert_eq!(back.concl(), th.concl());
     }
+}
+
+fn fun(a: Type, b: Type) -> Type {
+    Type::fun(a, b).unwrap()
 }

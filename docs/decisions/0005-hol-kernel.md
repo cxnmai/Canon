@@ -1,6 +1,6 @@
 # 0005. Kernel logic: classical HOL with HOL Light's rule set
 
-- Status: Accepted
+- Status: Accepted. The "explicit stacks" clause is superseded by [0011](0011-kernel-recursion-bound.md).
 - Date: 2026-12-01
 - Refines: [0002](0002-lcf-kernel-in-rust.md)
 
