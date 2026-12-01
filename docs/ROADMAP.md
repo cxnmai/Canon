@@ -61,13 +61,13 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 
 ## M1. Trusted kernel (L0): ADR 0005, 0006
 
-- [ ] `docs/kernel/spec.md`: types, terms, the 10 primitive rules and 2 definitional principles with exact side conditions, the named postulates (`ETA_AX`, `SELECT_AX`, `INFINITY_AX`), and the `Thm = (hyps, postulates, concl)` invariants. Use HOL Light/OpenTheory names.
-- [ ] Workspace profiles: `overflow-checks = true` in release
-- [ ] Types and terms: locally nameless, rank-1 polymorphism, explicit `Signature` (no global interner), type checking, bounded depth with explicit-stack traversal, binder names ignored by `Eq`/`Hash`/`Ord`
-- [ ] Opaque `Thm` with the 10 primitive rules, `INST` and `INST_TYPE`
-- [ ] Definitional principles `new_basic_definition` and `new_basic_type_definition` with all side conditions
-- [ ] Postulates and premise tracking: `premises_of(thm)` returns labelled hypotheses ∪ postulates
-- [ ] Adversarial corpus in `crates/kernel/tests/`, with at least one must-fail case per side condition (variable capture, `ABS` on a free hypothesis variable, non-closed definiens, type variables in the definiens but not the constant, redefinition, term-depth overflow)
+- [x] `docs/kernel/spec.md`: types, terms, the 10 primitive rules and 2 definitional principles with exact side conditions, the named postulates (`ETA_AX`, `SELECT_AX`, `INFINITY_AX`), and the `Thm = (hyps, postulates, concl)` invariants. Uses HOL Light/OpenTheory names.
+- [x] Workspace profiles: `overflow-checks = true` in release
+- [x] Types and terms: locally nameless, rank-1 polymorphism, an explicit signature (`Theory`, no global interner), typing checked at construction, binder names ignored by `Eq`/`Ord`. Recursion is bounded by `MAX_DEPTH` = 2000 instead of explicit-stack traversal (spec §2).
+- [x] Opaque `Thm` with the 10 primitive rules, `INST` and `INST_TYPE`
+- [x] Definitional principles `new_basic_definition` and `new_basic_type_definition` with all side conditions
+- [x] Postulates and premise tracking: `Thm::hyps()` (exact) and `Thm::postulates()`. Labels for hypotheses live outside the kernel (spec §6).
+- [x] Adversarial corpus in `crates/kernel/tests/rules.rs`: 19 tests, each must-fail case asserting its specific `KernelError`. Four side conditions were mutation-checked (disabling each one makes a test fail).
 - [ ] Property tests (dev-dependency only): alpha-invariance, `INST` round trips, and that every theorem's hypotheses and conclusion are boolean
 - [ ] Proof trace: an OpenTheory-compatible article writer, and a replay test against an independent checker if one can run in CI
 

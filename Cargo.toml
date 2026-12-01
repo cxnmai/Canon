@@ -17,3 +17,7 @@ all = { level = "warn", priority = -1 }
 # The lab's sampling checks are compute-heavy; optimize it even in dev/test builds.
 [profile.dev.package.canon-lab]
 opt-level = 2
+
+# ADR 0005: arithmetic overflow must never be silent, in any build.
+[profile.release]
+overflow-checks = true

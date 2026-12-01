@@ -94,4 +94,5 @@ Ask status of T1 under grounded semantics.
 ⟦ T1: accepted (grounded, last-link). O1 is defeated by R1. ⟧
 
 -- 10. Postulates are library-only (the three foundational axioms). User files cannot
---     declare one; a premise is always a tracked hypothesis.  [planned M1: kernel `new_postulate`]
+--     declare one; a premise is always a tracked hypothesis.
+--     [works in the kernel: `Theory::new_postulate`, tags tracked per theorem; refusing it in .cn files: planned M5]

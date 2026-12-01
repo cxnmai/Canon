@@ -98,3 +98,22 @@ Template:
 - **Evidence:** I checked the ambiguity example against our own rule R1 (textual-order scope). My first draft used a sentence R1 makes unambiguous, so I replaced it with the "cannot will" negation-scope case. Nothing parses `.cn` yet.
 - **Next:** Kernel adversarial tests, then commit M1's kernel.
 - **Blockers / risks:** None.
+
+## 2026-12-01: M1 trusted kernel implemented (`canon-kernel`)
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - `docs/kernel/spec.md`, the normative spec: HOL Light's 10 rules plus `INST`/`INST_TYPE`, two definitional principles, tracked postulates, invariants I1–I3, and §7 listing the deviations from HOL Light with a soundness argument for each.
+  - Implementation, 748 of 2,000 budget lines:
+    - `types.rs`: matching and instantiation.
+    - `term.rs`: locally nameless, typed at construction, α-equivalence as `==`, `MAX_DEPTH` 2000, bodies reachable only by opening.
+    - `thm.rs`: `Theory` (not `Clone`, fresh identity per instance), `Thm` (private fields), every rule, definitions, postulates.
+  - Release builds now have `overflow-checks = true`.
+  - `examples/showcase.cn` §10 now marked as working in the kernel.
+- **Evidence:**
+  - `crates/kernel/tests/rules.rs`: 19 tests pass, and every must-fail case asserts its specific `KernelError`.
+  - Mutation check: disabling each of (ABS free-in-hypotheses, TRANS middle match, definition closedness, binder type matching in `close`) made exactly one test fail. The originals were restored and the suite is green again.
+  - Full CI command set green locally, including `cargo build --release`.
+- **Next:** An independent adversarial review of the kernel (subagent). Then M1's remaining tasks (property tests, OpenTheory trace) and T2.
+- **Blockers / risks:**
+  - `NotAPredicateApplication` has no test: no hypothesis-free theorem with an atomic conclusion is derivable in the base theory. The check stays, as defense in depth.
+  - Deeply nested *types* (not terms) can overflow the stack when dropped. That is a crash, not unsoundness, since rules reject types over `MAX_DEPTH`.
