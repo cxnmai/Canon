@@ -17,6 +17,7 @@
 pub mod analysis;
 pub mod examples;
 pub mod sample;
+pub mod t2;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;

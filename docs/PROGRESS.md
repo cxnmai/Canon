@@ -117,3 +117,16 @@ Template:
 - **Blockers / risks:**
   - `NotAPredicateApplication` has no test: no hypothesis-free theorem with an atomic conclusion is derivable in the base theory. The check stays, as defense in depth.
   - Deeply nested *types* (not terms) can overflow the stack when dropped. That is a crash, not unsoundness, since rules reject types over `MAX_DEPTH`.
+
+## 2026-12-01: Theory T2: tailoring impossibility and the canonical repair
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - `docs/theory/T2-tailoring.md`, plus `crates/lab/src/t2.rs`, `bin/report_t2`, `tests/t2.rs` and the generated `T2-results.md`.
+  - Results:
+    - (T2.1) Exhaustion + the hypothetical-imperative bridge + redescription invariance is unsatisfiable over structures where practices collapse past a prevalence threshold. Witness: a tailored false promise (weight 1 vs 100, threshold 50).
+    - (T2.2) Restricting Exh and the bridge to canonical (means-end) descriptions and keeping invariance characterizes "Pci on the canonical description" uniquely.
+    - (T2.3) Cost: under that canonicalization the verdict depends only on act and end, so a maxim's circumstances clause becomes idle.
+  - CI now also diffs T2's results. Roadmap: T2 done, follow-ups split into T2b.
+- **Evidence:** I predicted the 4×5 axiom matrix by hand before running the lab. It matched exactly (500 structures). `cargo test --workspace`: 19 kernel + 6 T1 + 3 T2 tests pass. clippy and fmt clean.
+- **Next:** Integrate the kernel review findings (KernelReview agent running). Then M1's property tests and OpenTheory trace, and T3 (Formula of Humanity).
+- **Blockers / risks:** T2.3 is a real cost. Kantians who need circumstances to matter beyond efficacy need a reason-based canonicalization, and that needs an attitude model (T4/T5).

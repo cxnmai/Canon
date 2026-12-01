@@ -26,3 +26,5 @@ jobs:
         run: bash scripts/kernel-budget.sh
       - name: Theory results are up to date
         run: cargo run -q -p canon-lab --bin report | diff - docs/theory/T1-results.md
+      - name: T2 results are up to date
+        run: cargo run -q -p canon-lab --bin report_t2 | diff - docs/theory/T2-results.md

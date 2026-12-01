@@ -51,6 +51,6 @@ This project runs for a long time, across many sessions, humans, and AI agents. 
 
 ## 6. Environment notes
 
-- **Toolchain:** Rust is pinned in `rust-toolchain.toml`, and rustup installs it automatically. Before pushing, run `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && bash scripts/kernel-budget.sh && cargo run -q -p canon-lab --bin report | diff - docs/theory/T1-results.md`, which is exactly what CI runs. If you change `crates/lab`, regenerate the results file with `cargo run -q -p canon-lab --bin report > docs/theory/T1-results.md`.
+- **Toolchain:** Rust is pinned in `rust-toolchain.toml`, and rustup installs it automatically. Before pushing, run `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && bash scripts/kernel-budget.sh && cargo run -q -p canon-lab --bin report | diff - docs/theory/T1-results.md && cargo run -q -p canon-lab --bin report_t2 | diff - docs/theory/T2-results.md`, which is exactly what CI runs. If you change `crates/lab`, regenerate the results files (`report > T1-results.md`, `report_t2 > T2-results.md`).
 - **Low-memory machines:** on 2026-12-01 the original dev box (473 MB RAM, no swap) had its agent process OOM-killed twice while running six parallel subagents. On small machines, add swap, run at most 2 subagents at a time, and avoid headless browsers. The current dev machine (31 GB RAM) has no such limit.
 - Do not use the `claude-fable-5-2` model. It returns `429 credits_required` on this account.
