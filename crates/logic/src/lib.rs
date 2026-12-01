@@ -376,4 +376,162 @@ impl Logic {
         let red = self.head_beta(pt.concl())?; // ⊢ P t = p[t/x]
         Ok(thy.eq_mp(&red, &pt)?)
     }
+
+    // ---- helpers ----
+
+    /// A variable named like `base` (primed as needed) that is free in none of `avoid`.
+    fn fresh(&self, base: &str, ty: &Type, avoid: &[&Term]) -> R<Term> {
+        let mut used = std::collections::BTreeSet::new();
+        for t in avoid {
+            t.free_vars(&mut used);
+        }
+        let mut name = base.to_owned();
+        while used.iter().any(|(n, _)| **n == *name) {
+            name.push('\'');
+        }
+        Ok(Term::free(&name, ty.clone())?)
+    }
+
+    fn mk_binop(&self, c: &str, l: &Term, r: &Term) -> R<Term> {
+        Ok(Term::comb(&Term::comb(&self.konst(c)?, l)?, r)?)
+    }
+
+    /// Split `a ==> b`.
+    fn dest_imp(t: &Term) -> Option<(&Term, &Term)> {
+        let (f, b) = t.dest_comb()?;
+        let (imp, a) = f.dest_comb()?;
+        matches!(imp.view(), View::Const(n, _) if &**n == "imp").then_some((a, b))
+    }
+
+    /// Open the body of a quantified formula `c (\x. body)` with variable `v`.
+    fn open_binder(t: &Term, v: &str) -> R<Term> {
+        let (_, lam) = t
+            .dest_comb()
+            .ok_or(LogicError::Shape("not a quantified formula"))?;
+        match lam.dest_abs(v) {
+            Some(r) => Ok(r?.1),
+            None => shape("not a quantified formula"),
+        }
+    }
+
+    // ---- existential quantifier ----
+
+    /// From `Γ ⊢ p[t/x]`, prove `Γ ⊢ ? x. p`, where `ex` is the goal `? x. p`.
+    pub fn exists(&self, ex: &Term, t: &Term, th: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let pth = self.unfold_head(ex)?; // ⊢ (?P) = (! q. (! x. P x ==> q) ==> q)
+        let (_, rhs) = pth.concl().dest_eq().expect("equation");
+        let mut avoid: Vec<&Term> = th.hyps().iter().collect();
+        avoid.push(ex);
+        let q = self.fresh("q", &Type::bool(), &avoid)?;
+        let View::Free(qn, _) = q.view() else {
+            unreachable!("fresh gives a variable")
+        };
+        let body = Self::open_binder(rhs, qn)?; // (! x. P x ==> q) ==> q
+        let (a, _) = Self::dest_imp(&body).ok_or(LogicError::Shape("exists: definition shape"))?;
+        let pt_imp_q = self.spec(t, &thy.assume(a)?)?; // {A} ⊢ P t ==> q, with P t a redex
+        let (pt, _) =
+            Self::dest_imp(pt_imp_q.concl()).ok_or(LogicError::Shape("exists: spec shape"))?;
+        let pt_th = thy.eq_mp(&self.sym(&self.head_beta(pt)?)?, th)?; // Γ ⊢ P t
+        let got_q = self.mp(&pt_imp_q, &pt_th)?; // Γ ∪ {A} ⊢ q
+        let all = self.generalize(&q, &self.disch(a, &got_q)?)?;
+        Ok(thy.eq_mp(&self.sym(&pth)?, &all)?)
+    }
+
+    /// From `Δ ⊢ ? x. p` and `Γ ∪ {p[v/x]} ⊢ q`, where `v` is not free in Γ, `q`
+    /// or the existential, prove `Γ ∪ Δ ⊢ q`.
+    pub fn choose(&self, v: &Term, ex_th: &Thm, th: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let q = th.concl();
+        let pth = self.unfold_head(ex_th.concl())?;
+        let all = thy.eq_mp(&pth, ex_th)?; // ⊢ ! q'. (! x. P x ==> q') ==> q'
+        let inst = self.spec(q, &all)?; // ⊢ (! x. P x ==> q) ==> q
+        let (a, _) = Self::dest_imp(inst.concl()).ok_or(LogicError::Shape("choose: shape"))?;
+        // a = ! x. P x ==> q; its instance at v has the redex P v as antecedent.
+        let a_v = Self::open_binder(
+            a,
+            match v.view() {
+                View::Free(n, _) => n,
+                _ => return shape("choose: not a variable"),
+            },
+        )?;
+        let (pv, _) = Self::dest_imp(&a_v).ok_or(LogicError::Shape("choose: shape"))?;
+        let red = self.head_beta(pv)?; // ⊢ P v = p[v/x]
+        let (_, p_v) = red.concl().dest_eq().expect("equation");
+        let d = self.disch(p_v, th)?; // Γ ⊢ p[v/x] ==> q
+        let imp = self.konst("imp")?;
+        let conv = thy.mk_comb(&self.ap_term(&imp, &red)?, &thy.refl(q)?)?; // (P v ==> q) = (p[v] ==> q)
+        let d = thy.eq_mp(&self.sym(&conv)?, &d)?; // Γ ⊢ P v ==> q
+        let all_v = self.generalize(v, &d)?; // Γ ⊢ ! v. P v ==> q
+        self.mp(&inst, &all_v)
+    }
+
+    // ---- disjunction ----
+
+    fn disj(&self, th: &Thm, other: &Term, left: bool) -> R<Thm> {
+        let thy = &self.thy;
+        let (p, q) = if left {
+            (th.concl().clone(), other.clone())
+        } else {
+            (other.clone(), th.concl().clone())
+        };
+        let goal = self.mk_binop("or", &p, &q)?;
+        let pth = self.unfold_head(&goal)?; // ⊢ (p \/ q) = (! r. (p ==> r) ==> (q ==> r) ==> r)
+        let mut avoid: Vec<&Term> = th.hyps().iter().collect();
+        avoid.push(&goal);
+        let r = self.fresh("r", &Type::bool(), &avoid)?;
+        let (pr, qr) = (self.mk_binop("imp", &p, &r)?, self.mk_binop("imp", &q, &r)?);
+        let mine = if left { &pr } else { &qr };
+        let got_r = self.mp(&thy.assume(mine)?, th)?; // {mine} ∪ Γ ⊢ r
+        let body = self.disch(&pr, &self.disch(&qr, &got_r)?)?;
+        let all = self.generalize(&r, &body)?;
+        Ok(thy.eq_mp(&self.sym(&pth)?, &all)?)
+    }
+
+    /// `Γ ⊢ p` to `Γ ⊢ p \/ q`.
+    pub fn disj1(&self, th: &Thm, q: &Term) -> R<Thm> {
+        self.disj(th, q, true)
+    }
+
+    /// `Γ ⊢ q` to `Γ ⊢ p \/ q`.
+    pub fn disj2(&self, p: &Term, th: &Thm) -> R<Thm> {
+        self.disj(th, p, false)
+    }
+
+    /// From `Γ ⊢ p \/ q`, `Δ1 ∪ {p} ⊢ r` and `Δ2 ∪ {q} ⊢ r`, prove `Γ ∪ Δ1 ∪ Δ2 ⊢ r`.
+    pub fn disj_cases(&self, or_th: &Thm, left: &Thm, right: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let pth = self.unfold_head(or_th.concl())?;
+        let all = thy.eq_mp(&pth, or_th)?;
+        let r = left.concl();
+        let inst = self.spec(r, &all)?; // (p ==> r) ==> (q ==> r) ==> r
+        let (pr, rest) =
+            Self::dest_imp(inst.concl()).ok_or(LogicError::Shape("disj_cases: shape"))?;
+        let (qr, _) = Self::dest_imp(rest).ok_or(LogicError::Shape("disj_cases: shape"))?;
+        let (p, _) = Self::dest_imp(pr).expect("implication");
+        let (q, _) = Self::dest_imp(qr).expect("implication");
+        let step = self.mp(&inst, &self.disch(p, left)?)?;
+        self.mp(&step, &self.disch(q, right)?)
+    }
+
+    // ---- negation and falsity ----
+
+    /// `Γ ⊢ ~p` to `Γ ⊢ p ==> F`.
+    pub fn not_elim(&self, th: &Thm) -> R<Thm> {
+        Ok(self.thy.eq_mp(&self.unfold_head(th.concl())?, th)?)
+    }
+
+    /// `Γ ⊢ p ==> F` to `Γ ⊢ ~p`.
+    pub fn not_intro(&self, th: &Thm) -> R<Thm> {
+        let (p, _) =
+            Self::dest_imp(th.concl()).ok_or(LogicError::Shape("not_intro: not an implication"))?;
+        let goal = Term::comb(&self.konst("not")?, p)?;
+        Ok(self.thy.eq_mp(&self.sym(&self.unfold_head(&goal)?)?, th)?)
+    }
+
+    /// `Γ ⊢ F` to `Γ ⊢ t` (ex falso).
+    pub fn contr(&self, t: &Term, th: &Thm) -> R<Thm> {
+        let all = self.thy.eq_mp(&self.unfold_head(th.concl())?, th)?; // Γ ⊢ ! p. p
+        self.spec(t, &all)
+    }
 }

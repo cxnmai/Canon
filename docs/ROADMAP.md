@@ -77,7 +77,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 
 - [x] `crates/syntax` (`canon-syntax`): core notation (ASCII, `λ` accepted), Pratt parser with an infix/prefix/binder notation table and inference of polymorphic instances, exact printer with clash-free binder renaming. 3,000 random round trips `parse(print(t)) == t`, with asserted counts of binder clashes and polymorphic notation.
 - [x] The bool theory from equality (`crates/logic`, `canon-logic`): `T`, `/\`, `==>`, `!`, `?`, `\/`, `F`, `~` *defined* (HOL Light `bool.ml`), with no postulates. Derived rules: SYM, AP_TERM, AP_THM, head beta, unfold, TRUTH, EQT_INTRO/ELIM, PROVE_HYP, CONJ, CONJUNCT1/2, MP, DISCH, GEN (`generalize`), SPEC.
-- [ ] Derived rules for `?`, `\/`, `~`, `F` (EXISTS, CHOOSE, DISJ1/2, DISJ_CASES, NOT_INTRO/ELIM, CONTR), then the foundational postulates (`ETA_AX`, `SELECT_AX`, `INFINITY_AX`) as tracked kernel postulates
+- [x] Derived rules for `?`, `\/`, `~`, `F`: EXISTS, CHOOSE, DISJ1/2, DISJ_CASES, NOT_INTRO/ELIM, CONTR (tests check the exact hypothesis sets)
+- [ ] Classical postulates as tracked kernel postulates (`ETA_AX`, `SELECT_AX` with the `@` constant, `INFINITY_AX`), and excluded middle derived from them. Every result that needs classical logic then reports it.
 - [ ] Untrusted automation that produces kernel proofs: rewriting, a tautology checker, a first-order search for small goals
 - [ ] Definitional packages: finite enumerated types and records (needed for `Maxim`); naturals only if needed
 - [ ] `crates/cli`: `canon check <file>.cn` prints each theorem with its premises

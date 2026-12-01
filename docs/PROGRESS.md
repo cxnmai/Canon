@@ -178,3 +178,15 @@ Template:
   - clippy and fmt clean.
 - **Next:** Rules for `?`/`\/`/`~`, then M3 (audit, finite-model countermodels), building toward kernel re-proofs of T1/T2 (M6).
 - **Blockers / risks:** None.
+
+## 2026-12-01: Rules for ∃, ∨, ¬, F
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:** `canon-logic` gained EXISTS, CHOOSE, DISJ1, DISJ2, DISJ_CASES, NOT_INTRO, NOT_ELIM and CONTR, with fresh-variable selection for the bound `q`/`r` in the definitions.
+- **Evidence:** `crates/logic/tests/connectives.rs`, 3 tests pass, each checking the exact conclusion *and* hypothesis set:
+  - `⊢ ? x. x`; CHOOSE discharging the witness assumption;
+  - `{p \/ q} ⊢ q \/ p`;
+  - `{~p, p} ⊢ F` and ex falso with the same two premises;
+  - `not_intro` and `not_elim` as inverses.
+  - Workspace tests, clippy and fmt green.
+- **Next:** The classical postulates (ETA, SELECT, INFINITY) as *tracked* postulates, and excluded middle. Then M3: the audit and finite-model countermodels certified by the kernel (ADR 0006), which is the path to kernel re-proofs of T1/T2.
+- **Blockers / risks:** None.
