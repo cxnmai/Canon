@@ -1,4 +1,4 @@
-//! Trusted proof kernel for formalize-reason.
+//! Trusted proof kernel of Canon (`docs/kernel/spec.md` is normative).
 //!
 //! This crate is the whole trusted computing base. Only this crate can
 //! construct a `Thm`, and it does so only through primitive inference rules.

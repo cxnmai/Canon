@@ -1,9 +1,9 @@
 //! Checks of the T1 propositions (docs/theory/T1-characterizing-the-ci.md).
 //! Expected values were derived by hand from the definitions before the lab ran.
 
-use fr_lab::analysis;
-use fr_lab::examples;
-use fr_lab::{Axiom, Fact, Maxim, Principle, Profile, Structure, World};
+use canon_lab::analysis;
+use canon_lab::examples;
+use canon_lab::{Axiom, Fact, Maxim, Principle, Profile, Structure, World};
 use std::collections::{BTreeMap, BTreeSet};
 
 use Axiom::{Exh, ExhN, Form, Hi, HiN, Imp, Uc};

@@ -1,7 +1,7 @@
 [package]
-name = "fr-kernel"
+name = "canon-kernel"
 version = "0.0.0"
-description = "Trusted LCF-style proof kernel for formalize-reason"
+description = "Trusted LCF-style proof kernel of the Canon language"
 publish = false
 edition.workspace = true
 license.workspace = true

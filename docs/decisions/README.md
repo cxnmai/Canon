@@ -13,6 +13,7 @@ One file per decision: `NNNN-kebab-title.md`. Never edit the substance of an acc
 | [0007](0007-surface-syntax-layers.md) | Surface syntax: core notation plus a bidirectional controlled English | Accepted |
 | [0008](0008-kant-methodology.md) | Kant formalization methodology | Accepted |
 | [0009](0009-premise-justification.md) | Premise justification types: no appeal to intuition | Accepted |
+| [0010](0010-name-canon.md) | The language is called Canon; source files use `.cn` | Accepted |
 
 ## Template
 

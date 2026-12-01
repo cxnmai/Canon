@@ -15,5 +15,5 @@ unsafe_code = "forbid"
 all = { level = "warn", priority = -1 }
 
 # The lab's sampling checks are compute-heavy; optimize it even in dev/test builds.
-[profile.dev.package.fr-lab]
+[profile.dev.package.canon-lab]
 opt-level = 2

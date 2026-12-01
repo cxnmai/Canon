@@ -1,4 +1,4 @@
-//! `fr-lab`: an exploratory, **untrusted** laboratory for the theory track.
+//! `canon-lab`: an exploratory, **untrusted** laboratory for the theory track.
 //!
 //! It evaluates candidate formalizations of Kant's universalizability test on
 //! small finite *practical structures* and checks the propositions of

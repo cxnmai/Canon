@@ -1,5 +1,5 @@
 [package]
-name = "fr-lab"
+name = "canon-lab"
 version = "0.0.0"
 description = "Untrusted exploratory laboratory for the theory track (docs/theory/)"
 publish = false

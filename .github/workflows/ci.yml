@@ -25,4 +25,4 @@ jobs:
       - name: Kernel line budget
         run: bash scripts/kernel-budget.sh
       - name: Theory results are up to date
-        run: cargo run -q -p fr-lab --bin report | diff - docs/theory/T1-results.md
+        run: cargo run -q -p canon-lab --bin report | diff - docs/theory/T1-results.md

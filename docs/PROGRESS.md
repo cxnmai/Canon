@@ -82,3 +82,10 @@ Template:
   - `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace`: ok. The report diff is clean. Kernel budget: 0/2000.
 - **Next:** M1, `docs/kernel/spec.md`. Theory: T2 (robustness under redescription and partial compliance).
 - **Blockers / risks:** The T1 theorems are short because the modeling carries the weight (T1 §6). Their value is that the modeling premises are now named and attackable. Nothing in `theory/` is kernel-checked yet.
+
+## 2026-12-01: The language is named Canon (`.cn`)
+- **Who:** omp agent (claude-opus-5-5), with the user
+- **Did:** The user chose the name **Canon** and the extension **`.cn`** (ADR 0010). Collision checks ruled out Organon, Ergo and Elenchus. Renamed the crates `fr-kernel` → `canon-kernel` and `fr-lab` → `canon-lab`, plus the CI, AGENTS.md, the roadmap (`canon check <file>.cn`), the README, and the theory docs. Older log entries keep the `fr-` names.
+- **Evidence:** fmt, clippy, and tests (6 lab tests) are green. The T1 report was regenerated and the diff is clean.
+- **Next:** M1 kernel implementation (spec written, `types.rs`/`term.rs` drafted, not yet committed).
+- **Blockers / risks:** `.cn` file names may be auto-linked as Chinese domains in chat or markdown. This is cosmetic.

@@ -3,9 +3,9 @@
 version = 4
 
 [[package]]
-name = "fr-kernel"
+name = "canon-kernel"
 version = "0.0.0"
 
 [[package]]
-name = "fr-lab"
+name = "canon-lab"
 version = "0.0.0"

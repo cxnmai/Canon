@@ -1,10 +1,12 @@
-# formalize-reason
+# Canon
 
-A programming language for **formalizing argumentative reason**, doing for philosophical argument what Lean does for mathematics. You write arguments in a readable, controlled form of English. A small trusted kernel checks them. Every conclusion reports exactly which premises it depends on.
+**Canon** is a programming language for **formalizing argumentative reason**, doing for philosophical argument what Lean does for mathematics. You write arguments in `.cn` files in a readable, controlled form of English. A small trusted kernel checks them. Every conclusion reports exactly which premises it depends on.
+
+The name comes from Kant: a *canon* is "the sum total of the a priori principles of the correct use" of a faculty of cognition (A796/B824). Logic, he says, is a canon, not an organon: it judges whether reasoning is correct, but does not by itself produce new knowledge. That is this tool's job: it checks arguments rather than supplying conclusions. See [ADR 0010](docs/decisions/0010-name-canon.md).
 
 **First milestone:** formalize Kant's categorical imperative and machine-check it. That means deriving it from explicit premises, stating which assumptions are required, and producing countermodels that show those assumptions cannot be dropped.
 
-> Status: **planning / research** (no code yet). See [`docs/ROADMAP.md`](docs/ROADMAP.md) for where we are and [`docs/PROGRESS.md`](docs/PROGRESS.md) for the log.
+> Status: **kernel under construction (M1); first theory results in [`docs/theory/`](docs/theory/).** See [`docs/ROADMAP.md`](docs/ROADMAP.md) for where we are and [`docs/PROGRESS.md`](docs/PROGRESS.md) for the log.
 
 ## Principles
 
@@ -24,3 +26,7 @@ A programming language for **formalizing argumentative reason**, doing for philo
 | [`docs/decisions/`](docs/decisions/) | Architecture Decision Records (ADRs) |
 | [`docs/research/`](docs/research/) | Research surveys that back the design |
 | [`docs/kant/`](docs/kant/) | The Kant formalization plan, premise catalog, and interpretive notes |
+| [`docs/theory/`](docs/theory/) | Original formal results (characterization theorems, countermodels) |
+| [`docs/kernel/spec.md`](docs/kernel/spec.md) | Normative specification of the trusted kernel |
+| `crates/kernel` | `canon-kernel`: the trusted kernel (the only code that can create theorems) |
+| `crates/lab` | `canon-lab`: the untrusted prototype used by the theory track |

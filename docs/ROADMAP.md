@@ -55,7 +55,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 ## M0. Workspace & CI (done 2026-12-01)
 
 - [x] Pin the Rust toolchain in `rust-toolchain.toml` (`1.99.0`, with rustfmt and clippy)
-- [x] Cargo workspace with `crates/kernel` (`fr-kernel`: no dependencies, `unsafe_code = "forbid"` workspace-wide). Further crates are added when their milestone starts, not as empty shells.
+- [x] Cargo workspace with `crates/kernel` (`canon-kernel`: no dependencies, `unsafe_code = "forbid"` workspace-wide). Further crates are added when their milestone starts, not as empty shells.
 - [x] GitHub Actions (`.github/workflows/ci.yml`): `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`
 - [x] Kernel line budget check, `scripts/kernel-budget.sh` (2,000 code lines in `crates/kernel/src`), run in CI
 
@@ -77,7 +77,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] The bool theory from equality: `T`, `∧`, `⇒`, `∀`, `∃`, `∨`, `F`, `¬` and their derived rules (HOL Light `bool.ml` route)
 - [ ] Untrusted automation that produces kernel proofs: rewriting, a tautology checker, a first-order search for small goals
 - [ ] Definitional packages: finite enumerated types and records (needed for `Maxim`); naturals only if needed
-- [ ] `crates/cli`: `fr check <file>` prints each theorem with its premises
+- [ ] `crates/cli`: `canon check <file>.cn` prints each theorem with its premises
 
 ## M3. Assumption audit, consistency witnesses & countermodels: ADR 0006
 
