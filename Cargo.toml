@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/kernel"]
+members = ["crates/kernel", "crates/lab"]
 
 [workspace.package]
 edition = "2024"
@@ -13,3 +13,7 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# The lab's sampling checks are compute-heavy; optimize it even in dev/test builds.
+[profile.dev.package.fr-lab]
+opt-level = 2

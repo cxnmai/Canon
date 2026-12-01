@@ -5,3 +5,7 @@ version = 4
 [[package]]
 name = "fr-kernel"
 version = "0.0.0"
+
+[[package]]
+name = "fr-lab"
+version = "0.0.0"

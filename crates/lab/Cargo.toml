@@ -1,0 +1,14 @@
+[package]
+name = "fr-lab"
+version = "0.0.0"
+description = "Untrusted exploratory laboratory for the theory track (docs/theory/)"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
