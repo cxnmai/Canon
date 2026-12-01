@@ -130,3 +130,16 @@ Template:
 - **Evidence:** I predicted the 4×5 axiom matrix by hand before running the lab. It matched exactly (500 structures). `cargo test --workspace`: 19 kernel + 6 T1 + 3 T2 tests pass. clippy and fmt clean.
 - **Next:** Integrate the kernel review findings (KernelReview agent running). Then M1's property tests and OpenTheory trace, and T3 (Formula of Humanity).
 - **Blockers / risks:** T2.3 is a real cost. Kantians who need circumstances to matter beyond efficacy need a reason-based canonicalization, and that needs an attitude model (T4/T5).
+
+## 2026-12-01: Kernel property tests; M2 core notation (`canon-syntax`)
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - `crates/kernel/tests/properties.rs`: deterministic fuzzing of 4,000 random rule applications, checking invariant I1 on every theorem produced, plus α-invariance, ordering consistency and `INST` round trips. No new dependencies.
+  - `crates/syntax`:
+    - Core notation (ADR 0007, layer 2). `(x : ty)` is always a free variable and `(c :: ty)` a constant instance. Bare names are bound variables or monomorphic constants.
+    - An infix/prefix/binder notation table, with polymorphic instances inferred from argument types.
+    - Capture is rejected at parse time, and the printer renames binders to avoid clashes with enclosing binders, free variables, constants and symbols.
+  - The showcase's core-notation line now uses the real syntax.
+- **Evidence:** `cargo test --workspace`: 19 kernel rule + 3 kernel property + 6 T1 + 3 T2 + 3 syntax tests pass. The syntax round-trip test asserts `parse(print(t)) == t` and stable re-printing on 3,000 random terms, and that more than 100 of them needed binder renaming and more than 500 used polymorphic notation. clippy and fmt clean.
+- **Next:** Integrate the kernel review findings. Then the M2 bool library (connectives and quantifiers from equality, plus derived rules).
+- **Blockers / risks:** None.

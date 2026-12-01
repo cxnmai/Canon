@@ -1,0 +1,155 @@
+//! Canon **core notation** (ADR 0007, layer 2): an unambiguous ASCII notation
+//! for kernel terms with an exact printer, `parse(print(t)) == t`. Untrusted:
+//! a bug here can only produce a wrong term, never an unsound theorem.
+//!
+//! Terms:
+//! - `(x : ty)` is always a **free variable**; `(c :: ty)` is always a
+//!   **constant instance**.
+//! - A bare name is a **bound variable** if a binder for it is in scope,
+//!   otherwise a **constant** whose type is fixed (monomorphic), or inferred
+//!   from its arguments when it is used through infix/prefix/binder notation.
+//! - `\x : ty. body` is an abstraction (`λ` also accepted). Binders extend as
+//!   far right as possible.
+//! - Application is juxtaposition, left-associative, tighter than any operator.
+//! - Operators come from a [`Notation`] table; `=` is built in (precedence 10,
+//!   non-associative).
+//! - Inside a binder for `x : T`, writing the free variable `(x : T)` is an
+//!   error (it would be captured); the printer never produces it.
+//!
+//! Types: `bool`, type variables `'a`, application `op t1 t2` (prefix), and
+//! `t1 -> t2` (right-associative).
+
+mod parse;
+mod print;
+
+pub use parse::{ParseError, parse_term, parse_type};
+pub use print::{print_term, print_type};
+
+/// Associativity of an infix operator.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Assoc {
+    Left,
+    Right,
+    None,
+}
+
+/// Operator syntax for constants.
+#[derive(Clone, Debug)]
+pub struct Notation {
+    /// (symbol, constant, precedence, associativity); higher binds tighter.
+    pub infix: Vec<(String, String, u8, Assoc)>,
+    /// (symbol, constant, precedence) for unary prefix operators.
+    pub prefix: Vec<(String, String, u8)>,
+    /// (symbol, constant) for binders: `SYM x : ty. body` means `c (\x : ty. body)`.
+    pub binders: Vec<(String, String)>,
+}
+
+impl Default for Notation {
+    fn default() -> Self {
+        Notation {
+            infix: vec![("=".into(), "=".into(), 10, Assoc::None)],
+            prefix: Vec::new(),
+            binders: Vec::new(),
+        }
+    }
+}
+
+impl Notation {
+    pub(crate) fn infix_of_symbol(&self, sym: &str) -> Option<(&str, u8, Assoc)> {
+        self.infix
+            .iter()
+            .find(|(s, ..)| s == sym)
+            .map(|(_, c, p, a)| (c.as_str(), *p, *a))
+    }
+
+    pub(crate) fn infix_of_const(&self, c: &str) -> Option<(&str, u8, Assoc)> {
+        self.infix
+            .iter()
+            .find(|(_, k, ..)| k == c)
+            .map(|(s, _, p, a)| (s.as_str(), *p, *a))
+    }
+
+    pub(crate) fn prefix_of_symbol(&self, sym: &str) -> Option<(&str, u8)> {
+        self.prefix
+            .iter()
+            .find(|(s, ..)| s == sym)
+            .map(|(_, c, p)| (c.as_str(), *p))
+    }
+
+    pub(crate) fn prefix_of_const(&self, c: &str) -> Option<(&str, u8)> {
+        self.prefix
+            .iter()
+            .find(|(_, k, _)| k == c)
+            .map(|(s, _, p)| (s.as_str(), *p))
+    }
+
+    pub(crate) fn binder_of_symbol(&self, sym: &str) -> Option<&str> {
+        self.binders
+            .iter()
+            .find(|(s, _)| s == sym)
+            .map(|(_, c)| c.as_str())
+    }
+
+    pub(crate) fn binder_of_const(&self, c: &str) -> Option<&str> {
+        self.binders
+            .iter()
+            .find(|(_, k)| k == c)
+            .map(|(s, _)| s.as_str())
+    }
+
+    /// Every operator symbol, for the lexer.
+    pub(crate) fn symbols(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = self.infix.iter().map(|(s, ..)| s.as_str()).collect();
+        out.extend(self.prefix.iter().map(|(s, ..)| s.as_str()));
+        out.extend(self.binders.iter().map(|(s, _)| s.as_str()));
+        out
+    }
+}
+
+/// Instantiate `generic` so that its argument types match `args`; `None` if
+/// they do not match or the instance is not fully determined by the arguments.
+pub(crate) fn instance_from_args(
+    generic: &canon_kernel::Type,
+    args: &[&canon_kernel::Type],
+) -> Option<canon_kernel::Type> {
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut theta = BTreeMap::new();
+    let mut ty = generic;
+    for arg in args {
+        let (dom, cod) = ty.dest_fun()?;
+        if !match_type(dom, arg, &mut theta) {
+            return None;
+        }
+        ty = cod;
+    }
+    let mut vars = BTreeSet::new();
+    generic.tyvars(&mut vars);
+    if vars.iter().all(|v| theta.contains_key(v)) {
+        Some(generic.subst(&theta))
+    } else {
+        None
+    }
+}
+
+fn match_type(
+    pat: &canon_kernel::Type,
+    ty: &canon_kernel::Type,
+    theta: &mut std::collections::BTreeMap<canon_kernel::Name, canon_kernel::Type>,
+) -> bool {
+    use canon_kernel::TypeKind;
+    match (pat.kind(), ty.kind()) {
+        (TypeKind::Var(v), _) => match theta.get(v) {
+            Some(bound) => bound == ty,
+            None => {
+                theta.insert(v.clone(), ty.clone());
+                true
+            }
+        },
+        (TypeKind::App(p, ps), TypeKind::App(q, qs)) => {
+            p == q
+                && ps.len() == qs.len()
+                && ps.iter().zip(qs).all(|(a, b)| match_type(a, b, theta))
+        }
+        _ => false,
+    }
+}

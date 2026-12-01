@@ -49,7 +49,8 @@ Premise Someone (type: stipulation):  -- reported first in every result that use
   There is a rational agent.
 
 Premise Raw (type: modeling) in core notation:  -- escape hatch to the unambiguous notation
-  forall m:maxim. passes_practical m ==> ~forbidden_adopt m
+  ! m : maxim. passes_practical m ==> ~ forbidden_adopt m
+  -- [works: canon-syntax parses and prints core notation exactly; `!`, `==>`, `~` arrive with the M2 bool library]
 
 -- 5. Readings: named interpretive options. Results are stated per reading.  [planned M6]
 Reading practical: the contradiction test is the practical test.

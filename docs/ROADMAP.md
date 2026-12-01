@@ -74,7 +74,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 
 ## M2. Core notation & core library (L1): ADR 0007
 
-- [ ] `crates/syntax`: core notation (ASCII/Unicode, Pratt parser, exact printer); property test `parse(print(t)) == t`
+- [x] `crates/syntax` (`canon-syntax`): core notation (ASCII, `λ` accepted), Pratt parser with an infix/prefix/binder notation table and inference of polymorphic instances, exact printer with clash-free binder renaming. 3,000 random round trips `parse(print(t)) == t`, with asserted counts of binder clashes and polymorphic notation.
 - [ ] The bool theory from equality: `T`, `∧`, `⇒`, `∀`, `∃`, `∨`, `F`, `¬` and their derived rules (HOL Light `bool.ml` route)
 - [ ] Untrusted automation that produces kernel proofs: rewriting, a tautology checker, a first-order search for small goals
 - [ ] Definitional packages: finite enumerated types and records (needed for `Maxim`); naturals only if needed

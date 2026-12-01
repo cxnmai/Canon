@@ -1,0 +1,361 @@
+//! Lexer and Pratt parser for core notation.
+
+use crate::{Assoc, Notation, instance_from_args};
+use canon_kernel::{Term, Theory, Type};
+use std::fmt;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ParseError {
+    /// Byte offset in the source.
+    pub pos: usize,
+    pub msg: String,
+}
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "at byte {}: {}", self.pos, self.msg)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Tok {
+    Ident(String),
+    TyVar(String),
+    Sym(String),
+}
+
+const PUNCT: [&str; 8] = ["::", "->", "(", ")", ":", ".", "\\", "λ"];
+
+fn is_ident_char(c: char) -> bool {
+    c.is_alphanumeric() || c == '_' || c == '\''
+}
+
+fn lex(src: &str, nota: &Notation) -> Result<Vec<(Tok, usize)>, ParseError> {
+    let mut syms: Vec<&str> = PUNCT.to_vec();
+    syms.extend(nota.symbols());
+    syms.sort_by_key(|s| std::cmp::Reverse(s.len()));
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < src.len() {
+        let rest = &src[i..];
+        let c = rest.chars().next().expect("non-empty");
+        if c.is_whitespace() {
+            i += c.len_utf8();
+        } else if c.is_alphabetic() || c == '_' {
+            let len = rest
+                .find(|ch: char| !is_ident_char(ch))
+                .unwrap_or(rest.len());
+            let word = &rest[..len];
+            let tok = if nota.symbols().contains(&word) {
+                Tok::Sym(word.into())
+            } else {
+                Tok::Ident(word.into())
+            };
+            out.push((tok, i));
+            i += len;
+        } else if c == '\'' {
+            let body = &rest[1..];
+            let len = body
+                .find(|ch: char| !is_ident_char(ch))
+                .unwrap_or(body.len());
+            if len == 0 {
+                return Err(ParseError {
+                    pos: i,
+                    msg: "expected a type variable name after '".into(),
+                });
+            }
+            out.push((Tok::TyVar(body[..len].into()), i));
+            i += 1 + len;
+        } else if let Some(s) = syms.iter().find(|s| rest.starts_with(**s)) {
+            out.push((Tok::Sym((*s).into()), i));
+            i += s.len();
+        } else {
+            return Err(ParseError {
+                pos: i,
+                msg: format!("unexpected character {c:?}"),
+            });
+        }
+    }
+    Ok(out)
+}
+
+struct Parser<'a> {
+    toks: Vec<(Tok, usize)>,
+    pos: usize,
+    end: usize,
+    thy: &'a Theory,
+    nota: &'a Notation,
+    /// Enclosing binders, innermost last.
+    bound: Vec<(String, Type)>,
+}
+
+type R<T> = Result<T, ParseError>;
+
+impl<'a> Parser<'a> {
+    fn peek(&self) -> Option<&Tok> {
+        self.toks.get(self.pos).map(|(t, _)| t)
+    }
+
+    fn here(&self) -> usize {
+        self.toks.get(self.pos).map_or(self.end, |(_, p)| *p)
+    }
+
+    fn err<T>(&self, msg: impl Into<String>) -> R<T> {
+        Err(ParseError {
+            pos: self.here(),
+            msg: msg.into(),
+        })
+    }
+
+    fn kernel<T>(&self, r: Result<T, canon_kernel::KernelError>) -> R<T> {
+        r.or_else(|e| self.err(format!("ill-formed term: {e:?}")))
+    }
+
+    fn is_sym(&self, s: &str) -> bool {
+        matches!(self.peek(), Some(Tok::Sym(x)) if x == s)
+    }
+
+    fn expect_sym(&mut self, s: &str) -> R<()> {
+        if self.is_sym(s) {
+            self.pos += 1;
+            Ok(())
+        } else {
+            self.err(format!("expected '{s}'"))
+        }
+    }
+
+    fn ident(&mut self) -> R<String> {
+        match self.peek() {
+            Some(Tok::Ident(n)) => {
+                let n = n.clone();
+                self.pos += 1;
+                Ok(n)
+            }
+            _ => self.err("expected a name"),
+        }
+    }
+
+    // ---- types ----
+
+    fn ty(&mut self) -> R<Type> {
+        let dom = self.ty_app()?;
+        if self.is_sym("->") {
+            self.pos += 1;
+            let cod = self.ty()?;
+            Ok(Type::fun(dom, cod))
+        } else {
+            Ok(dom)
+        }
+    }
+
+    fn ty_app(&mut self) -> R<Type> {
+        if let Some(Tok::Ident(op)) = self.peek() {
+            let op = op.clone();
+            let Some(arity) = self.thy.type_arity(&op) else {
+                return self.err(format!("unknown type operator {op}"));
+            };
+            self.pos += 1;
+            let args = (0..arity).map(|_| self.ty_atom()).collect::<R<Vec<_>>>()?;
+            return Ok(Type::app(&op, args));
+        }
+        self.ty_atom()
+    }
+
+    fn ty_atom(&mut self) -> R<Type> {
+        match self.peek().cloned() {
+            Some(Tok::TyVar(v)) => {
+                self.pos += 1;
+                Ok(Type::var(&v))
+            }
+            Some(Tok::Ident(op)) => {
+                if self.thy.type_arity(&op) != Some(0) {
+                    return self.err(format!(
+                        "type operator {op} needs arguments; parenthesize it"
+                    ));
+                }
+                self.pos += 1;
+                Ok(Type::app(&op, Vec::new()))
+            }
+            Some(Tok::Sym(s)) if s == "(" => {
+                self.pos += 1;
+                let t = self.ty()?;
+                self.expect_sym(")")?;
+                Ok(t)
+            }
+            _ => self.err("expected a type"),
+        }
+    }
+
+    // ---- terms ----
+
+    fn expr(&mut self, min: u8) -> R<Term> {
+        let mut lhs = self.prefix_expr()?;
+        let mut last_nonassoc: Option<u8> = None;
+        while let Some(Tok::Sym(s)) = self.peek().cloned() {
+            let Some((c, p, assoc)) = self.nota.infix_of_symbol(&s) else {
+                break;
+            };
+            let c = c.to_owned();
+            if p < min {
+                break;
+            }
+            if last_nonassoc == Some(p) {
+                return self.err(format!("'{s}' is non-associative; add parentheses"));
+            }
+            self.pos += 1;
+            let rmin = if assoc == Assoc::Right { p } else { p + 1 };
+            let rhs = self.expr(rmin)?;
+            lhs = self.apply_notation(&c, &[lhs, rhs])?;
+            last_nonassoc = (assoc == Assoc::None).then_some(p);
+        }
+        Ok(lhs)
+    }
+
+    fn apply_notation(&self, c: &str, args: &[Term]) -> R<Term> {
+        let Some(generic) = self.thy.const_type(c) else {
+            return self.err(format!("notation refers to undeclared constant {c}"));
+        };
+        let tys: Vec<&Type> = args.iter().map(Term::ty).collect();
+        let Some(inst) = instance_from_args(generic, &tys) else {
+            return self.err(format!(
+                "argument types do not fit {c}, or do not determine its type"
+            ));
+        };
+        let mut t = self.kernel(Term::constant(c, inst))?;
+        for a in args {
+            t = self.kernel(Term::comb(&t, a))?;
+        }
+        Ok(t)
+    }
+
+    fn binder_tail(&mut self) -> R<Term> {
+        let name = self.ident()?;
+        self.expect_sym(":")?;
+        let ty = self.ty()?;
+        self.expect_sym(".")?;
+        self.bound.push((name.clone(), ty.clone()));
+        let body = self.expr(0);
+        self.bound.pop();
+        let v = self.kernel(Term::free(&name, ty))?;
+        self.kernel(Term::abs(&v, &body?))
+    }
+
+    fn prefix_expr(&mut self) -> R<Term> {
+        if let Some(Tok::Sym(s)) = self.peek().cloned() {
+            if s == "\\" || s == "λ" {
+                self.pos += 1;
+                return self.binder_tail();
+            }
+            if let Some(c) = self.nota.binder_of_symbol(&s) {
+                let c = c.to_owned();
+                self.pos += 1;
+                let lam = self.binder_tail()?;
+                return self.apply_notation(&c, &[lam]);
+            }
+            if let Some((c, p)) = self.nota.prefix_of_symbol(&s) {
+                let c = c.to_owned();
+                self.pos += 1;
+                let arg = self.expr(p)?;
+                return self.apply_notation(&c, &[arg]);
+            }
+        }
+        let mut head = self.atom()?;
+        while matches!(self.peek(), Some(Tok::Ident(_))) || self.is_sym("(") {
+            let arg = self.atom()?;
+            head = self.kernel(Term::comb(&head, &arg))?;
+        }
+        Ok(head)
+    }
+
+    fn atom(&mut self) -> R<Term> {
+        match self.peek().cloned() {
+            Some(Tok::Ident(n)) => {
+                self.pos += 1;
+                if let Some((_, ty)) = self.bound.iter().rev().find(|(b, _)| *b == n) {
+                    return self.kernel(Term::free(&n, ty.clone()));
+                }
+                match self.thy.const_type(&n) {
+                    Some(g) => {
+                        let mut vars = std::collections::BTreeSet::new();
+                        g.tyvars(&mut vars);
+                        if !vars.is_empty() {
+                            return self.err(format!(
+                                "polymorphic constant {n} needs its type: ({n} :: ty)"
+                            ));
+                        }
+                        self.kernel(Term::constant(&n, g.clone()))
+                    }
+                    None => self.err(format!(
+                        "unknown name {n}; free variables are written ({n} : ty)"
+                    )),
+                }
+            }
+            Some(Tok::Sym(s)) if s == "(" => {
+                self.pos += 1;
+                let annotated = matches!(
+                    (self.toks.get(self.pos), self.toks.get(self.pos + 1)),
+                    (Some((Tok::Ident(_) | Tok::Sym(_), _)), Some((Tok::Sym(k), _))) if k == ":" || k == "::"
+                ) && !self.is_sym("(")
+                    && !self.is_sym("\\")
+                    && !self.is_sym("λ");
+                if annotated {
+                    let name = match self.peek().cloned() {
+                        Some(Tok::Ident(n) | Tok::Sym(n)) => n,
+                        _ => unreachable!("checked above"),
+                    };
+                    self.pos += 1;
+                    let is_const = self.is_sym("::");
+                    self.pos += 1;
+                    let ty = self.ty()?;
+                    self.expect_sym(")")?;
+                    if is_const {
+                        if self.thy.const_type(&name).is_none() {
+                            return self.err(format!("unknown constant {name}"));
+                        }
+                        return self.kernel(Term::constant(&name, ty));
+                    }
+                    if self.bound.iter().any(|(b, t)| *b == name && *t == ty) {
+                        return self.err(format!(
+                            "free variable ({name} : ...) would be captured by an enclosing binder; rename the binder"
+                        ));
+                    }
+                    return self.kernel(Term::free(&name, ty));
+                }
+                let t = self.expr(0)?;
+                self.expect_sym(")")?;
+                Ok(t)
+            }
+            _ => self.err("expected a term"),
+        }
+    }
+}
+
+fn parser<'a>(src: &str, thy: &'a Theory, nota: &'a Notation) -> R<Parser<'a>> {
+    Ok(Parser {
+        toks: lex(src, nota)?,
+        pos: 0,
+        end: src.len(),
+        thy,
+        nota,
+        bound: Vec::new(),
+    })
+}
+
+pub fn parse_term(src: &str, thy: &Theory, nota: &Notation) -> R<Term> {
+    let mut p = parser(src, thy, nota)?;
+    let t = p.expr(0)?;
+    if p.pos != p.toks.len() {
+        return p.err("unexpected input after the term");
+    }
+    Ok(t)
+}
+
+pub fn parse_type(src: &str, thy: &Theory) -> R<Type> {
+    let nota = Notation::default();
+    let mut p = parser(src, thy, &nota)?;
+    let t = p.ty()?;
+    if p.pos != p.toks.len() {
+        return p.err("unexpected input after the type");
+    }
+    Ok(t)
+}
