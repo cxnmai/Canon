@@ -4,7 +4,7 @@ Single source of truth for "what next". Milestones run in order unless noted. Ea
 
 ## Current focus
 
-**Milestone R: Research.** The six surveys are being written (see below). After they land, they get synthesized into a revised plan for M0–M10. This roadmap is a **draft** until R6 is done.
+**Milestone R: Research.** The six surveys are being written (see below). After they land, they get synthesized into a revised plan for M1–M10. This roadmap is a **draft** until R7 is done. M0 is done.
 
 ---
 
@@ -20,12 +20,12 @@ Surveys go in [`research/`](research/). Each one ends with recommendations and s
 - [ ] R6. Prior formalizations: Singh 2022, Benzmüller/Fuenmayor, Kroy, Gensler, computational metaphysics, methodology → `research/06-prior-formalizations.md`
 - [ ] R7. Synthesis: revise this roadmap, confirm or amend ADRs 0002–0004, and write the kernel-logic ADR
 
-## M0. Workspace & CI
+## M0. Workspace & CI (done 2026-12-01)
 
-- [ ] Install a stable Rust toolchain (`rustup`), and record the version in `rust-toolchain.toml`
-- [ ] Set up a cargo workspace with `crates/kernel`, `crates/syntax`, `crates/elab`, `crates/cli`
-- [ ] Add GitHub Actions running `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test`
-- [ ] Add a CI check for the kernel line budget (ADR 0002)
+- [x] Pin the Rust toolchain in `rust-toolchain.toml` (`1.99.0`, with rustfmt and clippy)
+- [x] Cargo workspace with `crates/kernel` (`fr-kernel`: no dependencies, `unsafe_code = "forbid"` workspace-wide). The other crates (`syntax`, `elab`, `cli`) get added when their milestones start, not as empty shells.
+- [x] GitHub Actions (`.github/workflows/ci.yml`) running `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test`
+- [x] Kernel line budget check, `scripts/kernel-budget.sh` (2,000 non-blank, non-comment lines in `crates/kernel/src`), run in CI
 
 ## M1. Trusted kernel (L0)
 

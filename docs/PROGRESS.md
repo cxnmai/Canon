@@ -28,3 +28,13 @@ Template:
 - **Blockers / risks:**
   - The first attempt at the six research surveys was lost. The dev machine has **473 MB RAM and no swap**, and the Linux OOM killer killed the whole omp process twice (`dmesg`: `Out of memory: Killed process 1835 (omp) anon-rss:326792kB`, then pid 2218), taking all six parallel subagents with it. Fixes: added a 2 GB swapfile (`/swapfile`, in `/etc/fstab`) and reduced research to two agents at a time. See the environment notes in `AGENTS.md`.
   - The `claude-fable-5-2` model returns `429 credits_required` on this account. The default model role is now `claude-opus-5-5`.
+
+## 2026-12-01: M0 workspace & CI; session moved to a new machine
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:** The session moved from the 473 MB box to a 31 GB machine. The research subagents did not survive the move. Of the earlier attempt, only a partial `research/01-trusted-kernels.md` (Findings §1–6) remained. All six surveys were relaunched in parallel. Meanwhile, completed M0:
+  - Cargo workspace (`Cargo.toml`, edition 2024, `unsafe_code = "forbid"`) with a single crate, `crates/kernel` (`fr-kernel`, no dependencies, docs only for now).
+  - `rust-toolchain.toml` pinned to `1.99.0`. Pinning `1.99` made rustup try to install 1.99.1, which collided with a partially installed `1.99` toolchain already on the machine. The exact pin avoids that.
+  - `scripts/kernel-budget.sh` (2,000 code lines, overridable via `KERNEL_LINE_BUDGET`) and `.github/workflows/ci.yml`.
+- **Evidence:** `cargo fmt --all --check`: ok. `cargo clippy --workspace --all-targets -- -D warnings`: ok. `cargo test --workspace`: 0 tests, ok. `bash scripts/kernel-budget.sh`: `kernel: 0 code lines (budget 2000)`. With `KERNEL_LINE_BUDGET=-1` it exits 1 as intended.
+- **Next:** Land surveys R1–R6, then R7 (synthesis and the kernel-logic ADR), then M1.
+- **Blockers / risks:** CI has not run on GitHub yet. Check the first Actions run after this push.

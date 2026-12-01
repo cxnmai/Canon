@@ -1,0 +1,15 @@
+[package]
+name = "fr-kernel"
+version = "0.0.0"
+description = "Trusted LCF-style proof kernel for formalize-reason"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+# The kernel is the trusted computing base: it must have no dependencies.
+[dependencies]
+
+[lints]
+workspace = true

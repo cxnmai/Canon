@@ -48,7 +48,8 @@ This project runs for a long time, across many sessions, humans, and AI agents. 
 - Say what was observed, not what was hoped. Mark speculation as such.
 - Cite sources with URLs, and never invent citations.
 
-## 6. Environment notes (dev machine, as of 2026-12-01)
+## 6. Environment notes
 
-- The machine has **473 MB RAM** plus a 2 GB swapfile. Running many parallel subagents, or a headless browser, has OOM-killed the agent process. Run **at most 2 subagents at a time**, avoid browser tools, and write long reports to disk section by section.
+- **Toolchain:** Rust is pinned in `rust-toolchain.toml`, and rustup installs it automatically. Before pushing, run `cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && bash scripts/kernel-budget.sh`, which is exactly what CI runs.
+- **Low-memory machines:** on 2026-12-01 the original dev box (473 MB RAM, no swap) had its agent process OOM-killed twice while running six parallel subagents. On small machines, add swap, run at most 2 subagents at a time, and avoid headless browsers. The current dev machine (31 GB RAM) has no such limit.
 - Do not use the `claude-fable-5-2` model. It returns `429 credits_required` on this account.
