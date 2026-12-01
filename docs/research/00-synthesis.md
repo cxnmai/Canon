@@ -53,3 +53,14 @@ The six surveys were written independently, and they agree on the architecture:
 - **Gensler's "don't-combine" form** is a candidate judgment form for contradiction in will (06). Evaluate it in M7.
 - **Public-domain translation:** Abbott's translation (Project Gutenberg ebook #5682). Which edition and year to cite (1873 first edition vs later printings) is unconfirmed, because Gutenberg was down on 2026-12-01. Abbott has no Ak numbers, so we need our own concordance (K0).
 - **Unverified sources:** each survey lists its `[unverified]` items in its Sources section. Anything a headline result relies on must be verified first.
+
+## 5. Critical evaluation: where the surveys are wrong or too weak
+
+Added after the user's directive to treat research as a starting point and go beyond it. Results are in [`../theory/`](../theory/).
+
+1. **"Will as a KD modal operator" (03, takeaway 8; 05 takeaway 4) is wrong for Kant.** A normal operator is closed under logical consequence (axiom K plus necessitation), so willing an act would mean willing every foreseen side effect (the side-effect problem). Kant's principle (4:417.08) licenses closure only under *necessary means in one's power*. The T1 bridges (Hi, HiN) use exactly that restricted closure. A will logic built from it is theory task T5.
+2. **The "five readings" of the contradiction test (05, 06, ADR 0008) are not five unrelated options.** T1 shows that the logical, practical, will and teleological tests are one coherence schema with two parameters: which ends are protected (the maxim's own, necessary, natural) and what counts as failure (performability vs efficacy). Where Kleingeld's volitional and Wolf's causal readings sit in this space is open (T2).
+3. **The surveys put the weight of the FUL derivation on formality and unconditionality (05 P8/P10 narrative, 05b P8).** T1 (Proposition 1, Theorem 1 corollary) shows those premises do no work for uniqueness. The load-bearing premises are exhaustion and the hypothetical-imperative bridge.
+4. **"Validate the formalization against Kant's four examples" (05, 06 benchmarks) is insufficient.** An aggregative rule reproduces all four verdicts (T1, O7). The regression suite needs discriminating cases.
+5. **The reciprocity thesis is treated as analytic, following Allison (05 §9).** T1 Proposition 6 shows it inherits the Section II bridges, so it is analytic only relative to them.
+6. **The ontological-argument benchmarks (06) have little relevance to the Kant goal.** They stay useful only as kernel and model-finder regression tests.

@@ -1,12 +1,14 @@
 # Roadmap
 
-This is the single source of truth for "what next". Milestones run in order unless noted. Each task should fit in one session. Tick tasks (`[x]`) in the same commit that completes them, and log the work in [`PROGRESS.md`](PROGRESS.md). Design rationale lives in [`research/00-synthesis.md`](research/00-synthesis.md) and ADRs [0005](decisions/0005-hol-kernel.md)–[0008](decisions/0008-kant-methodology.md).
+This is the single source of truth for "what next". Milestones run in order unless noted. Each task should fit in one session. Tick tasks (`[x]`) in the same commit that completes them, and log the work in [`PROGRESS.md`](PROGRESS.md). Design rationale lives in [`research/00-synthesis.md`](research/00-synthesis.md) and ADRs [0005](decisions/0005-hol-kernel.md)–[0009](decisions/0009-premise-justification.md). Original results live in [`theory/`](theory/).
 
 ## Current focus
 
 **M1: Trusted kernel.** Next task: write `docs/kernel/spec.md`.
 
-**Parallel track K0** (docs only, good for a human philosopher): verify Ak citations and build the premise catalog.
+**Parallel tracks:**
+- **T (theory):** original formal results, prototyped in `crates/lab`. Next: T2.
+- **K0 (docs only, good for a human philosopher):** verify Ak citations and build the premise catalog.
 
 ```mermaid
 flowchart LR
@@ -18,6 +20,9 @@ flowchart LR
   M4 --> M6[M6 Kant: FUL derivation]
   M5 --> M6
   K0[K0 premise catalog] --> M6
+  T[T theory track] --> M6
+  T --> M7
+  T --> M9
   M6 --> M7[M7 contradiction tests]
   M7 --> M8[M8 equivalence]
   M8 --> M9[M9 Groundwork III]
@@ -25,6 +30,17 @@ flowchart LR
 ```
 
 ---
+
+## T. Theory track (parallel): [`theory/`](theory/)
+
+Original results that go beyond the surveys. Every claim is labelled `proof`, `lab` or `kernel` ([theory/README](theory/README.md)). Premise types follow ADR 0009.
+
+- [x] T1. Axiomatic characterization of the universalizability test: which premises carry the 4:420–421 derivation, independence, the exhaustion vs contradiction-in-will tension, the reciprocity thesis → [`theory/T1-characterizing-the-ci.md`](theory/T1-characterizing-the-ci.md)
+- [ ] T2. Readings as parameters, and robustness: agent-indexed ends; partial compliance and multi-step universalization; maxim individuation (a description lattice), and which T1 verdicts are invariant under redescription; locate Kleingeld's volitional and Wolf's causal readings in the parameter space
+- [ ] T3. Formula of Humanity: "mere means" via possible consent in agent-indexed structures; characterize the class of structures on which FH and the T1/T2 test coincide (the extensional-equivalence claim of 4:436, made exact)
+- [ ] T4. Groundwork III: agents with desire profiles; negative freedom as an invariance property; the reciprocity thesis and the 4:450 circle as a dependency-graph property; the "fact of reason" reversal (5:31) as an alternative axiom base
+- [ ] T5. Will logic: a non-normal willing operator closed only under necessary means (4:417.08), replacing the KD proposal in survey 03; show KD's side-effect consequences by countermodel
+- [ ] T6. Impossibility search: look for axiom sets (e.g. exhaustion + necessary-end bridge + invariance under redescription) that no principle satisfies, using the lab to search the principle space
 
 ## R. Research (done 2026-12-01)
 

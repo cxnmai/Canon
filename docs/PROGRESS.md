@@ -62,3 +62,23 @@ Template:
 - **Evidence:** All six report files are complete, with sources sections. `CNLResearch-2` hit a `429 rate_limit_error` *after* writing its full report (8,657 words), so only its summary reply was lost. Abbott's FUL wording in `docs/kant/README.md` matches the verified quote in 05b (Abbott Sec II ¶33).
 - **Next:** M1, starting with `docs/kernel/spec.md`. In parallel, K0: reconcile the two Kant catalogs and verify the `[m]` citations in 05b.
 - **Blockers / risks:** No human has reviewed the surveys. Project Gutenberg was down, so the Abbott edition is unconfirmed. See the risk register in `research/00-synthesis.md` §3.
+
+## 2026-12-01: Theory track T1: axiomatic characterization of the CI; ADR 0009
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:** The user asked to go beyond the research and to reject intuitions as justification. In response:
+  - `docs/theory/T1-characterizing-the-ci.md` treats Kant's 4:420–421 derivation as a characterization theorem over finite practical structures. Results:
+    - Formality + unconditionality underdetermine the CI (13 distinct principles satisfy both, including aggregative ones).
+    - {Exhaustion, Hypothetical-imperative bridge, Impossibility bridge} characterize the practical-contradiction test, with each axiom independent. Formality and unconditionality turn out redundant.
+    - Exhaustion is inconsistent with keeping the contradiction-in-will test. The relativized axiom set characterizes PCI ∨ CW.
+    - Imperfect duties need necessary ends in the vocabulary.
+    - The reciprocity thesis is analytic only relative to the same bridges.
+    - On the examples: the suicide verdict needs the teleological premise, and Kant's four examples do not discriminate his test from an aggregative rule.
+  - `crates/lab` (`fr-lab`, untrusted): practical structures, 14 candidate principles, 7 axioms, deterministic sampling (400 structures, every relabelling), Kant's examples plus two discriminating cases, single-fact sensitivity, and a `report` binary that generates `docs/theory/T1-results.md`. CI fails if that file is stale.
+  - ADR 0009: premise justification types (`textual | interpretive | empirical | modeling | stipulation`). There is no intuitive type, and example verdicts are outputs, never inputs.
+  - `research/00-synthesis.md` §5: where the surveys are wrong or too weak (KD will logic, the five readings, the weight placed on formality, non-diagnostic examples, the reciprocity thesis).
+  - Roadmap: theory track T (T2–T6).
+- **Evidence:**
+  - The axiom matrix and the example verdicts were derived by hand *before* the lab ran, and the lab output matched both exactly. They are pinned in `crates/lab/tests/t1.rs` (6 tests pass).
+  - `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace`: ok. The report diff is clean. Kernel budget: 0/2000.
+- **Next:** M1, `docs/kernel/spec.md`. Theory: T2 (robustness under redescription and partial compliance).
+- **Blockers / risks:** The T1 theorems are short because the modeling carries the weight (T1 §6). Their value is that the modeling premises are now named and attackable. Nothing in `theory/` is kernel-checked yet.
