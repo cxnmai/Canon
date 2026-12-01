@@ -16,6 +16,7 @@ This project runs for a long time, across many sessions, humans, and AI agents. 
 - Keep each change small enough to commit and push within one session.
 - If you learn something that changes the plan, update `ROADMAP.md` in the same commit.
 - If you make an architectural choice (one that is hard to reverse or affects many files), add an ADR to `docs/decisions/` using `NNNN-kebab-title.md` and the template in [`docs/decisions/README.md`](docs/decisions/README.md).
+- **Keep [`examples/showcase.cn`](examples/showcase.cn) current.** It is the smallest file that uses every user-facing capability once. In the same commit that adds or changes a capability, update the file and the block's status tag (`[works]` or `[planned Mn]`). Once the parser exists (M5), CI runs `canon check` on it.
 
 ## 3. Record & push (end of every work unit)
 

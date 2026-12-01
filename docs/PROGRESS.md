@@ -89,3 +89,12 @@ Template:
 - **Evidence:** fmt, clippy, and tests (6 lab tests) are green. The T1 report was regenerated and the diff is clean.
 - **Next:** M1 kernel implementation (spec written, `types.rs`/`term.rs` drafted, not yet committed).
 - **Blockers / risks:** `.cn` file names may be auto-linked as Chinese domains in chat or markdown. This is cosmetic.
+
+## 2026-12-01: `examples/showcase.cn`
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - Added `examples/showcase.cn`, the smallest file that uses every user-facing capability once, as target syntax per ADR 0007. Covered: module and library use, vocabulary (including fixing the modality of "can"), variables and a maxim literal, a definition, premises with source, justification type (ADR 0009) and reading, a core-notation escape hatch, named readings, lemma and theorem with declarative proofs, the echo, the audit commands (premises, consistency, necessity, minimization, negative control), an ambiguity error, objections and replies with grounded status, and the postulate restriction. Each block is tagged `[works]` or `[planned Mn]`.
+  - AGENTS.md §2: keep the file current in the same commit as any capability change. The roadmap's M5 adds a CI check that it passes.
+- **Evidence:** I checked the ambiguity example against our own rule R1 (textual-order scope). My first draft used a sentence R1 makes unambiguous, so I replaced it with the "cannot will" negation-scope case. Nothing parses `.cn` yet.
+- **Next:** Kernel adversarial tests, then commit M1's kernel.
+- **Blockers / risks:** None.

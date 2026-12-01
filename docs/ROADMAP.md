@@ -105,7 +105,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] DRS-lite elaborator (accessibility, `the N` uniqueness); emits core notation and a source map
 - [ ] Total printer from formulas to English; round-trip property test in CI
 - [ ] Proof steps (`Assume`, `Let`, `Consider`, `Take`, `Suppose`, `Hence`, `Thus`, `This proves the claim.`) and `by` justifications
-- [ ] Premise provenance syntax: citation, quoted source, fidelity tag
+- [ ] Premise provenance syntax: citation, quoted source, justification type (ADR 0009), reading
+- [ ] CI runs `canon check examples/showcase.cn`. Every block tagged up to M5 must pass.
 
 ## K0. Kant premise catalog (parallel track, docs only): ADR 0008
 

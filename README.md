@@ -28,5 +28,6 @@ The name comes from Kant: a *canon* is "the sum total of the a priori principles
 | [`docs/kant/`](docs/kant/) | The Kant formalization plan, premise catalog, and interpretive notes |
 | [`docs/theory/`](docs/theory/) | Original formal results (characterization theorems, countermodels) |
 | [`docs/kernel/spec.md`](docs/kernel/spec.md) | Normative specification of the trusted kernel |
+| [`examples/showcase.cn`](examples/showcase.cn) | The smallest Canon file that uses every capability, each tagged as working or planned |
 | `crates/kernel` | `canon-kernel`: the trusted kernel (the only code that can create theorems) |
 | `crates/lab` | `canon-lab`: the untrusted prototype used by the theory track |
