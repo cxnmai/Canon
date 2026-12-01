@@ -39,13 +39,26 @@ Template:
 - **Next:** Land surveys R1–R6, then R7 (synthesis and the kernel-logic ADR), then M1.
 - **Blockers / risks:** CI has not run on GitHub yet. Check the first Actions run after this push.
 
-## 2026-12-01: Research R1–R6 and synthesis R7
+## 2026-12-01: Research R1 (trusted kernels) and R5 (Kant) landed
+- **Who:** omp agent (claude-opus-5-5) via research subagents
+- **Did:** Added `docs/research/01-trusted-kernels.md` (about 7.6k words) and `docs/research/05-kant-categorical-imperative.md` (about 12k words).
+  - R1 recommends the HOL Light logic: 10 primitive rules, 2 definitional principles, and 3 axioms recorded as tracked postulates. Bound variables use de Bruijn indices. `Thm` lives in its own crate with private fields. Each theorem carries its hypotheses plus a postulate/oracle tag set, in the style of HOL4 `Tag`. Proofs are exported to OpenTheory so they can be re-checked independently. Modal and deontic logic are definitional embeddings on top. Countermodels are certified as kernel theorems `⊢ ¬(∀params. Γ∖{P} ⇒ C)`.
+  - R5 maps the Groundwork with Akademie page.line anchors checked against the korpora.org Akademie text, covers the main interpretations (logical, teleological, and practical contradiction; Kleingeld; Braham and van Hees 2015), and includes a premise catalog P1–P50, 16 definitions, and counterexamples X1–X8 to use as regression tests.
+- **Evidence:** Each report has Key takeaways, Findings, Recommendations, Open questions, and Sources. Sources it could only partly access are marked in the reports (Korsgaard 1985 came via secondary sources; some items are flagged `[unverified]`).
+- **Next:** R2 (CNL) and R3 (deontic) are in progress. Then R4 and R6, then the R7 synthesis.
+- **Blockers / risks:** None new. Research runs two agents at a time because of the memory limit.
+
+## 2026-12-01: Research R1–R6 and synthesis R7; merged the old session's R1/R5
 - **Who:** omp agent (claude-opus-5-5), with 6 parallel research subagents (claude-sonnet-5-5)
 - **Did:**
   - Six surveys in `docs/research/` (about 47k words total), plus `00-synthesis.md` and `README.md`.
   - ADRs 0005 (HOL kernel, HOL Light rule set), 0006 (premises as hypotheses, consistency witnesses, kernel-checked countermodels), 0007 (core notation + bidirectional controlled English), and 0008 (Kant methodology).
   - Roadmap rewritten with concrete M1–M10 tasks and a parallel docs-only track K0 (premise catalog, Ak verification).
-  - Corrected survey 01's claim crediting "Claude Opus 4.6" with seven Rocq proofs of False. Rocq's `dev/doc/critical-bugs.md`, fetched 2026-12-01, credits 5 entries to OpenAI and 3 to Claude Opus 5 or Opus/Fable assisting human developers.
-- **Evidence:** All six report files are complete, with sources sections. `CNLResearch-2` hit a `429 rate_limit_error` *after* writing its full report (8,657 words, all sections present), so only its summary reply was lost. Abbott's FUL wording in `docs/kant/README.md` matches survey 05's verified quote (Abbott Sec II ¶33).
-- **Next:** M1, starting with `docs/kernel/spec.md`. In parallel, K0 (needs a human or a careful agent with access to an Ak-paginated text).
-- **Blockers / risks:** The surveys have not been reviewed by a human. Many Ak citations in survey 05 are `[m]` (unchecked). Project Gutenberg was down, so the Abbott edition is unconfirmed. See the risk register in `research/00-synthesis.md` §3.
+  - The old-machine session kept running and pushed its own R1/R5 (entry above). Merged as follows:
+    - Its R5, with Ak page.line anchors checked against korpora.org, is now canonical `05-kant-categorical-imperative.md`.
+    - This session's R5 is kept as `05b-kant-categorical-imperative-second-survey.md` (catalog P1–P60). Its P7–P9 correspond to 05's P10–P12.
+    - This session's R1 is kept. The user stopped the old session.
+  - Survey 01's Rocq facts are now complete and both are sourced. In March 2026, Tristan Stérin, using Claude Opus 4.6, found 7 proofs of False in Rocq (de Moura, *Who Watches the Provers?*, 2026-03-16; issues #21682–#21702). Separately, later entries in Rocq's `critical-bugs.md` (fetched 2026-12-01) credit 5 finds to OpenAI and 3 to Claude Opus 5 or Opus/Fable assisting humans. An earlier edit in this session had wrongly removed the first fact.
+- **Evidence:** All six report files are complete, with sources sections. `CNLResearch-2` hit a `429 rate_limit_error` *after* writing its full report (8,657 words), so only its summary reply was lost. Abbott's FUL wording in `docs/kant/README.md` matches the verified quote in 05b (Abbott Sec II ¶33).
+- **Next:** M1, starting with `docs/kernel/spec.md`. In parallel, K0: reconcile the two Kant catalogs and verify the `[m]` citations in 05b.
+- **Blockers / risks:** No human has reviewed the surveys. Project Gutenberg was down, so the Abbott edition is unconfirmed. See the risk register in `research/00-synthesis.md` §3.

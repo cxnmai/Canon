@@ -1,6 +1,6 @@
 # Kant formalization
 
-The plan and interpretive record for milestones K0 and M6–M9 (see [`../ROADMAP.md`](../ROADMAP.md)). Methodology: [ADR 0008](../decisions/0008-kant-methodology.md). Scholarship and the draft premise catalog: [survey 05](../research/05-kant-categorical-imperative.md). Prior work and benchmarks: [survey 06](../research/06-prior-formalizations.md).
+The plan and interpretive record for milestones K0 and M6–M9 (see [`../ROADMAP.md`](../ROADMAP.md)). Methodology: [ADR 0008](../decisions/0008-kant-methodology.md). Scholarship and draft premise catalogs: surveys [05](../research/05-kant-categorical-imperative.md) and [05b](../research/05b-kant-categorical-imperative-second-survey.md). Prior work and benchmarks: [survey 06](../research/06-prior-formalizations.md).
 
 ## Targets
 
@@ -13,7 +13,7 @@ The plan and interpretive record for milestones K0 and M6–M9 (see [`../ROADMAP
 ## Conventions
 
 - Cite Kant in Akademie pagination (`Ak 4:421`). Quote Abbott's public-domain translation (Project Gutenberg ebook #5682; edition and year still to confirm, see K0). Abbott has no Ak numbers, so `concordance.md` maps each quoted sentence to its Ak page.
-- A citation marked `[m]` in survey 05 has not been checked against a text. It may not support a headline result until it has been verified.
+- A citation marked `[m]` in survey 05b has not been checked against a text. It may not support a headline result until it has been verified.
 - Each premise records: its id, the Ak citation, the quote, a plain-English statement, the reading it encodes, the targets that use it, and a fidelity tag (`literal | interpretive | bridging`).
 - Alternative interpretations are separate premise entries, not edits to an existing one. A weakened premise gets a new id.
 

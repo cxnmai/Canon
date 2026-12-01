@@ -32,7 +32,7 @@ flowchart LR
 - [x] R2. Controlled natural languages → [`research/02-controlled-natural-language.md`](research/02-controlled-natural-language.md)
 - [x] R3. Modal/deontic logics → [`research/03-modal-deontic-logics.md`](research/03-modal-deontic-logics.md)
 - [x] R4. Argumentation theory → [`research/04-argumentation-theory.md`](research/04-argumentation-theory.md)
-- [x] R5. Kant scholarship → [`research/05-kant-categorical-imperative.md`](research/05-kant-categorical-imperative.md)
+- [x] R5. Kant scholarship → [`research/05-kant-categorical-imperative.md`](research/05-kant-categorical-imperative.md) (Ak page.line anchors checked against korpora.org) and an independent second survey, [`research/05b-kant-categorical-imperative-second-survey.md`](research/05b-kant-categorical-imperative-second-survey.md)
 - [x] R6. Prior formalizations → [`research/06-prior-formalizations.md`](research/06-prior-formalizations.md)
 - [x] R7. Synthesis → [`research/00-synthesis.md`](research/00-synthesis.md), ADRs 0005–0008, this roadmap
 
@@ -94,15 +94,15 @@ flowchart LR
 ## K0. Kant premise catalog (parallel track, docs only): ADR 0008
 
 - [ ] Confirm the Abbott edition we quote (Project Gutenberg #5682) and the citation convention
-- [ ] Verify every Ak citation marked `[m]` in survey 05 against a text, and record the verified source
-- [ ] `docs/kant/premises.md`: the premise catalog (seeded from survey 05, P1–P60) with id, Ak cite, quote, statement, reading, targets, and fidelity tag
+- [ ] Verify every Ak citation marked `[m]` in survey 05b against korpora.org (as survey 05 did), and record the verified source
+- [ ] `docs/kant/premises.md`: one premise catalog reconciled from survey 05 (P1–P50, X1–X8) and survey 05b (P1–P60), with id, Ak cite, quote, statement, reading, targets, and fidelity tag
 - [ ] `docs/kant/concordance.md`: Abbott sentence ↔ Ak page for every quoted premise
 - [ ] `docs/kant/interpretations.md`: the named interpretive options and the reasons for each
 
 ## M6. Kant I: FUL derivation (4:420–421)
 
 - [ ] `Maxim` record, `universalize`, and the background-theory-of-nature parameters
-- [ ] Derive FUL from the Groundwork II premises, making the form/matter "exhaustion" premise explicit (survey 05, P7–P9)
+- [ ] Derive FUL from the Groundwork II premises, making the "exhaustion" and "conformity → universalizability" premises explicit (survey 05 P10–P12 = survey 05b P7–P9)
 - [ ] Four-part verdict: validity, consistency witness, minimality (countermodels), fidelity
 - [ ] Negative control: FUL is not derivable from logic and definitions alone (countermodel)
 

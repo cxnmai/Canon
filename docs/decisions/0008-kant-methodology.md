@@ -4,7 +4,7 @@
 - Date: 2026-12-01
 
 ## Context
-Surveys [05](../research/05-kant-categorical-imperative.md) and [06](../research/06-prior-formalizations.md) found the following:
+Surveys [05](../research/05-kant-categorical-imperative.md), [05b](../research/05b-kant-categorical-imperative-second-survey.md) and [06](../research/06-prior-formalizations.md) found the following:
 - Nobody has *derived* FUL. Singh (2022) and Olson (2026) axiomatize it.
 - No published formalization covers equivalence of the formulas or Groundwork III.
 - The literature has at least five live readings of the contradiction test.
@@ -24,9 +24,9 @@ Surveys [05](../research/05-kant-categorical-imperative.md) and [06](../research
    - FUL is *not* derivable from logic plus definitions alone (Kant's synthetic a priori claim), shown by a countermodel.
    - Tailored-maxim and parody adversaries must fail the tests under each reading.
    - Benchmarks with known truth values from survey 06 (Gödel original: inconsistent; Scott's variant: consistent; Chisholm's paradox: behaves as in the literature; Singh's property tests).
-6. **Sources:** cite Kant by Akademie pagination. Quote the public-domain Abbott translation, with our own Ak concordance, since Abbott has no Ak numbers. A premise may support a headline result only after its Ak citation has been checked against a text (survey 05 marks unchecked ones `[m]`).
+6. **Sources:** cite Kant by Akademie pagination, with page.line where possible (korpora.org). Quote the public-domain Abbott translation, with our own Ak concordance, since Abbott has no Ak numbers. A premise may support a headline result only after its Ak citation has been checked against a text (survey 05b marks unchecked ones `[m]`).
 7. **LLMs propose and the kernel decides.** AI may draft formalizations and English renderings. Fidelity judgments are made by humans and recorded in `docs/kant/interpretations.md`.
 
 ## Consequences
 - More results to state and maintain, one per option. In exchange, the project can answer "under which reading does Kant's verdict on example X hold, and what does it rest on?", which is the user's actual question.
-- Goal (a) is genuinely new ground. The derivation from 4:420–421 depends on a form/matter "exhaustion" premise (catalog P7–P9 in survey 05), which must be tested for necessity first.
+- Goal (a) is genuinely new ground. The derivation from 4:420–421 depends on an "exhaustion" premise and a contested "conformity → universalizability" bridge (survey 05 P10–P12 = 05b P7–P9), which must be tested for necessity first.
