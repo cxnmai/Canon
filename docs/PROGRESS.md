@@ -164,3 +164,17 @@ Template:
   - All workspace tests pass: 19 + 3 + 5 kernel, 6 + 3 lab, 3 syntax. clippy and fmt clean. Kernel at 893 of 2,000 lines.
 - **Next:** The M2 bool library. The OpenTheory trace (M1's last item) waits until there is a library to export.
 - **Blockers / risks:** Comparing two distinct, structurally equal terms allocates a memo set per call. That's fine for now. Watch it if hypothesis sets grow large.
+
+## 2026-12-01: M2 bool library (`canon-logic`)
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - `crates/logic` defines `T`, `/\`, `==>`, `!`, `?`, `\/`, `F`, `~` from equality through `new_basic_definition`, following HOL Light `bool.ml`, with no postulates. Notation is registered with the core notation.
+  - Derived rules: SYM, AP_TERM, AP_THM, head beta, unfold, TRUTH, EQT_INTRO/ELIM, PROVE_HYP, CONJ, CONJUNCT1/2, MP, DISCH, `generalize` (GEN), SPEC.
+  - Showcase tags updated: the core-notation premise parses as written, and premise reporting works in the kernel.
+- **Evidence:** `crates/logic/tests/bool.rs`, 5 tests pass:
+  - every definition has no hypotheses and no postulates, and `⊢ T` has none either;
+  - CONJ/CONJUNCT, MP/DISCH (hypotheses discharged correctly), GEN/SPEC, and the kernel refusing GEN over a variable free in a hypothesis;
+  - end to end: from the showcase premises Hi and Trust, `⊢ forbidden_adopt fp` with exactly {Hi, Trust} as hypotheses (an unused premise is absent) and no postulates.
+  - clippy and fmt clean.
+- **Next:** Rules for `?`/`\/`/`~`, then M3 (audit, finite-model countermodels), building toward kernel re-proofs of T1/T2 (M6).
+- **Blockers / risks:** None.

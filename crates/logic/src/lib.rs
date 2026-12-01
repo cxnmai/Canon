@@ -1,0 +1,379 @@
+//! Canon core library (L1): the bool theory **defined** from equality, following
+//! HOL Light's `bool.ml`, and derived inference rules. Untrusted: every rule
+//! here only calls the kernel, so a bug can make a rule fail or return the
+//! wrong theorem, never an unsound one.
+//!
+//! Definitions (no axioms, no postulates):
+//! ```text
+//! T    = (\p:bool. p) = (\p:bool. p)
+//! /\   = \p q. (\f:bool -> bool -> bool. f p q) = (\f. f T T)
+//! ==>  = \p q. (p /\ q) = p
+//! !    = \P:'a -> bool. P = (\x. T)
+//! ?    = \P:'a -> bool. ! q. (! x. P x ==> q) ==> q
+//! \/   = \p q. ! r. (p ==> r) ==> (q ==> r) ==> r
+//! F    = ! p:bool. p
+//! ~    = \p. p ==> F
+//! ```
+
+use canon_kernel::{KernelError, Term, Theory, Thm, Type, TypeKind, View};
+use canon_syntax::{Assoc, Notation, ParseError, parse_term, print_term};
+use std::collections::BTreeMap;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LogicError {
+    Kernel(KernelError),
+    Parse(ParseError),
+    /// A rule was applied to a theorem or term of the wrong shape.
+    Shape(&'static str),
+}
+
+impl From<KernelError> for LogicError {
+    fn from(e: KernelError) -> Self {
+        LogicError::Kernel(e)
+    }
+}
+
+impl From<ParseError> for LogicError {
+    fn from(e: ParseError) -> Self {
+        LogicError::Parse(e)
+    }
+}
+
+type R<T> = Result<T, LogicError>;
+
+/// The bool theory: a kernel theory plus core notation and the definitional theorems.
+pub struct Logic {
+    pub thy: Theory,
+    pub nota: Notation,
+    defs: BTreeMap<&'static str, Thm>,
+    truth: Option<Thm>,
+}
+
+/// (constant, definiens, notation to register after defining it)
+const DEFS: [(&str, &str, Op); 8] = [
+    ("T", "(\\p : bool. p) = (\\p : bool. p)", Op::None),
+    (
+        "and",
+        "\\p : bool. \\q : bool. (\\f : bool -> bool -> bool. f p q) = (\\f : bool -> bool -> bool. f T T)",
+        Op::Infix("/\\", 20, Assoc::Right),
+    ),
+    (
+        "imp",
+        "\\p : bool. \\q : bool. (p /\\ q) = p",
+        Op::Infix("==>", 5, Assoc::Right),
+    ),
+    (
+        "forall",
+        "\\P : 'a -> bool. P = (\\x : 'a. T)",
+        Op::Binder("!"),
+    ),
+    (
+        "exists",
+        "\\P : 'a -> bool. ! q : bool. (! x : 'a. P x ==> q) ==> q",
+        Op::Binder("?"),
+    ),
+    (
+        "or",
+        "\\p : bool. \\q : bool. ! r : bool. (p ==> r) ==> (q ==> r) ==> r",
+        Op::Infix("\\/", 15, Assoc::Right),
+    ),
+    ("F", "! p : bool. p", Op::None),
+    ("not", "\\p : bool. p ==> F", Op::Prefix("~", 30)),
+];
+
+#[derive(Clone, Copy)]
+enum Op {
+    None,
+    Infix(&'static str, u8, Assoc),
+    Prefix(&'static str, u8),
+    Binder(&'static str),
+}
+
+fn shape<T>(msg: &'static str) -> R<T> {
+    Err(LogicError::Shape(msg))
+}
+
+/// Extend `theta` so that `pat[theta] == ty`.
+fn match_type(pat: &Type, ty: &Type, theta: &mut BTreeMap<String, Type>) -> bool {
+    match (pat.kind(), ty.kind()) {
+        (TypeKind::Var(v), _) => match theta.get(&**v) {
+            Some(b) => b == ty,
+            None => {
+                theta.insert(v.to_string(), ty.clone());
+                true
+            }
+        },
+        (TypeKind::App(p, ps), TypeKind::App(q, qs)) => {
+            p == q
+                && ps.len() == qs.len()
+                && ps.iter().zip(qs).all(|(a, b)| match_type(a, b, theta))
+        }
+        _ => false,
+    }
+}
+
+impl Logic {
+    /// Build the bool theory. Every definition goes through the kernel's
+    /// `new_basic_definition`; nothing is postulated.
+    pub fn new() -> R<Logic> {
+        let mut l = Logic {
+            thy: Theory::new(),
+            nota: Notation::default(),
+            defs: BTreeMap::new(),
+            truth: None,
+        };
+        for (name, rhs, op) in DEFS {
+            let rhs = parse_term(rhs, &l.thy, &l.nota)?;
+            let th = l.thy.new_basic_definition(name, &rhs)?;
+            l.defs.insert(name, th);
+            match op {
+                Op::None => {}
+                Op::Infix(s, p, a) => l.nota.infix.push((s.into(), name.into(), p, a)),
+                Op::Prefix(s, p) => l.nota.prefix.push((s.into(), name.into(), p)),
+                Op::Binder(s) => l.nota.binders.push((s.into(), name.into())),
+            }
+            if name == "T" {
+                l.truth = Some(l.prove_truth()?);
+            }
+        }
+        Ok(l)
+    }
+
+    pub fn parse(&self, src: &str) -> R<Term> {
+        Ok(parse_term(src, &self.thy, &self.nota)?)
+    }
+
+    pub fn print(&self, t: &Term) -> String {
+        print_term(t, &self.thy, &self.nota)
+    }
+
+    /// The definitional theorem `⊢ c = rhs` of a bool-theory constant.
+    pub fn definition(&self, name: &str) -> Option<&Thm> {
+        self.defs.get(name)
+    }
+
+    fn konst(&self, name: &str) -> R<Term> {
+        let ty = self
+            .thy
+            .const_type(name)
+            .ok_or(LogicError::Shape("undeclared constant"))?;
+        Ok(Term::constant(name, ty.clone())?)
+    }
+
+    // ---- basic equational rules ----
+
+    /// `⊢ l = r` to `⊢ r = l`.
+    pub fn sym(&self, th: &Thm) -> R<Thm> {
+        let Some((l, _)) = th.concl().dest_eq() else {
+            return shape("sym: not an equation");
+        };
+        let eq = Term::constant(
+            "=",
+            Type::fun(l.ty().clone(), Type::fun(l.ty().clone(), Type::bool())?)?,
+        )?;
+        let t = &self.thy;
+        let step = t.mk_comb(&t.refl(&eq)?, th)?; // (= l) = (= r)
+        let step = t.mk_comb(&step, &t.refl(l)?)?; // (l = l) = (r = l)
+        Ok(t.eq_mp(&step, &t.refl(l)?)?)
+    }
+
+    /// `⊢ x = y` to `⊢ f x = f y`.
+    pub fn ap_term(&self, f: &Term, th: &Thm) -> R<Thm> {
+        Ok(self.thy.mk_comb(&self.thy.refl(f)?, th)?)
+    }
+
+    /// `⊢ f = g` to `⊢ f x = g x`.
+    pub fn ap_thm(&self, th: &Thm, x: &Term) -> R<Thm> {
+        Ok(self.thy.mk_comb(th, &self.thy.refl(x)?)?)
+    }
+
+    /// `⊢ t = t'` where `t'` reduces head redexes of `t` (including in function position).
+    pub fn head_beta(&self, t: &Term) -> R<Thm> {
+        let thy = &self.thy;
+        if let Ok(step) = thy.beta(t) {
+            let (_, r) = step.concl().dest_eq().expect("beta gives an equation");
+            let rest = self.head_beta(&r.clone())?;
+            return Ok(thy.trans(&step, &rest)?);
+        }
+        if let Some((f, a)) = t.dest_comb() {
+            let fth = self.head_beta(f)?;
+            let (_, f2) = fth.concl().dest_eq().expect("equation");
+            if f2 != f {
+                let step = self.ap_thm(&fth, a)?; // f a = f' a
+                let (_, r) = step.concl().dest_eq().expect("equation");
+                let rest = self.head_beta(&r.clone())?;
+                return Ok(thy.trans(&step, &rest)?);
+            }
+        }
+        Ok(thy.refl(t)?)
+    }
+
+    /// From `⊢ l = r`, reduce head redexes on the right: `⊢ l = r'`.
+    fn beta_rhs(&self, th: &Thm) -> R<Thm> {
+        let (_, r) = th
+            .concl()
+            .dest_eq()
+            .ok_or(LogicError::Shape("beta_rhs: not an equation"))?;
+        Ok(self.thy.trans(th, &self.head_beta(&r.clone())?)?)
+    }
+
+    /// `⊢ c a1 … an = body[a1 … an]` for a defined constant instance `c`.
+    pub fn unfold(&self, c: &Term, args: &[Term]) -> R<Thm> {
+        let View::Const(name, ty) = c.view() else {
+            return shape("unfold: not a constant");
+        };
+        let def = self
+            .defs
+            .get(&**name)
+            .ok_or(LogicError::Shape("unfold: not a bool-theory definition"))?;
+        let generic = self.thy.const_type(name).expect("defined");
+        let mut theta = BTreeMap::new();
+        if !match_type(generic, ty, &mut theta) {
+            return shape("unfold: not an instance");
+        }
+        let theta: Vec<(&str, Type)> = theta.iter().map(|(k, v)| (k.as_str(), v.clone())).collect();
+        let mut th = self.thy.inst_type(&theta, def)?;
+        for a in args {
+            th = self.beta_rhs(&self.ap_thm(&th, a)?)?;
+        }
+        Ok(th)
+    }
+
+    /// Unfold the head constant of `t` applied to its arguments.
+    fn unfold_head(&self, t: &Term) -> R<Thm> {
+        let mut args = Vec::new();
+        let mut head = t;
+        while let Some((f, x)) = head.dest_comb() {
+            args.push(x.clone());
+            head = f;
+        }
+        args.reverse();
+        self.unfold(head, &args)
+    }
+
+    // ---- truth ----
+
+    fn prove_truth(&self) -> R<Thm> {
+        let def = &self.defs["T"]; // ⊢ T = ((\p. p) = (\p. p))
+        let (_, rhs) = def.concl().dest_eq().expect("definition");
+        let (id, _) = rhs.dest_eq().expect("definiens is an equation");
+        Ok(self.thy.eq_mp(&self.sym(def)?, &self.thy.refl(id)?)?)
+    }
+
+    /// `⊢ T`.
+    pub fn truth(&self) -> &Thm {
+        self.truth.as_ref().expect("built in new()")
+    }
+
+    /// `⊢ p = T` to `⊢ p`.
+    pub fn eqt_elim(&self, th: &Thm) -> R<Thm> {
+        Ok(self.thy.eq_mp(&self.sym(th)?, self.truth())?)
+    }
+
+    /// `Γ ⊢ p` to `Γ ⊢ p = T`.
+    pub fn eqt_intro(&self, th: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let p = th.concl().clone();
+        let th1 = thy.deduct_antisym(&thy.assume(&p)?, self.truth())?; // {p} ⊢ p = T
+        self.prove_hyp(th, &th1)
+    }
+
+    /// From `Γ ⊢ p` and `Δ ⊢ q`, get `Γ ∪ (Δ − {p}) ⊢ q`.
+    pub fn prove_hyp(&self, th1: &Thm, th2: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        Ok(thy.eq_mp(&thy.deduct_antisym(th1, th2)?, th1)?)
+    }
+
+    // ---- conjunction ----
+
+    /// `⊢ p` and `⊢ q` to `⊢ p /\ q`.
+    pub fn conj(&self, th1: &Thm, th2: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let and = self.konst("and")?;
+        let goal = Term::comb(&Term::comb(&and, th1.concl())?, th2.concl())?;
+        let pth = self.unfold_head(&goal)?; // ⊢ p /\ q = ((\f. f p q) = (\f. f T T))
+        let f = Term::free("f", self.thy.const_type("and").expect("defined").clone())?;
+        let lhs = thy.mk_comb(
+            &self.ap_term(&f, &self.eqt_intro(th1)?)?,
+            &self.eqt_intro(th2)?,
+        )?; // f p q = f T T
+        let lam = thy.abs(&f, &lhs)?;
+        Ok(thy.eq_mp(&self.sym(&pth)?, &lam)?)
+    }
+
+    fn conjunct(&self, th: &Thm, first: bool) -> R<Thm> {
+        let thy = &self.thy;
+        let pth = self.unfold_head(th.concl())?;
+        let lam_eq = thy.eq_mp(&pth, th)?; // ⊢ (\f. f p q) = (\f. f T T)
+        let selector = if first {
+            self.parse("\\a : bool. \\b : bool. a")?
+        } else {
+            self.parse("\\a : bool. \\b : bool. b")?
+        };
+        let applied = self.ap_thm(&lam_eq, &selector)?;
+        let (l, r) = applied.concl().dest_eq().expect("equation");
+        let (l, r) = (l.clone(), r.clone());
+        let left = self.head_beta(&l)?;
+        let right = self.head_beta(&r)?;
+        let th = thy.trans(&thy.trans(&self.sym(&left)?, &applied)?, &right)?; // ⊢ p = T
+        self.eqt_elim(&th)
+    }
+
+    /// `⊢ p /\ q` to `⊢ p`.
+    pub fn conjunct1(&self, th: &Thm) -> R<Thm> {
+        self.conjunct(th, true)
+    }
+
+    /// `⊢ p /\ q` to `⊢ q`.
+    pub fn conjunct2(&self, th: &Thm) -> R<Thm> {
+        self.conjunct(th, false)
+    }
+
+    // ---- implication ----
+
+    /// `⊢ p ==> q` and `⊢ p` to `⊢ q` (modus ponens).
+    pub fn mp(&self, imp: &Thm, th: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let pth = self.unfold_head(imp.concl())?; // ⊢ (p ==> q) = ((p /\ q) = p)
+        let eq = thy.eq_mp(&pth, imp)?; // ⊢ (p /\ q) = p
+        let pq = thy.eq_mp(&self.sym(&eq)?, th)?; // ⊢ p /\ q
+        self.conjunct2(&pq)
+    }
+
+    /// `Γ ⊢ q` to `Γ − {p} ⊢ p ==> q` (discharge an assumption).
+    pub fn disch(&self, p: &Term, th: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let imp = self.konst("imp")?;
+        let goal = Term::comb(&Term::comb(&imp, p)?, th.concl())?;
+        let pth = self.unfold_head(&goal)?; // ⊢ (p ==> q) = ((p /\ q) = p)
+        let th1 = self.conj(&thy.assume(p)?, th)?; // {p} ∪ Γ ⊢ p /\ q
+        let and_pq = th1.concl().clone();
+        let th2 = self.conjunct1(&thy.assume(&and_pq)?)?; // {p /\ q} ⊢ p
+        let eq = thy.deduct_antisym(&th1, &th2)?; // Γ − {p} ⊢ (p /\ q) = p
+        Ok(thy.eq_mp(&self.sym(&pth)?, &eq)?)
+    }
+
+    // ---- universal quantifier ----
+
+    /// `Γ ⊢ p` to `Γ ⊢ ! x. p`, if `x` is not free in Γ.
+    pub fn generalize(&self, x: &Term, th: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let eq = thy.abs(x, &self.eqt_intro(th)?)?; // Γ ⊢ (\x. p) = (\x. T)
+        let (lam, _) = eq.concl().dest_eq().expect("equation");
+        let forall = Term::constant("forall", Type::fun(lam.ty().clone(), Type::bool())?)?;
+        let goal = Term::comb(&forall, lam)?;
+        let pth = self.unfold_head(&goal)?; // ⊢ (! x. p) = ((\x. p) = (\x. T))
+        Ok(thy.eq_mp(&self.sym(&pth)?, &eq)?)
+    }
+
+    /// `Γ ⊢ ! x. p` to `Γ ⊢ p[t/x]`.
+    pub fn spec(&self, t: &Term, th: &Thm) -> R<Thm> {
+        let thy = &self.thy;
+        let pth = self.unfold_head(th.concl())?; // ⊢ (!P) = (P = \x. T)
+        let eq = thy.eq_mp(&pth, th)?; // ⊢ P = (\x. T)
+        let at = self.beta_rhs(&self.ap_thm(&eq, t)?)?; // ⊢ P t = T
+        let pt = self.eqt_elim(&at)?; // ⊢ P t
+        let red = self.head_beta(pt.concl())?; // ⊢ P t = p[t/x]
+        Ok(thy.eq_mp(&red, &pt)?)
+    }
+}

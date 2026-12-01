@@ -31,4 +31,5 @@ The name comes from Kant: a *canon* is "the sum total of the a priori principles
 | [`examples/showcase.cn`](examples/showcase.cn) | The smallest Canon file that uses every capability, each tagged as working or planned |
 | `crates/kernel` | `canon-kernel`: the trusted kernel (the only code that can create theorems) |
 | `crates/syntax` | `canon-syntax`: core notation, an unambiguous, exactly re-parseable notation for kernel terms (untrusted) |
+| `crates/logic` | `canon-logic`: the bool theory defined from equality, plus derived rules (untrusted; produces kernel theorems) |
 | `crates/lab` | `canon-lab`: the untrusted prototype used by the theory track |

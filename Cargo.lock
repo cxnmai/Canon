@@ -11,6 +11,14 @@ name = "canon-lab"
 version = "0.0.0"
 
 [[package]]
+name = "canon-logic"
+version = "0.0.0"
+dependencies = [
+ "canon-kernel",
+ "canon-syntax",
+]
+
+[[package]]
 name = "canon-syntax"
 version = "0.0.0"
 dependencies = [

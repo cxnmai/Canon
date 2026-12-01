@@ -50,7 +50,7 @@ Premise Someone (type: stipulation):  -- reported first in every result that use
 
 Premise Raw (type: modeling) in core notation:  -- escape hatch to the unambiguous notation
   ! m : maxim. passes_practical m ==> ~ forbidden_adopt m
-  -- [works: canon-syntax parses and prints core notation exactly; `!`, `==>`, `~` arrive with the M2 bool library]
+  -- [works: parsed and printed by canon-syntax with the canon-logic bool theory; test `premises_are_reported_exactly`]
 
 -- 5. Readings: named interpretive options. Results are stated per reading.  [planned M6]
 Reading practical: the contradiction test is the practical test.
@@ -70,7 +70,8 @@ Proof.
   Thus it is forbidden that an agent adopts fp, by L1 and Hi.
 This proves the claim.
 
--- 7. Audit: premises used, consistency, necessity, minimality, negative controls.  [planned M3]
+-- 7. Audit: premises used, consistency, necessity, minimality, negative controls.  [planned M3; the kernel already
+--    reports a theorem's exact premises and postulates (canon-logic test `premises_are_reported_exactly`)]
 Report premises of T1.
 ⟦ T1 rests on: Hi (interpretive, reading practical), Trust (empirical). Stipulations: none. Postulates: none. ⟧
 Check consistency of Hi, Trust, Happy, Someone.      -- needs a model, proved by the kernel
