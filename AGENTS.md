@@ -1,0 +1,54 @@
+# Contributor & Agent Protocol
+
+This project runs for a long time, across many sessions, humans, and AI agents. Nobody carries memory between sessions. **The repository is the memory.** Follow this protocol so the next person can pick up where you stopped.
+
+## 1. Orient (every session, before any work)
+
+1. Read [`README.md`](README.md) for the vision and principles.
+2. Read [`docs/ROADMAP.md`](docs/ROADMAP.md). The **Current focus** section names the active milestone and the next unchecked tasks.
+3. Read the last 3 entries of [`docs/PROGRESS.md`](docs/PROGRESS.md) to see what just happened, what is in flight, and what is blocked.
+4. Skim [`docs/decisions/`](docs/decisions/) titles. Do not contradict an accepted ADR without writing a new ADR that supersedes it.
+5. Before you design something, read the relevant [`docs/research/`](docs/research/) survey.
+
+## 2. Work
+
+- Pick the **first unchecked task** in the current milestone, unless the user directs otherwise.
+- Keep each change small enough to commit and push within one session.
+- If you learn something that changes the plan, update `ROADMAP.md` in the same commit.
+- If you make an architectural choice (one that is hard to reverse or affects many files), add an ADR to `docs/decisions/` using `NNNN-kebab-title.md` and the template in [`docs/decisions/README.md`](docs/decisions/README.md).
+
+## 3. Record & push (end of every work unit)
+
+1. Tick or update the task in `docs/ROADMAP.md`.
+2. Append an entry to `docs/PROGRESS.md` using the template at the top of that file. Include what changed, the evidence (the commands you ran and their results), what comes next, and any blockers.
+3. Commit with a clear subject (`area: what changed`) and **push to `origin main`**. We push directly to `main`; there are no long-lived branches.
+4. Never leave work unpushed at the end of a session. If the work is incomplete, push it anyway behind a clearly marked task in the roadmap. Code must still build and tests must still pass.
+
+## 4. Hard rules
+
+### Kernel (trusted computing base)
+- Only `crates/kernel` can construct a `Thm`. Its fields stay private, and no `unsafe` is allowed in the kernel.
+- Every kernel change needs (a) tests that include adversarial cases that **must fail**, (b) a note in `PROGRESS.md`, and (c) a check that the kernel stays within its line budget (see ADR 0002).
+- Never add a kernel axiom to make a proof go through. Premises belong in source files as declared premises, where they are tracked and reported.
+
+### Library & formalizations
+- Every Kant premise needs a source citation in Akademie pagination (e.g. `Ak 4:421`) and a note on which interpretation it encodes. See [`docs/kant/`](docs/kant/).
+- Do not weaken a claim's statement to make it provable without recording the change in the premise catalog. A weakened claim is a different claim.
+- Watch for trivial validity. If a theorem's premises are jointly inconsistent, it proves nothing. Every premise set used in a headline result needs a **consistency witness** (a model).
+- Every headline result reports its **minimal premise set**, with a countermodel for each premise it needs.
+
+### Engineering
+- Rust stable, managed as a cargo workspace. Run `cargo fmt`, `cargo clippy -- -D warnings`, and `cargo test` before pushing. These are enforced in CI once milestone M0 lands.
+- Tests must be deterministic.
+- No LLM or other nondeterministic component may sit in the trusted path. AI may *propose* formalizations and proofs; only the kernel *accepts* them.
+
+## 5. Writing style for docs
+
+- Use dates in ISO format (`2026-12-01`).
+- Say what was observed, not what was hoped. Mark speculation as such.
+- Cite sources with URLs, and never invent citations.
+
+## 6. Environment notes (dev machine, as of 2026-12-01)
+
+- The machine has **473 MB RAM** plus a 2 GB swapfile. Running many parallel subagents, or a headless browser, has OOM-killed the agent process. Run **at most 2 subagents at a time**, avoid browser tools, and write long reports to disk section by section.
+- Do not use the `claude-fable-5-2` model. It returns `429 credits_required` on this account.
