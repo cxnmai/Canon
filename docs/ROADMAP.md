@@ -12,11 +12,11 @@ Single source of truth for "what next". Milestones run in order unless noted. Ea
 
 Surveys go in [`research/`](research/). Each one ends with recommendations and sources.
 
-- [ ] R1. Trusted kernels: HOL Light, Candle, Metamath/MM0, Lean kernel, Rust kernels, soundness bug histories, proof export → `research/01-trusted-kernels.md`
+- [x] R1. Trusted kernels: HOL Light, Candle, Metamath/MM0, Lean kernel, Rust kernels, soundness bug histories, proof export → `research/01-trusted-kernels.md`
 - [ ] R2. Controlled natural languages: ForTheL/Naproche, ACE, Isar/Mizar, GF, Catala, Logical English, Rust parser options, draft syntax → `research/02-controlled-natural-language.md`
 - [ ] R3. Modal/deontic logics: SDL and its paradoxes, Carmo–Jones DDL, Åqvist E, I/O logic, STIT, HOL embeddings (LogiKEy), model finding → `research/03-modal-deontic-logics.md`
 - [ ] R4. Argumentation theory: Dung, ASPIC+, ABA, Carneades, value-based AFs, Walton schemes, AIF → `research/04-argumentation-theory.md`
-- [ ] R5. Kant scholarship: structure of the Groundwork with Ak citations, interpretations of the contradiction tests, formula equivalence, GW III, draft premise catalog → `research/05-kant-categorical-imperative.md`
+- [x] R5. Kant scholarship: structure of the Groundwork with Ak citations, interpretations of the contradiction tests, formula equivalence, GW III, draft premise catalog → `research/05-kant-categorical-imperative.md`
 - [ ] R6. Prior formalizations: Singh 2022, Benzmüller/Fuenmayor, Kroy, Gensler, computational metaphysics, methodology → `research/06-prior-formalizations.md`
 - [ ] R7. Synthesis: revise this roadmap, confirm or amend ADRs 0002–0004, and write the kernel-logic ADR
 
