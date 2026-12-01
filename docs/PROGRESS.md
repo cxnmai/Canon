@@ -38,3 +38,14 @@ Template:
 - **Evidence:** `cargo fmt --all --check`: ok. `cargo clippy --workspace --all-targets -- -D warnings`: ok. `cargo test --workspace`: 0 tests, ok. `bash scripts/kernel-budget.sh`: `kernel: 0 code lines (budget 2000)`. With `KERNEL_LINE_BUDGET=-1` it exits 1 as intended.
 - **Next:** Land surveys R1–R6, then R7 (synthesis and the kernel-logic ADR), then M1.
 - **Blockers / risks:** CI has not run on GitHub yet. Check the first Actions run after this push.
+
+## 2026-12-01: Research R1–R6 and synthesis R7
+- **Who:** omp agent (claude-opus-5-5), with 6 parallel research subagents (claude-sonnet-5-5)
+- **Did:**
+  - Six surveys in `docs/research/` (about 47k words total), plus `00-synthesis.md` and `README.md`.
+  - ADRs 0005 (HOL kernel, HOL Light rule set), 0006 (premises as hypotheses, consistency witnesses, kernel-checked countermodels), 0007 (core notation + bidirectional controlled English), and 0008 (Kant methodology).
+  - Roadmap rewritten with concrete M1–M10 tasks and a parallel docs-only track K0 (premise catalog, Ak verification).
+  - Corrected survey 01's claim crediting "Claude Opus 4.6" with seven Rocq proofs of False. Rocq's `dev/doc/critical-bugs.md`, fetched 2026-12-01, credits 5 entries to OpenAI and 3 to Claude Opus 5 or Opus/Fable assisting human developers.
+- **Evidence:** All six report files are complete, with sources sections. `CNLResearch-2` hit a `429 rate_limit_error` *after* writing its full report (8,657 words, all sections present), so only its summary reply was lost. Abbott's FUL wording in `docs/kant/README.md` matches survey 05's verified quote (Abbott Sec II ¶33).
+- **Next:** M1, starting with `docs/kernel/spec.md`. In parallel, K0 (needs a human or a careful agent with access to an Ak-paginated text).
+- **Blockers / risks:** The surveys have not been reviewed by a human. Many Ak citations in survey 05 are `[m]` (unchecked). Project Gutenberg was down, so the Abbott edition is unconfirmed. See the risk register in `research/00-synthesis.md` §3.

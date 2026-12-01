@@ -8,6 +8,10 @@ One file per decision: `NNNN-kebab-title.md`. Never edit the substance of an acc
 | [0002](0002-lcf-kernel-in-rust.md) | Standalone language with an LCF-style kernel in Rust | Accepted |
 | [0003](0003-controlled-natural-language-surface.md) | Controlled-natural-language surface syntax | Accepted |
 | [0004](0004-layered-logic.md) | Layered logic: deductive core, defeasible layer later | Accepted |
+| [0005](0005-hol-kernel.md) | Kernel logic: classical HOL with HOL Light's rule set | Accepted |
+| [0006](0006-premises-consistency-countermodels.md) | Premises, consistency witnesses, and kernel-checked countermodels | Accepted |
+| [0007](0007-surface-syntax-layers.md) | Surface syntax: core notation plus a bidirectional controlled English | Accepted |
+| [0008](0008-kant-methodology.md) | Kant formalization methodology | Accepted |
 
 ## Template
 

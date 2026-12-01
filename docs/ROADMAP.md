@@ -1,90 +1,130 @@
 # Roadmap
 
-Single source of truth for "what next". Milestones run in order unless noted. Each task is small enough for one session. Tick tasks (`[x]`) in the same commit that completes them, and log the work in [`PROGRESS.md`](PROGRESS.md).
+This is the single source of truth for "what next". Milestones run in order unless noted. Each task should fit in one session. Tick tasks (`[x]`) in the same commit that completes them, and log the work in [`PROGRESS.md`](PROGRESS.md). Design rationale lives in [`research/00-synthesis.md`](research/00-synthesis.md) and ADRs [0005](decisions/0005-hol-kernel.md)–[0008](decisions/0008-kant-methodology.md).
 
 ## Current focus
 
-**Milestone R: Research.** The six surveys are being written (see below). After they land, they get synthesized into a revised plan for M1–M10. This roadmap is a **draft** until R7 is done. M0 is done.
+**M1: Trusted kernel.** Next task: write `docs/kernel/spec.md`.
+
+**Parallel track K0** (docs only, good for a human philosopher): verify Ak citations and build the premise catalog.
+
+```mermaid
+flowchart LR
+  M1[M1 kernel] --> M2[M2 core notation + library]
+  M2 --> M3[M3 audit + countermodels]
+  M2 --> M4[M4 intensional logics]
+  M2 --> M5[M5 controlled English]
+  M3 --> M6
+  M4 --> M6[M6 Kant: FUL derivation]
+  M5 --> M6
+  K0[K0 premise catalog] --> M6
+  M6 --> M7[M7 contradiction tests]
+  M7 --> M8[M8 equivalence]
+  M8 --> M9[M9 Groundwork III]
+  M3 --> M10[M10 argumentation]
+```
 
 ---
 
-## R. Research (in progress)
+## R. Research (done 2026-12-01)
 
-Surveys go in [`research/`](research/). Each one ends with recommendations and sources.
-
-- [ ] R1. Trusted kernels: HOL Light, Candle, Metamath/MM0, Lean kernel, Rust kernels, soundness bug histories, proof export → `research/01-trusted-kernels.md`
-- [ ] R2. Controlled natural languages: ForTheL/Naproche, ACE, Isar/Mizar, GF, Catala, Logical English, Rust parser options, draft syntax → `research/02-controlled-natural-language.md`
-- [ ] R3. Modal/deontic logics: SDL and its paradoxes, Carmo–Jones DDL, Åqvist E, I/O logic, STIT, HOL embeddings (LogiKEy), model finding → `research/03-modal-deontic-logics.md`
-- [ ] R4. Argumentation theory: Dung, ASPIC+, ABA, Carneades, value-based AFs, Walton schemes, AIF → `research/04-argumentation-theory.md`
-- [ ] R5. Kant scholarship: structure of the Groundwork with Ak citations, interpretations of the contradiction tests, formula equivalence, GW III, draft premise catalog → `research/05-kant-categorical-imperative.md`
-- [ ] R6. Prior formalizations: Singh 2022, Benzmüller/Fuenmayor, Kroy, Gensler, computational metaphysics, methodology → `research/06-prior-formalizations.md`
-- [ ] R7. Synthesis: revise this roadmap, confirm or amend ADRs 0002–0004, and write the kernel-logic ADR
+- [x] R1. Trusted kernels → [`research/01-trusted-kernels.md`](research/01-trusted-kernels.md)
+- [x] R2. Controlled natural languages → [`research/02-controlled-natural-language.md`](research/02-controlled-natural-language.md)
+- [x] R3. Modal/deontic logics → [`research/03-modal-deontic-logics.md`](research/03-modal-deontic-logics.md)
+- [x] R4. Argumentation theory → [`research/04-argumentation-theory.md`](research/04-argumentation-theory.md)
+- [x] R5. Kant scholarship → [`research/05-kant-categorical-imperative.md`](research/05-kant-categorical-imperative.md)
+- [x] R6. Prior formalizations → [`research/06-prior-formalizations.md`](research/06-prior-formalizations.md)
+- [x] R7. Synthesis → [`research/00-synthesis.md`](research/00-synthesis.md), ADRs 0005–0008, this roadmap
 
 ## M0. Workspace & CI (done 2026-12-01)
 
 - [x] Pin the Rust toolchain in `rust-toolchain.toml` (`1.99.0`, with rustfmt and clippy)
-- [x] Cargo workspace with `crates/kernel` (`fr-kernel`: no dependencies, `unsafe_code = "forbid"` workspace-wide). The other crates (`syntax`, `elab`, `cli`) get added when their milestones start, not as empty shells.
-- [x] GitHub Actions (`.github/workflows/ci.yml`) running `cargo fmt --check`, `cargo clippy -- -D warnings`, and `cargo test`
-- [x] Kernel line budget check, `scripts/kernel-budget.sh` (2,000 non-blank, non-comment lines in `crates/kernel/src`), run in CI
+- [x] Cargo workspace with `crates/kernel` (`fr-kernel`: no dependencies, `unsafe_code = "forbid"` workspace-wide). Further crates are added when their milestone starts, not as empty shells.
+- [x] GitHub Actions (`.github/workflows/ci.yml`): `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`
+- [x] Kernel line budget check, `scripts/kernel-budget.sh` (2,000 code lines in `crates/kernel/src`), run in CI
 
-## M1. Trusted kernel (L0)
+## M1. Trusted kernel (L0): ADR 0005, 0006
 
-The logic depends on R1/R7. The working assumption is HOL-style simple type theory.
-- [ ] Types, terms, and type checking (choose a term representation per R1)
-- [ ] Primitive inference rules; an opaque `Thm` with hypothesis and premise-dependency sets
-- [ ] Definitional extension (constants and types) with the standard side conditions
-- [ ] Adversarial test suite: every rule's side conditions have tests that *must fail*
-- [ ] Proof export to an independent checker (format per R1)
+- [ ] `docs/kernel/spec.md`: types, terms, the 10 primitive rules and 2 definitional principles with exact side conditions, the named postulates (`ETA_AX`, `SELECT_AX`, `INFINITY_AX`), and the `Thm = (hyps, postulates, concl)` invariants. Use HOL Light/OpenTheory names.
+- [ ] Workspace profiles: `overflow-checks = true` in release
+- [ ] Types and terms: locally nameless, rank-1 polymorphism, explicit `Signature` (no global interner), type checking, bounded depth with explicit-stack traversal, binder names ignored by `Eq`/`Hash`/`Ord`
+- [ ] Opaque `Thm` with the 10 primitive rules, `INST` and `INST_TYPE`
+- [ ] Definitional principles `new_basic_definition` and `new_basic_type_definition` with all side conditions
+- [ ] Postulates and premise tracking: `premises_of(thm)` returns labelled hypotheses ∪ postulates
+- [ ] Adversarial corpus in `crates/kernel/tests/`, with at least one must-fail case per side condition (variable capture, `ABS` on a free hypothesis variable, non-closed definiens, type variables in the definiens but not the constant, redefinition, term-depth overflow)
+- [ ] Property tests (dev-dependency only): alpha-invariance, `INST` round trips, and that every theorem's hypotheses and conclusion are boolean
+- [ ] Proof trace: an OpenTheory-compatible article writer, and a replay test against an independent checker if one can run in CI
 
-## M2. Core library (L1)
+## M2. Core notation & core library (L1): ADR 0007
 
-- [ ] Connectives, quantifiers, equality, and derived rules
-- [ ] Basic tactics/automation (untrusted, they call the kernel)
-- [ ] Sets, finite structures, and the naturals as needed
+- [ ] `crates/syntax`: core notation (ASCII/Unicode, Pratt parser, exact printer); property test `parse(print(t)) == t`
+- [ ] The bool theory from equality: `T`, `∧`, `⇒`, `∀`, `∃`, `∨`, `F`, `¬` and their derived rules (HOL Light `bool.ml` route)
+- [ ] Untrusted automation that produces kernel proofs: rewriting, a tautology checker, a first-order search for small goals
+- [ ] Definitional packages: finite enumerated types and records (needed for `Maxim`); naturals only if needed
+- [ ] `crates/cli`: `fr check <file>` prints each theorem with its premises
 
-## M3. Controlled-English surface (v0)
+## M3. Assumption audit, consistency witnesses & countermodels: ADR 0006
 
-- [ ] Grammar spec (`docs/language/grammar.md`) per R2
-- [ ] Lexicon/vocabulary declarations
-- [ ] Parser that reports ambiguity as an error listing the readings
-- [ ] Elaboration into kernel terms
-- [ ] Pretty-printer from formulas back to controlled English (round-trip tests)
-- [ ] Declarative proof steps (`assume`, `hence`, `by`)
+- [ ] Premise report per claim (labels + statements); `definitions_used` reported separately
+- [ ] Decision procedure for closed formulas over finite types (untrusted, kernel-producing)
+- [ ] Countermodel certification: instantiate parameters with finite definitions, then kernel-prove the premises and the negated conclusion
+- [ ] SAT-backed finite model finder behind a `SatBackend` trait (default `cadical`) that proposes instantiations
+- [ ] Mandatory consistency-witness check for named premise sets
+- [ ] Minimal-premise-set search (selector literals + MUS); report "needed (countermodel)" or "not shown necessary" per premise
 
-## M4. Assumption audit & countermodels
+## M4. Intensional logics (L2): survey 03
 
-- [ ] `audit` command: list the premises each claim depends on
-- [ ] Finite model finder (SAT-backed, untrusted) for countermodels and consistency witnesses
-- [ ] Minimal-premise-set search: for each premise, find a countermodel without it or prove it's needed
+- [ ] `Worlds`: lifted connectives and quantifiers (possibilist), validity, optional `exists_at`
+- [ ] Modal K/KD/T/S4/S5 as frame-class parameters; correspondence theorems in the kernel
+- [ ] SDL (KD) with the paradoxes as checked theorems or non-theorems (Ross, Good Samaritan, Chisholm)
+- [ ] A `DeonticLogic` interface so Kant lemmas can be stated once; then Åqvist E and/or Carmo–Jones DDL
+- [ ] `Will` (KD) and `Ability` (atemporal STIT fragment); the ought-implies-can readings as named bridges
+- [ ] Benchmarks with known truth values (survey 06): Gödel original (inconsistent), Scott's variant, Chisholm's paradox, Gensler's don't-combine examples
 
-## M5. Intensional logics (L2)
+## M5. Controlled English v0: ADR 0007, survey 02
 
-- [ ] Modal logic K–S5 as a shallow embedding over possible worlds
-- [ ] SDL plus regression tests for its paradoxes (Ross, Chisholm, good Samaritan)
-- [ ] A dyadic deontic logic able to handle contrary-to-duty cases (choice per R3)
-- [ ] Theory of agents, actions, maxims, ends, and universalization
+- [ ] `docs/language/spec.md` (about 10 pages) with a one-page interpretation-rule table, each rule with a test
+- [ ] Typed vocabulary declarations (patterns, sorts, morphology, kernel symbol); unknown word = error
+- [ ] Earley sentence parser over a lexicon-generated grammar, with an ambiguity report showing each reading
+- [ ] DRS-lite elaborator (accessibility, `the N` uniqueness); emits core notation and a source map
+- [ ] Total printer from formulas to English; round-trip property test in CI
+- [ ] Proof steps (`Assume`, `Let`, `Consider`, `Take`, `Suppose`, `Hence`, `Thus`, `This proves the claim.`) and `by` justifications
+- [ ] Premise provenance syntax: citation, quoted source, fidelity tag
 
-## M6. Kant I: premise catalog & FUL derivation
+## K0. Kant premise catalog (parallel track, docs only): ADR 0008
 
-- [ ] `docs/kant/premises.md`: every premise with an Ak citation and its interpretation
-- [ ] Derive FUL from the Groundwork II premises (4:420–421)
-- [ ] Consistency witness for the premise set; minimal premise set with countermodels
+- [ ] Confirm the Abbott edition we quote (Project Gutenberg #5682) and the citation convention
+- [ ] Verify every Ak citation marked `[m]` in survey 05 against a text, and record the verified source
+- [ ] `docs/kant/premises.md`: the premise catalog (seeded from survey 05, P1–P60) with id, Ak cite, quote, statement, reading, targets, and fidelity tag
+- [ ] `docs/kant/concordance.md`: Abbott sentence ↔ Ak page for every quoted premise
+- [ ] `docs/kant/interpretations.md`: the named interpretive options and the reasons for each
+
+## M6. Kant I: FUL derivation (4:420–421)
+
+- [ ] `Maxim` record, `universalize`, and the background-theory-of-nature parameters
+- [ ] Derive FUL from the Groundwork II premises, making the form/matter "exhaustion" premise explicit (survey 05, P7–P9)
+- [ ] Four-part verdict: validity, consistency witness, minimality (countermodels), fidelity
+- [ ] Negative control: FUL is not derivable from logic and definitions alone (countermodel)
 
 ## M7. Kant II: contradiction tests and the four examples
 
-- [ ] Formalize contradiction in conception and contradiction in will (4:424) under at least the logical, teleological, and practical readings
-- [ ] The four examples (4:421–423) under each reading; record which readings give Kant's verdicts
+- [ ] Contradiction in conception and in will (4:424) under each named reading (logical, teleological, practical, volitional, causal)
+- [ ] The four examples (4:421–423) under each reading: which readings give Kant's verdicts, and on which premises
+- [ ] Negative controls: tailored maxims and parodies
 
-## M8. Kant III: equivalence of the formulas
+## M8. Kant III: equivalence of the formulas (4:436)
 
-- [ ] FUL ⇔ Humanity ⇔ Autonomy ⇔ Kingdom of Ends (4:436) under explicit bridging premises, with countermodels for each bridge
+- [ ] FUL ⇔ FH ⇔ FA ⇔ FKE in each of the three modes (meaning, interderivability, extensional), with explicit bridging premises and a countermodel for each bridge
 
 ## M9. Kant IV: Groundwork III
 
-- [ ] The reciprocity thesis (4:446–447), the freedom argument, and the alleged circle (4:450); state precisely where the argument needs extra premises
+- [ ] The reciprocity thesis (4:446–447) → acting under the idea of freedom → the intelligible world → bindingness, as a dependency graph
+- [ ] Show the alleged circle (4:450) formally, and show the argument goes through only with the two-standpoints premises
 
-## M10. Argumentation layer (L3)
+## M10. Argumentation layer (L3): survey 04
 
-- [ ] Abstract argumentation frameworks and semantics (per R4)
-- [ ] Structured arguments where strict steps are kernel theorems
-- [ ] Objections and replies in the controlled English; dialectical status reports
+- [ ] ADR for the layer: ASPIC+ over the assumptions representation, grounded + last-link by default, attacks computed, never stipulated
+- [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
+- [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas
+- [ ] Grounded certificates (argument-game trees) and explanation output
+- [ ] Objections and replies in controlled English (`unless`, `presumably … because`, `rebuts`, `reply`)
