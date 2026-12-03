@@ -1,0 +1,23 @@
+-- X17 C16: CMV: The government should NOT be able to force businesses to serve customers/cater events they do not want to
+var forced_labor slavery_like slavery_wrong labor_trade may_refuse slavery_diff slavery_right slavery_other no_force : bool
+gloss forced_labor: an outside authority forcing a person under threat of force to labor against their will
+gloss slavery_like: forced labor under threat of force is a type of slavery
+gloss slavery_wrong: slavery is wrong
+gloss labor_trade: all modern transactions in physical items reduce to a trade of money for labor, so buying a pizza directly contracts the pizza maker's labor
+gloss may_refuse: businesses therefore have the right to refuse to labor for any particular individual for any reason
+gloss slavery_diff: there are respects in which the government forcing businesses to serve and slavery differ that undermine the force of the similarity
+gloss slavery_right: it is wrong is not the right conclusion to draw in the government forcing businesses to serve
+gloss slavery_other: there is some other case similar to the government forcing businesses to serve in which a conclusion other than it is wrong should be drawn
+gloss no_force: the government should not be able to force businesses to serve customers or cater events they do not want to
+
+premise P_forced_labor: forced_labor
+premise P_slavery_like: slavery_like
+premise P_slavery_wrong: slavery_wrong
+premise P_labor_trade: labor_trade
+premise P_may_refuse: may_refuse
+rule Slavery: forced_labor /\ slavery_like /\ slavery_wrong ==> no_force
+rule Labor: labor_trade /\ may_refuse ==> no_force
+unless Slavery: slavery_diff
+unless Slavery: slavery_right
+unless Slavery: slavery_other
+assess Conclusion: no_force

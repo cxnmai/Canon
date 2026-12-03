@@ -1,0 +1,30 @@
+-- X17 C10: CMV: It's disingenuous to downplay political motivators in favor of mental illness when discussing mass murders
+var motivators_led downplay_lets_deny not_all_ill address_reduces address_problem address_goal address_impl address_def address_side address_alt disingenuous : bool
+gloss motivators_led: social motivators (racist rhetoric, hatred of women) led the killers to violence
+gloss downplay_lets_deny: downplaying them lets people who think nothing is wrong persuade others that there is nothing wrong
+gloss not_all_ill: not all killers are mentally ill
+gloss address_reduces: addressing these motivators will help reduce violence
+gloss address_problem: violence driven by bigoted hatred is not really a problem or is not well defined
+gloss address_goal: reducing violence is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss address_impl: addressing bigoted hatred alongside mental illness cannot practically be carried out
+gloss address_def: addressing bigoted hatred alongside mental illness is not well defined
+gloss address_side: addressing bigoted hatred alongside mental illness has negative side effects that should be taken into account
+gloss address_alt: there is a better alternative to addressing bigoted hatred alongside mental illness for achieving reducing violence
+gloss disingenuous: it is disingenuous to downplay political motivators in favor of mental illness when discussing mass murders
+
+premise P_motivators_led: motivators_led
+premise P_downplay_lets_deny: downplay_lets_deny
+premise P_not_all_ill: not_all_ill
+premise P_address_reduces: address_reduces
+premise Ans_problem: ~ address_problem
+rule Address: motivators_led /\ downplay_lets_deny /\ not_all_ill /\ address_reduces ==> disingenuous
+unless Address: address_problem
+unless Address: address_goal
+unless Address: address_impl
+unless Address: address_def
+unless Address: address_side
+unless Address: address_alt
+var downplay_sincere : bool
+gloss downplay_sincere: people who stress mental illness over political motives may be sincere rather than disingenuous, so downplaying alone does not show insincerity
+objection O1 against Address: downplay_sincere
+assess Conclusion: disingenuous

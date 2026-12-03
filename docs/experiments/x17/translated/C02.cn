@@ -1,0 +1,26 @@
+-- X17 C02: CMV: I think all tobacco products should be illegal.
+var harm ban_addresses gov_precedent outlaw_problem outlaw_goal outlaw_impl outlaw_def outlaw_side outlaw_alt ban : bool
+gloss harm: tobacco has no positive benefits, has well-known unhealthy effects, and pollutes the environment
+gloss ban_addresses: outlawing tobacco products addresses the harm tobacco causes
+gloss gov_precedent: governments already restrict self-regarding choices for people's own good, as with seatbelt laws and limits on toxins in sprays, paint and food
+gloss outlaw_problem: the harm tobacco causes is not really a problem or is not well defined
+gloss outlaw_goal: preventing that harm is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss outlaw_impl: outlawing tobacco products cannot practically be carried out
+gloss outlaw_def: outlawing tobacco products is not well defined
+gloss outlaw_side: outlawing tobacco products has negative side effects that should be taken into account
+gloss outlaw_alt: there is a better alternative to outlawing tobacco products for achieving preventing that harm
+gloss ban: all tobacco products should be illegal
+
+premise P_harm: harm
+premise P_ban_addresses: ban_addresses
+premise P_gov_precedent: gov_precedent
+premise Ans_problem: ~ outlaw_problem
+premise Ans_autonomy: ~ outlaw_goal
+rule Outlaw: harm /\ ban_addresses ==> ban
+unless Outlaw: outlaw_problem
+unless Outlaw: outlaw_goal
+unless Outlaw: outlaw_impl
+unless Outlaw: outlaw_def
+unless Outlaw: outlaw_side
+unless Outlaw: outlaw_alt
+assess Conclusion: ban

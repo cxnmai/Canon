@@ -1,0 +1,22 @@
+-- X17 C20: CMV: The Earth is alive
+var organisms_alive earth_metabolism earth_homeostasis earth_reproduction organism_diff organism_right organism_other earth_alive : bool
+gloss organisms_alive: organisms that metabolize, maintain homeostasis and reproduce are alive
+gloss earth_metabolism: the water and nutrient cycles are Earth's metabolism
+gloss earth_homeostasis: Earth keeps surface temperature, ocean salinity and pH and atmospheric composition relatively constant, which is homeostasis
+gloss earth_reproduction: humans are preparing to reproduce Earth by copying its structure, species and ecosystems onto Mars
+gloss organism_diff: there are respects in which Earth and a living organism differ that undermine the force of the similarity
+gloss organism_right: it is alive is not the right conclusion to draw in Earth
+gloss organism_other: there is some other case similar to Earth in which a conclusion other than it is alive should be drawn
+gloss earth_alive: the Earth is alive
+
+premise P_organisms_alive: organisms_alive
+premise P_earth_metabolism: earth_metabolism
+premise P_earth_homeostasis: earth_homeostasis
+premise P_earth_reproduction: earth_reproduction
+rule Organism: organisms_alive /\ earth_metabolism /\ earth_homeostasis /\ earth_reproduction ==> earth_alive
+unless Organism: organism_diff
+unless Organism: organism_right
+unless Organism: organism_other
+objection O1: organism_diff
+objection O2: ~ earth_reproduction
+assess Conclusion: earth_alive

@@ -1,0 +1,24 @@
+-- X17 C05: CMV: Unless the Republicans change their stance on social issues, the US will never have another Republican President
+var stances_appall religion_shift stay_home salience stances_mech stances_eff stances_appl stances_interv no_rep_president : bool
+gloss stances_appall: the GOP social stances (LGBT issues, abortion, contraception, abstinence-only education, climate and evolution denial, marijuana, religion-based policy) appall young, college-educated, non-religious voters like the author
+gloss religion_shift: the population seems to be shifting away from religion
+gloss stay_home: frustrated young voters may stay home on election day, giving Republicans an advantage whatever their stances
+gloss salience: some voters find some issues more important than others (issue salience)
+gloss stances_mech: the association between the GOP social stances and the GOP never winning another presidential election is a coincidence or some other factor explains it
+gloss stances_eff: the mechanism linking the GOP social stances to the GOP never winning another presidential election is not strong enough to produce it
+gloss stances_appl: the mechanism linking the GOP social stances to the GOP never winning another presidential election does not apply here
+gloss stances_interv: an intervening factor undermines the link from the GOP social stances to the GOP never winning another presidential election
+gloss no_rep_president: the United States will never have another Republican President unless the Republicans change their stance on social issues
+
+premise P_stances_appall: stances_appall
+premise P_religion_shift: religion_shift
+premise P_stay_home: stay_home
+premise P_salience: salience
+premise Ans_salience: stances_eff
+premise Ans_turnout: stances_interv
+rule Stances: stances_appall /\ religion_shift ==> no_rep_president
+unless Stances: stances_mech
+unless Stances: stances_eff
+unless Stances: stances_appl
+unless Stances: stances_interv
+assess Conclusion: no_rep_president

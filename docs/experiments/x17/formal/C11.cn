@@ -1,0 +1,24 @@
+-- X17 C11: CMV: Fireworks are really boring, have little to do with celebrating independence, and are not worth the risk
+var boring_display similar_displays not_commemorating injury_stories fireworks_accept fireworks_relev fireworks_suff fireworks_dial fireworks_view : bool
+gloss boring_display: the author found his friend's hour-and-a-half private display and professional displays boring: no pace, no art, just whistle, bang, pretty lights
+gloss similar_displays: the dozens of other displays he saw driving home were all the same
+gloss not_commemorating: people setting off fireworks enjoy the bang and lights and are not commemorating anything
+gloss injury_stories: the author has seen stories of people injured or killed by fireworks
+gloss fireworks_accept: what is said of the displays and injury stories the author reports is a poorly supported impression rather than true
+gloss fireworks_relev: the displays and injury stories the author reports do not bear on, or are not typical of, fireworks in general
+gloss fireworks_suff: what is said of the displays and injury stories the author reports could be true and relevant yet the conclusion about fireworks in general still be wrong
+gloss fireworks_dial: the displays and injury stories the author reports have other attributes, or there are counter-cases, that make the conclusion about fireworks in general too strong
+gloss fireworks_view: fireworks are boring, have little to do with celebrating independence, and are not worth the risk
+
+premise P_boring_display: boring_display
+premise P_similar_displays: similar_displays
+premise P_not_commemorating: not_commemorating
+premise P_injury_stories: injury_stories
+rule Fireworks: boring_display /\ similar_displays /\ not_commemorating /\ injury_stories ==> fireworks_view
+unless Fireworks: fireworks_accept
+unless Fireworks: fireworks_relev
+unless Fireworks: fireworks_suff
+unless Fireworks: fireworks_dial
+objection O1: fireworks_relev
+objection O2: fireworks_suff
+assess Conclusion: fireworks_view

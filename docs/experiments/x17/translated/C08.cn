@@ -1,0 +1,27 @@
+-- X17 C08: CMV: Climate change should be the dominant international issue
+var scientists_accept policies_insufficient uninhabitable focus_addresses dominant_problem dominant_goal dominant_impl dominant_def dominant_side dominant_alt dominant : bool
+gloss scientists_accept: scientists widely accept that climate change is real and will cause extreme weather, sea-level rise, ocean acidification, drought and food and water shortages
+gloss policies_insufficient: current policy actions will not stop a 2 degree Celsius rise
+gloss uninhabitable: if the planet becomes uninhabitable nothing else will matter
+gloss focus_addresses: devoting most resources and energy to climate change addresses it
+gloss dominant_problem: climate change is not really a problem or is not well defined
+gloss dominant_goal: keeping the planet habitable is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss dominant_impl: making climate change the dominant issue cannot practically be carried out
+gloss dominant_def: making climate change the dominant issue is not well defined
+gloss dominant_side: making climate change the dominant issue has negative side effects that should be taken into account
+gloss dominant_alt: there is a better alternative to making climate change the dominant issue for achieving keeping the planet habitable
+gloss dominant: climate change should be the dominant international issue for politicians and activists
+
+premise P_scientists_accept: scientists_accept
+premise P_policies_insufficient: policies_insufficient
+premise P_uninhabitable: uninhabitable
+premise P_focus_addresses: focus_addresses
+premise Ans_problem: ~ dominant_problem
+rule Dominant: scientists_accept /\ policies_insufficient /\ uninhabitable /\ focus_addresses ==> dominant
+unless Dominant: dominant_problem
+unless Dominant: dominant_goal
+unless Dominant: dominant_impl
+unless Dominant: dominant_def
+unless Dominant: dominant_side
+unless Dominant: dominant_alt
+assess Conclusion: dominant

@@ -1,0 +1,31 @@
+id	label	state	text
+C01	O1	conceded	the author's toll-road trips do not bear on, or are not typical of, toll roads in general
+C02	O1	conceded	outlawing tobacco products has negative side effects that should be taken into account
+C03	O1	answered	using branching threads with votes has negative side effects that should be taken into account
+C04	O1	conceded	it is not the case that a terminally ill child has no future and no potential
+C04	O2	conceded	euthanizing the infant early has negative side effects that should be taken into account
+C06	O1	conceded	it is not the case that a monument to "Our Confederate Soldiers" cannot honor just the soldiers without endorsing their actions to some extent
+C07	O1	conceded	the mechanism linking student debt to the economy failing is not strong enough to produce it
+C07	O2	conceded	an intervening factor undermines the link from automation of jobs to the economy failing
+C08	O1	answered	making climate change the dominant issue has negative side effects that should be taken into account
+C09	O1	conceded	minimally satisfying the partner's sexual needs has negative side effects that should be taken into account
+C09	O2	conceded	there are respects in which sex in a relationship and the other things partners do for each other differ that undermine the force of the similarity
+C10	O1	conceded	people who stress mental illness over political motives may be sincere rather than disingenuous, so downplaying alone does not show insincerity
+C11	O1	conceded	the displays and injury stories the author reports do not bear on, or are not typical of, fireworks in general
+C11	O2	conceded	what is said of the displays and injury stories the author reports could be true and relevant yet the conclusion about fireworks in general still be wrong
+C12	O1	conceded	there are respects in which the slurs "dyke", "faggot" and "nigger" and the word "cunt" differ that undermine the force of the similarity
+C12	O2	conceded	an intervening factor undermines the link from casual, non-insulting use of the words to the words losing their power and original meaning
+C13	O1	conceded	executing convicted, positively identified armed robbers has negative side effects that should be taken into account
+C13	O2	conceded	protecting society from such offenders is not desirable enough, or conflicts with goals we do not wish to sacrifice
+C14	O1	answered	Batman's methods and track record have other attributes, or there are counter-cases, that make the conclusion about Batman as a character too strong
+C14	O2	conceded	what is said of Batman's methods and track record could be true and relevant yet the conclusion about Batman as a character still be wrong
+C15	O1	conceded	there are respects in which alien species and humanity differ that undermine the force of the similarity
+C15	O2	conceded	an intervening factor undermines the link from cosmic timescales and the unsuitability of organic life for interstellar travel to contact being with robots rather than organic life
+C16	O1	conceded	there are respects in which the government forcing businesses to serve and slavery differ that undermine the force of the similarity
+C16	O2	conceded	it is not the case that all modern transactions in physical items reduce to a trade of money for labor, so buying a pizza directly contracts the pizza maker's labor
+C17	O1	conceded	a concept can be coherent as a cluster of correlated traits without clear markers, as tall or adult are, so the lack of clear brain markers does not show the terms are incoherent
+C18	O1	conceded	the mechanism linking eventual universal oblivion to life being pointless is not strong enough to produce it
+C18	O2	conceded	an intervening factor undermines the link from the absence of free will to life being pointless
+C19	O1	answered	there are respects in which video games and live-action film differ that undermine the force of the similarity
+C20	O1	conceded	there are respects in which Earth and a living organism differ that undermine the force of the similarity
+C20	O2	conceded	it is not the case that humans are preparing to reproduce Earth by copying its structure, species and ecosystems onto Mars

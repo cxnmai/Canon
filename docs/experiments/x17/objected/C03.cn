@@ -1,0 +1,91 @@
+-- X17 C03: CMV: Reddit-style forums are superior to single thread forums for almost any purpose.
+var loud_drown tangent_derails overlooked silent_approval ama_impossible branch_fixes_loud branch_fixes_tangent branch_fixes_overlooked votes_fix_approval branch_enables_ama loud_problem loud_goal loud_impl loud_def loud_side loud_alt tangent_problem tangent_goal tangent_impl tangent_def tangent_side tangent_alt overlooked_problem overlooked_goal overlooked_impl overlooked_def overlooked_side overlooked_alt approval_problem approval_goal approval_impl approval_def approval_side approval_alt ama_problem ama_goal ama_impl ama_def ama_side ama_alt reddit_better : bool
+gloss loud_drown: in a single thread the loudest people drown everyone out and obnoxious posters cannot be ignored
+gloss tangent_derails: in a single thread a tangent derails the main topic
+gloss overlooked: in a single thread earlier overlooked points cannot easily be addressed
+gloss silent_approval: in a single thread approval can only be voiced by wasting words repeating another poster
+gloss ama_impossible: AMAs, one of the better ways of conducting public interviews, are not possible in a single thread forum
+gloss branch_fixes_loud: branching threads with votes keep the loudest people from drowning others out and let users ignore obnoxious posters
+gloss branch_fixes_tangent: branching threads allow a tangent without derailing the main topic
+gloss branch_fixes_overlooked: branching threads allow going back to earlier posts to address overlooked points
+gloss votes_fix_approval: upvotes give a silent way to voice approval
+gloss branch_enables_ama: branching threads with votes make AMAs possible
+gloss loud_problem: loud posters drowning out others in single-thread forums is not really a problem or is not well defined
+gloss loud_goal: discussion that is not dominated by the loudest is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss loud_impl: using branching threads with votes cannot practically be carried out
+gloss loud_def: using branching threads with votes is not well defined
+gloss loud_side: using branching threads with votes has negative side effects that should be taken into account
+gloss loud_alt: there is a better alternative to using branching threads with votes for achieving discussion that is not dominated by the loudest
+gloss tangent_problem: tangents derailing single-thread forums is not really a problem or is not well defined
+gloss tangent_goal: discussing tangents without derailing the main topic is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss tangent_impl: using branching threads with votes cannot practically be carried out
+gloss tangent_def: using branching threads with votes is not well defined
+gloss tangent_side: using branching threads with votes has negative side effects that should be taken into account
+gloss tangent_alt: there is a better alternative to using branching threads with votes for achieving discussing tangents without derailing the main topic
+gloss overlooked_problem: overlooked points in single-thread forums is not really a problem or is not well defined
+gloss overlooked_goal: addressing points overlooked the first time is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss overlooked_impl: using branching threads with votes cannot practically be carried out
+gloss overlooked_def: using branching threads with votes is not well defined
+gloss overlooked_side: using branching threads with votes has negative side effects that should be taken into account
+gloss overlooked_alt: there is a better alternative to using branching threads with votes for achieving addressing points overlooked the first time
+gloss approval_problem: having to repeat another poster to voice approval is not really a problem or is not well defined
+gloss approval_goal: voicing approval without wasting words is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss approval_impl: using branching threads with upvotes cannot practically be carried out
+gloss approval_def: using branching threads with upvotes is not well defined
+gloss approval_side: using branching threads with upvotes has negative side effects that should be taken into account
+gloss approval_alt: there is a better alternative to using branching threads with upvotes for achieving voicing approval without wasting words
+gloss ama_problem: AMA interviews being impossible in single-thread forums is not really a problem or is not well defined
+gloss ama_goal: conducting public interviews well is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss ama_impl: using branching threads with votes cannot practically be carried out
+gloss ama_def: using branching threads with votes is not well defined
+gloss ama_side: using branching threads with votes has negative side effects that should be taken into account
+gloss ama_alt: there is a better alternative to using branching threads with votes for achieving conducting public interviews well
+gloss reddit_better: Reddit-style forums are superior to single-thread forums for almost any purpose
+
+premise P_loud_drown: loud_drown
+premise P_tangent_derails: tangent_derails
+premise P_overlooked: overlooked
+premise P_silent_approval: silent_approval
+premise P_ama_impossible: ama_impossible
+premise P_branch_fixes_loud: branch_fixes_loud
+premise P_branch_fixes_tangent: branch_fixes_tangent
+premise P_branch_fixes_overlooked: branch_fixes_overlooked
+premise P_votes_fix_approval: votes_fix_approval
+premise P_branch_enables_ama: branch_enables_ama
+rule Loud: loud_drown /\ branch_fixes_loud ==> reddit_better
+rule Tangent: tangent_derails /\ branch_fixes_tangent ==> reddit_better
+rule Overlooked: overlooked /\ branch_fixes_overlooked ==> reddit_better
+rule Approval: silent_approval /\ votes_fix_approval ==> reddit_better
+rule Ama: ama_impossible /\ branch_enables_ama ==> reddit_better
+unless Loud: loud_problem
+unless Loud: loud_goal
+unless Loud: loud_impl
+unless Loud: loud_def
+unless Loud: loud_side
+unless Loud: loud_alt
+unless Tangent: tangent_problem
+unless Tangent: tangent_goal
+unless Tangent: tangent_impl
+unless Tangent: tangent_def
+unless Tangent: tangent_side
+unless Tangent: tangent_alt
+unless Overlooked: overlooked_problem
+unless Overlooked: overlooked_goal
+unless Overlooked: overlooked_impl
+unless Overlooked: overlooked_def
+unless Overlooked: overlooked_side
+unless Overlooked: overlooked_alt
+unless Approval: approval_problem
+unless Approval: approval_goal
+unless Approval: approval_impl
+unless Approval: approval_def
+unless Approval: approval_side
+unless Approval: approval_alt
+unless Ama: ama_problem
+unless Ama: ama_goal
+unless Ama: ama_impl
+unless Ama: ama_def
+unless Ama: ama_side
+unless Ama: ama_alt
+objection O1: loud_side
+assess Conclusion: reddit_better

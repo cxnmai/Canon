@@ -1,0 +1,29 @@
+-- X17 C04: CMV: It's moral for parents to abort or euthanize hopelessly defective infants before they can fully understand their living nightmare
+var suffering no_future quick_death_better euth_addresses euthanize_problem euthanize_goal euthanize_impl euthanize_def euthanize_side euthanize_alt moral : bool
+gloss suffering: every day of the life of an infant with a condition such as leukemia is undue suffering for the child and the parents
+gloss no_future: a terminally ill child has no future and no potential
+gloss quick_death_better: it is better to die quickly and unknowingly than to lucidly suffer a short miserable existence that worsens daily
+gloss euth_addresses: quietly euthanizing the infant before it understands its situation ends that suffering
+gloss euthanize_problem: a hopelessly ill infant's suffering is not really a problem or is not well defined
+gloss euthanize_goal: sparing the child and parents suffering is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss euthanize_impl: euthanizing the infant early cannot practically be carried out
+gloss euthanize_def: euthanizing the infant early is not well defined
+gloss euthanize_side: euthanizing the infant early has negative side effects that should be taken into account
+gloss euthanize_alt: there is a better alternative to euthanizing the infant early for achieving sparing the child and parents suffering
+gloss moral: it is moral for parents to abort or euthanize hopelessly defective infants before they can fully understand their situation
+
+premise P_suffering: suffering
+premise P_no_future: no_future
+premise P_quick_death_better: quick_death_better
+premise P_euth_addresses: euth_addresses
+premise Ans_problem: ~ euthanize_problem
+rule Euthanize: suffering /\ no_future /\ quick_death_better /\ euth_addresses ==> moral
+unless Euthanize: euthanize_problem
+unless Euthanize: euthanize_goal
+unless Euthanize: euthanize_impl
+unless Euthanize: euthanize_def
+unless Euthanize: euthanize_side
+unless Euthanize: euthanize_alt
+objection O1: ~ no_future
+objection O2: euthanize_side
+assess Conclusion: moral

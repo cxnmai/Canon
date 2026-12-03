@@ -1,0 +1,15 @@
+-- X17 C17: CMV: The terms "male" and "female" have no coherent, socially-sanctioned meaning
+var oed_excludes brain_trends brain_incoherent no_meaning : bool
+gloss oed_excludes: the OED definitions are coherent but trans-exclusionary, so not socially sanctioned
+gloss brain_trends: studies of the brain identify general trends, not clear markers of a "male brain" versus a "female brain"
+gloss brain_incoherent: a brain-based definition would be like talking of a "male height" versus a "female height", which is not coherent
+gloss no_meaning: "male" and "female" have no coherent, socially-sanctioned meaning
+
+premise P_oed_excludes: oed_excludes
+premise P_brain_trends: brain_trends
+premise P_brain_incoherent: brain_incoherent
+rule NoMeaning: oed_excludes /\ brain_trends /\ brain_incoherent ==> no_meaning
+var cluster_ok : bool
+gloss cluster_ok: a concept can be coherent as a cluster of correlated traits without clear markers, as tall or adult are, so the lack of clear brain markers does not show the terms are incoherent
+objection O1 against NoMeaning: cluster_ok
+assess Conclusion: no_meaning

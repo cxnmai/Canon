@@ -1,0 +1,37 @@
+-- X17 C09: CMV: In an intimate relationship, you have an obligation to satisfy your partner's sexual needs
+var sole_source physiological sustain_priority fulfil_addresses chores_for_each_other sex_same need_problem need_goal need_impl need_def need_side need_alt compromise_diff compromise_right compromise_other obligation : bool
+gloss sole_source: each partner is the other's only source of intimacy and sex in a monogamous relationship
+gloss physiological: what is a chore for one partner is a physiological necessity for the other
+gloss sustain_priority: sustaining the relationship is a priority
+gloss fulfil_addresses: minimally fulfilling the partner's sexual needs meets that need and sustains the relationship
+gloss chores_for_each_other: partners do things for each other they do not want to do because it is better for the relationship or makes the other happy
+gloss sex_same: sex and intimacy should not be treated differently from those other things
+gloss need_problem: a partner's unmet sexual need is not really a problem or is not well defined
+gloss need_goal: sustaining the relationship is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss need_impl: minimally satisfying the partner's sexual needs cannot practically be carried out
+gloss need_def: minimally satisfying the partner's sexual needs is not well defined
+gloss need_side: minimally satisfying the partner's sexual needs has negative side effects that should be taken into account
+gloss need_alt: there is a better alternative to minimally satisfying the partner's sexual needs for achieving sustaining the relationship
+gloss compromise_diff: there are respects in which sex in a relationship and the other things partners do for each other differ that undermine the force of the similarity
+gloss compromise_right: partners are obliged to do it for the relationship is not the right conclusion to draw in sex in a relationship
+gloss compromise_other: there is some other case similar to sex in a relationship in which a conclusion other than partners are obliged to do it for the relationship should be drawn
+gloss obligation: in an intimate relationship you have an obligation to satisfy your partner's sexual needs
+
+premise P_sole_source: sole_source
+premise P_physiological: physiological
+premise P_sustain_priority: sustain_priority
+premise P_fulfil_addresses: fulfil_addresses
+premise P_chores_for_each_other: chores_for_each_other
+premise P_sex_same: sex_same
+rule Need: sole_source /\ physiological /\ sustain_priority /\ fulfil_addresses ==> obligation
+rule Compromise: chores_for_each_other /\ sex_same ==> obligation
+unless Need: need_problem
+unless Need: need_goal
+unless Need: need_impl
+unless Need: need_def
+unless Need: need_side
+unless Need: need_alt
+unless Compromise: compromise_diff
+unless Compromise: compromise_right
+unless Compromise: compromise_other
+assess Conclusion: obligation

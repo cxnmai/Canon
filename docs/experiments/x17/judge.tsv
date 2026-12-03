@@ -1,0 +1,31 @@
+id	label	match	note
+C01	O1	neither	Neither reply questions whether the author's own toll-road trips are typical; A defends cost allocation and B defends detours and consistent travel times.
+C02	O1	neither	Neither reply argues that a ban would have negative side effects; A and B attack the seatbelt analogy, the pollution point and the autonomy question.
+C03	O1	both	A (threads sink, discussion fragments, late comments go unseen) and B (new posts scattered through the tree, no chronology) both argue that branching voted threads have costs.
+C04	O1	both	A argues that people with these conditions can have good lives and futures, and B argues that Down syndrome involves a long healthy life with little pain.
+C04	O2	neither	Neither reply raises side effects of early euthanasia; both dispute the premise that these lives are hopeless.
+C06	O1	neither	A's main challenge is to Point 1 (soldiers deserving honor despite a racist cause) and B's is that soldiers were not fighting for racism; neither addresses whether a monument endorses their actions.
+C07	O1	neither	A's main points are China's market opening and that the student-loan problem is a poor decision plus a flawed program; B says the economy will self-correct; neither says student debt is too weak a mechanism.
+C07	O2	neither	Neither reply says automation fails to link to economic failure; neither discusses automation.
+C08	O1	A	A argues that putting climate change first neglects present hunger and poverty, which are costs of the prioritization; B does not.
+C09	O1	B	B argues that obligatory sex becomes penance and breeds resentment and pathetic feelings in both partners.
+C09	O2	neither	A attacks the premise that sex is a necessity and B argues the harm of obligation; neither argues that sex differs from other favors partners do for each other.
+C10	O1	A	A says people who call these killings insanity are stressing their senselessness and are not being disingenuous.
+C11	O1	neither	Neither reply questions whether the displays and injuries the author reports are typical; A makes a subjectivity point and B a revolutionary-war link.
+C11	O2	neither	Neither reply grants the author's observations while arguing the general conclusion still fails.
+C12	O1	A	A explicitly says cunt differs from the other slurs because it targets no demographic and was a word for genitalia; B does not.
+C12	O2	both	A says continued use normalizes stereotypes and still hurts targets, and B says numbness is only a coping mechanism and that less use is better; both undercut the claim that casual use drains the words' power.
+C13	O1	B	B argues that executing armed robbers would cost an enormous amount; A argues about deterrence and intent, not side effects.
+C13	O2	B	B asks whether the roughly $300 billion cost is worth the benefit and whether it is the best use of the money, which is a conflict with other goals; A does not make this point.
+C14	O1	both	A and B both give counter-cases to the author's picture of Batman: he already funds charities, and he is effective where police and neighborhood watches would fail.
+C14	O2	neither	Neither reply grants the author's criticisms as true and relevant while arguing the conclusion still fails.
+C15	O1	neither	Neither reply argues that alien species differ from humanity in a way that undermines the extrapolation.
+C15	O2	both	A says complex robots would lose durability and become biosphere-like, and B says organic life suits long journeys better through self-repair and recycling; both block the link from timescales to robots.
+C16	O1	B	B rejects the enslavement framing of requiring service, in a passage that argues the situation differs from slavery.
+C16	O2	neither	Neither reply disputes that a pizza purchase directly contracts the pizza maker's labor.
+C17	O1	neither	Neither reply argues that a concept can be coherent as a cluster of traits without clear markers; both split sex from gender.
+C18	O1	neither	Neither reply attacks the link from entropy and oblivion to pointlessness; A offers experiential meaning and B concedes pointlessness while arguing worth.
+C18	O2	neither	Neither reply argues that the absence of free will fails to imply pointlessness; B mentions free will only as a tangent.
+C19	O1	both	A (fast-paced games depend on frame rate) and B (competitive multiplayer needs high FPS for reaction) both point to a difference between interactive games and passive film.
+C20	O1	both	A says life is a scientific category underpinned by evolutionary theory that does not apply to Earth, and B says Earth is mostly rock and iron rather than organic matter; both identify Earth-organism differences.
+C20	O2	neither	Neither reply disputes that humans are preparing to reproduce Earth onto Mars.

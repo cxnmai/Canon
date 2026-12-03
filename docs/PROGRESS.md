@@ -469,3 +469,18 @@ Template:
 - **Next (resume here):**
   - A messy real-argument experiment with objector and defender roles (and, if possible, an objector from another model family).
   - Sourced statistical critical questions.
+
+## 2026-12-04: X17 messy real arguments (r/changemyview), refuted on specificity
+- **Who:** omp agent (claude-opus-5-5); subagents X17Translator, X17Objector, X17Defender (all blind to the replies), X17Judge (blind to which reply won)
+- **Data:** Tan et al. (2016) "Winning Arguments" CMV pair data (heldout). 20 posts sampled with a registered seed. Each comes with the reply that won a delta and a matched reply that did not.
+- **Did:**
+  - Pre-registered X17.
+  - Amended the registration before the objector ran: 7 posts contain later edits that can leak the delta point, so the primary analysis uses the 13 edit-free posts.
+  - Ran translator → objector (now allowed `objection L against R`) → defender (answer or concede) → Canon → judge per objection.
+  - Built the harness (`x17/harness.py`: staged snapshots, insert-only checks, seeded A/B order) and scoring (`x17/score.py`).
+- **Result:**
+  - Coverage 46% primary / 50% secondary.
+  - Specificity −8 / +5 points: **refuted**. The objections are relevant, standard criticisms, but not specific to what persuaded the poster.
+  - Exploratory: the defender answered 4 objections, and all 4 were the persuasive point; only 7/26 conceded ones were.
+- **Evidence:** `x17/score.py` output in `docs/experiments/X17-changemyview.md`.
+- **Next (resume here):** per-objection reporting (what part of the case each surviving objection removes); evaluate against expert critiques, not persuasion; sourced statistical critical questions.

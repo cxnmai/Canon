@@ -1,0 +1,29 @@
+-- X17 C18: CMV: Convince me that life is worth living (corrected in edit: make the case that life is pointless)
+var entropy_oblivion no_free_will no_meaning_seen entropy_mech entropy_eff entropy_appl entropy_interv determinism_mech determinism_eff determinism_appl determinism_interv pointless : bool
+gloss entropy_oblivion: entropy only increases, so there will be a time without humanity when everything done is forgotten and the universe is cold and homogeneous
+gloss no_free_will: the author does not believe in free will: we came from stardust and will return to it
+gloss no_meaning_seen: the author sees no meaning in any of it
+gloss entropy_mech: the association between eventual universal oblivion and life being pointless is a coincidence or some other factor explains it
+gloss entropy_eff: the mechanism linking eventual universal oblivion to life being pointless is not strong enough to produce it
+gloss entropy_appl: the mechanism linking eventual universal oblivion to life being pointless does not apply here
+gloss entropy_interv: an intervening factor undermines the link from eventual universal oblivion to life being pointless
+gloss determinism_mech: the association between the absence of free will and life being pointless is a coincidence or some other factor explains it
+gloss determinism_eff: the mechanism linking the absence of free will to life being pointless is not strong enough to produce it
+gloss determinism_appl: the mechanism linking the absence of free will to life being pointless does not apply here
+gloss determinism_interv: an intervening factor undermines the link from the absence of free will to life being pointless
+gloss pointless: life is pointless
+
+premise P_entropy_oblivion: entropy_oblivion
+premise P_no_free_will: no_free_will
+premise P_no_meaning_seen: no_meaning_seen
+rule Entropy: entropy_oblivion /\ no_meaning_seen ==> pointless
+rule Determinism: no_free_will /\ no_meaning_seen ==> pointless
+unless Entropy: entropy_mech
+unless Entropy: entropy_eff
+unless Entropy: entropy_appl
+unless Entropy: entropy_interv
+unless Determinism: determinism_mech
+unless Determinism: determinism_eff
+unless Determinism: determinism_appl
+unless Determinism: determinism_interv
+assess Conclusion: pointless

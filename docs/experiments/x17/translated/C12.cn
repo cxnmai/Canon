@@ -1,0 +1,31 @@
+-- X17 C12: CMV: Using words like "dyke", "faggot", "nigger" should not be taboo
+var taboo_adds_power casual_use_signals meaning_fades cunt_example cunt_similar taboo_mech taboo_eff taboo_appl taboo_interv cunt_diff cunt_right cunt_other not_taboo : bool
+gloss taboo_adds_power: making those words forbidden adds to their power, making their use more effective
+gloss casual_use_signals: using them casually, not as insults, sends the message that it is not a big deal
+gloss meaning_fades: the word then slowly fades from its original meaning
+gloss cunt_example: "cunt" is a common insult where the author lived that basically means jerk and has little to do with female genitalia
+gloss cunt_similar: words like "nigger" are similar to "cunt" in being slurs that could become generic insults
+gloss taboo_mech: the association between casual, non-insulting use of the words and the words losing their power and original meaning is a coincidence or some other factor explains it
+gloss taboo_eff: the mechanism linking casual, non-insulting use of the words to the words losing their power and original meaning is not strong enough to produce it
+gloss taboo_appl: the mechanism linking casual, non-insulting use of the words to the words losing their power and original meaning does not apply here
+gloss taboo_interv: an intervening factor undermines the link from casual, non-insulting use of the words to the words losing their power and original meaning
+gloss cunt_diff: there are respects in which the slurs "dyke", "faggot" and "nigger" and the word "cunt" differ that undermine the force of the similarity
+gloss cunt_right: the word can lose its original association is not the right conclusion to draw in the slurs "dyke", "faggot" and "nigger"
+gloss cunt_other: there is some other case similar to the slurs "dyke", "faggot" and "nigger" in which a conclusion other than the word can lose its original association should be drawn
+gloss not_taboo: the words "dyke", "faggot", "nigger" should not be taboo
+
+premise P_taboo_adds_power: taboo_adds_power
+premise P_casual_use_signals: casual_use_signals
+premise P_meaning_fades: meaning_fades
+premise P_cunt_example: cunt_example
+premise P_cunt_similar: cunt_similar
+rule Taboo: taboo_adds_power /\ casual_use_signals /\ meaning_fades ==> not_taboo
+rule Cunt: cunt_example /\ cunt_similar ==> not_taboo
+unless Taboo: taboo_mech
+unless Taboo: taboo_eff
+unless Taboo: taboo_appl
+unless Taboo: taboo_interv
+unless Cunt: cunt_diff
+unless Cunt: cunt_right
+unless Cunt: cunt_other
+assess Conclusion: not_taboo

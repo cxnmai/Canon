@@ -1,0 +1,22 @@
+-- X17 C14: CMV: I think Batman's dumb and I don't see the appeal
+var could_invest could_kill watch_better dumb_accept dumb_relev dumb_suff dumb_dial batman_dumb : bool
+gloss could_invest: Gotham's problems could have been solved by smart investment in social programs, industry and police, which Bruce has the money for
+gloss could_kill: Batman is anonymous, so he could kill and solve his villain problems immediately, yet the same villains keep coming back
+gloss watch_better: a neighborhood watch and 100 patrolmen would do better than one man flying million-dollar planes
+gloss dumb_accept: what is said of Batman's methods and track record is a poorly supported impression rather than true
+gloss dumb_relev: Batman's methods and track record do not bear on, or are not typical of, Batman as a character
+gloss dumb_suff: what is said of Batman's methods and track record could be true and relevant yet the conclusion about Batman as a character still be wrong
+gloss dumb_dial: Batman's methods and track record have other attributes, or there are counter-cases, that make the conclusion about Batman as a character too strong
+gloss batman_dumb: Batman is dumb
+
+premise P_could_invest: could_invest
+premise P_could_kill: could_kill
+premise P_watch_better: watch_better
+rule Dumb: could_invest /\ could_kill /\ watch_better ==> batman_dumb
+unless Dumb: dumb_accept
+unless Dumb: dumb_relev
+unless Dumb: dumb_suff
+unless Dumb: dumb_dial
+objection O1: dumb_dial
+objection O2: dumb_suff
+assess Conclusion: batman_dumb

@@ -1,0 +1,22 @@
+-- X17 C06: CMV: Monuments to confederate soldiers are symbols of racism
+var confed_racist soldiers_furthered monument_endorses landmark_perpetuates symbols_mech symbols_eff symbols_appl symbols_interv racist_symbols : bool
+gloss confed_racist: the Confederacy was founded on racism, according to the Cornerstone speech and the Texas secession papers
+gloss soldiers_furthered: those who fought for the Confederacy helped further its racist cause
+gloss monument_endorses: a monument to "Our Confederate Soldiers" cannot honor just the soldiers without endorsing their actions to some extent
+gloss landmark_perpetuates: a Confederate soldier as a defining landmark in a city centre endorses the Confederacy's actions and perpetuates racism
+gloss symbols_mech: the association between monuments to Confederate soldiers and endorsement and perpetuation of racism is a coincidence or some other factor explains it
+gloss symbols_eff: the mechanism linking monuments to Confederate soldiers to endorsement and perpetuation of racism is not strong enough to produce it
+gloss symbols_appl: the mechanism linking monuments to Confederate soldiers to endorsement and perpetuation of racism does not apply here
+gloss symbols_interv: an intervening factor undermines the link from monuments to Confederate soldiers to endorsement and perpetuation of racism
+gloss racist_symbols: monuments to Confederate soldiers are symbols of racism
+
+premise P_confed_racist: confed_racist
+premise P_soldiers_furthered: soldiers_furthered
+premise P_monument_endorses: monument_endorses
+premise P_landmark_perpetuates: landmark_perpetuates
+rule Symbols: confed_racist /\ soldiers_furthered /\ monument_endorses /\ landmark_perpetuates ==> racist_symbols
+unless Symbols: symbols_mech
+unless Symbols: symbols_eff
+unless Symbols: symbols_appl
+unless Symbols: symbols_interv
+assess Conclusion: racist_symbols

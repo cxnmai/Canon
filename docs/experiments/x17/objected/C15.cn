@@ -1,0 +1,35 @@
+-- X17 C15: CMV: It is much more likely for humans to come into contact with alien robots than sentient organic life-forms
+var organic_short organic_unsuited distance_far catch_window human_path same_everywhere timescale_mech timescale_eff timescale_appl timescale_interv earth_diff earth_right earth_other robots_likelier : bool
+gloss organic_short: a sentient organic species has a short lifespan on a cosmic timescale
+gloss organic_unsuited: organic life forms are not well suited for interstellar travel
+gloss distance_far: even a very close alien species is almost unthinkably distant in space and time
+gloss catch_window: it is unlikely to catch a species in the minuscule period while it is still fully organic
+gloss human_path: humans survive into the far future only by integrating with technology and shedding organic bodies
+gloss same_everywhere: organic life is a means to bootstrap immortal technological life on Earth and on every other planet
+gloss timescale_mech: the association between cosmic timescales and the unsuitability of organic life for interstellar travel and contact being with robots rather than organic life is a coincidence or some other factor explains it
+gloss timescale_eff: the mechanism linking cosmic timescales and the unsuitability of organic life for interstellar travel to contact being with robots rather than organic life is not strong enough to produce it
+gloss timescale_appl: the mechanism linking cosmic timescales and the unsuitability of organic life for interstellar travel to contact being with robots rather than organic life does not apply here
+gloss timescale_interv: an intervening factor undermines the link from cosmic timescales and the unsuitability of organic life for interstellar travel to contact being with robots rather than organic life
+gloss earth_diff: there are respects in which alien species and humanity differ that undermine the force of the similarity
+gloss earth_right: the species becomes technological rather than remaining organic is not the right conclusion to draw in alien species
+gloss earth_other: there is some other case similar to alien species in which a conclusion other than the species becomes technological rather than remaining organic should be drawn
+gloss robots_likelier: humans are much more likely to meet alien robots than sentient organic life-forms
+
+premise P_organic_short: organic_short
+premise P_organic_unsuited: organic_unsuited
+premise P_distance_far: distance_far
+premise P_catch_window: catch_window
+premise P_human_path: human_path
+premise P_same_everywhere: same_everywhere
+rule Timescale: organic_short /\ organic_unsuited /\ distance_far /\ catch_window ==> robots_likelier
+rule Earth: human_path /\ same_everywhere ==> robots_likelier
+unless Timescale: timescale_mech
+unless Timescale: timescale_eff
+unless Timescale: timescale_appl
+unless Timescale: timescale_interv
+unless Earth: earth_diff
+unless Earth: earth_right
+unless Earth: earth_other
+objection O1: earth_diff
+objection O2: timescale_interv
+assess Conclusion: robots_likelier

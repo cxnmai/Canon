@@ -199,7 +199,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] X16: objector on unfamiliar (freshly written) arguments. Supported: sound 8/8, flawed 14/16 down; X15 not mainly recall
 - [~] Objection vocabulary: `objection L against R: E` (undercutting objections with their own glossed atoms) works. Still to do: sourced statistical critical questions (base rate, transposed conditional, equivocation), per X16
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
-- [ ] Defender role (replies to objections) in an experiment on messy real arguments
+- [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)
+- [ ] Per-objection reporting: which part of the case each surviving objection removes (X17: one conceded peripheral objection defeats everything under grounded semantics)
 - [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
 - [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas
 - [ ] Grounded certificates (argument-game trees) and explanation output

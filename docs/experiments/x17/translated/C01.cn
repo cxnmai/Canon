@@ -1,0 +1,21 @@
+-- X17 C01: CMV: I think toll roads are pointless
+var pa_cost free_fast no_convenience pointless_accept pointless_relev pointless_suff pointless_dial pointless : bool
+gloss pa_cost: the author paid $5.00 to drive 2 miles at 40 mph on a Pennsylvania toll road
+gloss free_fast: the free highways the author has driven on have 70 mph speed limits
+gloss no_convenience: the toll roads the author used did not make his travel more convenient
+gloss pointless_accept: what is said of the author's toll-road trips is a poorly supported impression rather than true
+gloss pointless_relev: the author's toll-road trips do not bear on, or are not typical of, toll roads in general
+gloss pointless_suff: what is said of the author's toll-road trips could be true and relevant yet the conclusion about toll roads in general still be wrong
+gloss pointless_dial: the author's toll-road trips have other attributes, or there are counter-cases, that make the conclusion about toll roads in general too strong
+gloss pointless: toll roads are pointless
+
+premise P_pa_cost: pa_cost
+premise P_free_fast: free_fast
+premise P_no_convenience: no_convenience
+premise Ans_edit: pointless_dial
+rule Pointless: pa_cost /\ free_fast /\ no_convenience ==> pointless
+unless Pointless: pointless_accept
+unless Pointless: pointless_relev
+unless Pointless: pointless_suff
+unless Pointless: pointless_dial
+assess Conclusion: pointless

@@ -1,0 +1,46 @@
+-- X17 C07: CMV: America's economy is destined to fail
+var loans_easy millennial_debt cannot_flourish automation model_outdated leaders_incompetent debt_mech debt_eff debt_appl debt_interv automation_mech automation_eff automation_appl automation_interv outdated_mech outdated_eff outdated_appl outdated_interv fail : bool
+gloss loans_easy: college is inordinately expensive because loans are so easy to obtain
+gloss millennial_debt: a large majority of millennials are bogged down by debt
+gloss cannot_flourish: indebted millennials cannot properly flourish the economy
+gloss automation: technology is advancing rapidly and many low-income jobs are about to become obsolete, with no general income in place
+gloss model_outdated: the model on which the economy is built becomes more out of date every minute
+gloss leaders_incompetent: those in power will lack the competence or open-mindedness to change it
+gloss debt_mech: the association between student debt and the economy failing is a coincidence or some other factor explains it
+gloss debt_eff: the mechanism linking student debt to the economy failing is not strong enough to produce it
+gloss debt_appl: the mechanism linking student debt to the economy failing does not apply here
+gloss debt_interv: an intervening factor undermines the link from student debt to the economy failing
+gloss automation_mech: the association between automation of jobs and the economy failing is a coincidence or some other factor explains it
+gloss automation_eff: the mechanism linking automation of jobs to the economy failing is not strong enough to produce it
+gloss automation_appl: the mechanism linking automation of jobs to the economy failing does not apply here
+gloss automation_interv: an intervening factor undermines the link from automation of jobs to the economy failing
+gloss outdated_mech: the association between the economy's outdated model and leaders' unwillingness to change it and the economy failing is a coincidence or some other factor explains it
+gloss outdated_eff: the mechanism linking the economy's outdated model and leaders' unwillingness to change it to the economy failing is not strong enough to produce it
+gloss outdated_appl: the mechanism linking the economy's outdated model and leaders' unwillingness to change it to the economy failing does not apply here
+gloss outdated_interv: an intervening factor undermines the link from the economy's outdated model and leaders' unwillingness to change it to the economy failing
+gloss fail: America's economy is destined to fail
+
+premise P_loans_easy: loans_easy
+premise P_millennial_debt: millennial_debt
+premise P_cannot_flourish: cannot_flourish
+premise P_automation: automation
+premise P_model_outdated: model_outdated
+premise P_leaders_incompetent: leaders_incompetent
+rule Debt: loans_easy /\ millennial_debt /\ cannot_flourish ==> fail
+rule Automation: automation ==> fail
+rule Outdated: model_outdated /\ leaders_incompetent ==> fail
+unless Debt: debt_mech
+unless Debt: debt_eff
+unless Debt: debt_appl
+unless Debt: debt_interv
+unless Automation: automation_mech
+unless Automation: automation_eff
+unless Automation: automation_appl
+unless Automation: automation_interv
+unless Outdated: outdated_mech
+unless Outdated: outdated_eff
+unless Outdated: outdated_appl
+unless Outdated: outdated_interv
+objection O1: debt_eff
+objection O2: automation_interv
+assess Conclusion: fail

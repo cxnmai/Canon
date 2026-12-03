@@ -1,0 +1,28 @@
+-- X17 C13: CMV: Those positively identified and convicted of armed robbery/home invasion should be put to death
+var depraved no_place death_addresses identified_only execute_problem execute_goal execute_impl execute_def execute_side execute_alt death_penalty : bool
+gloss depraved: armed robbery and home invasion show extreme depravity and readiness to kill a stranger for short-term profit
+gloss no_place: people who do this have no place in society
+gloss death_addresses: executing them addresses that
+gloss identified_only: the plan applies only where identity is positively confirmed by CCTV or multiple eyewitnesses, and only to adult offenders with loaded weapons or knives
+gloss execute_problem: armed robbery and home invasion is not really a problem or is not well defined
+gloss execute_goal: protecting society from such offenders is not desirable enough, or conflicts with goals we do not wish to sacrifice
+gloss execute_impl: executing convicted, positively identified armed robbers cannot practically be carried out
+gloss execute_def: executing convicted, positively identified armed robbers is not well defined
+gloss execute_side: executing convicted, positively identified armed robbers has negative side effects that should be taken into account
+gloss execute_alt: there is a better alternative to executing convicted, positively identified armed robbers for achieving protecting society from such offenders
+gloss death_penalty: those positively identified and convicted of armed robbery or home invasion should be put to death
+
+premise P_depraved: depraved
+premise P_no_place: no_place
+premise P_death_addresses: death_addresses
+premise P_identified_only: identified_only
+premise Ans_identity: ~ execute_impl
+premise Ans_scope: ~ execute_def
+rule Execute: depraved /\ no_place /\ death_addresses /\ identified_only ==> death_penalty
+unless Execute: execute_problem
+unless Execute: execute_goal
+unless Execute: execute_impl
+unless Execute: execute_def
+unless Execute: execute_side
+unless Execute: execute_alt
+assess Conclusion: death_penalty

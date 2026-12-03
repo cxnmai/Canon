@@ -1,0 +1,21 @@
+-- X17 C19: CMV: High frame rate (>30fps) is just as bad for video games as it is for film
+var film_hfr_bad games_similar vr_critical analogy_diff analogy_right analogy_other hfr_bad : bool
+gloss film_hfr_bad: the consensus is that frame rates above 24 or 30 fps in live-action film look fake, like a cheap soap opera
+gloss games_similar: in games the smooth motion likewise looks fake and breaks immersion for the author
+gloss vr_critical: HFR is probably critical in modern VR
+gloss analogy_diff: there are respects in which video games and live-action film differ that undermine the force of the similarity
+gloss analogy_right: high frame rate is bad is not the right conclusion to draw in video games
+gloss analogy_other: there is some other case similar to video games in which a conclusion other than high frame rate is bad should be drawn
+gloss hfr_bad: high frame rate is just as bad for video games as it is for film
+
+premise P_film_hfr_bad: film_hfr_bad
+premise P_games_similar: games_similar
+premise P_vr_critical: vr_critical
+premise Ans_vr: analogy_other
+rule Analogy: film_hfr_bad /\ games_similar ==> hfr_bad
+unless Analogy: analogy_diff
+unless Analogy: analogy_right
+unless Analogy: analogy_other
+objection O1: analogy_diff
+objection D1: ~ analogy_diff
+assess Conclusion: hfr_bad
