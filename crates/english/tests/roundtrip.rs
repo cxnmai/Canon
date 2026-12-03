@@ -198,11 +198,10 @@ fn reflexive_objects() {
     );
 }
 
-/// Biconditionals print as two universals and read back as their conjunction.
-/// Known gap (prover, not parser): `canon_logic`'s `prove` derives `! x. P x = Q x`
-/// from that conjunction but not the converse, so the round trip is only one-way provable.
+/// Biconditionals print as two universals and read back as their conjunction,
+/// which the kernel proves equivalent in both directions.
 #[test]
-fn gap_biconditional_converse_not_provable() {
+fn biconditionals_round_trip_up_to_equivalence() {
     let w = world();
     for src in [
         "! x : 'p. pow x = lawful x",
@@ -211,18 +210,12 @@ fn gap_biconditional_converse_not_provable() {
     ] {
         let (eq, s) = w.say(src);
         let both = parse_sentence(&w.l, &w.lex, &s).unwrap_or_else(|e| panic!("{s:?}: {e:?}"));
-        assert!(
-            w.l.prove(std::slice::from_ref(&both), &eq)
-                .unwrap()
-                .is_some(),
-            "{s:?}"
-        );
-        assert!(
-            w.l.prove(std::slice::from_ref(&eq), &both)
-                .unwrap()
-                .is_none(),
-            "{s:?}"
-        );
+        for (from, to) in [(&both, &eq), (&eq, &both)] {
+            assert!(
+                w.l.prove(std::slice::from_ref(from), to).unwrap().is_some(),
+                "{s:?}"
+            );
+        }
     }
 }
 

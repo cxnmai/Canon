@@ -352,3 +352,8 @@ Template:
 - **Evidence:** `bash scripts/ci.sh` passes; `cargo test -p canon-english` and `-p canon-logic --test english` pass.
 - **Found:** a prover gap. `prove` cannot derive the two universals from `!x. P x = Q x` (ROADMAP Next 3).
 - **Next:** X12 collection, then blind formalization, judging and scoring.
+
+## 2026-12-03: Prover: conjunctive goals of universals
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:** `Logic::prove` now proves a conjunctive goal the direct search misses conjunct by conjunct, so each conjunct gets its own universal stripping. It then drops any premise the whole proof does not need. This closes the gap the English round trip found: `!x. P x = Q x ⊢ (!x. P x ==> Q x) /\ (!x. Q x ==> P x)`.
+- **Evidence:** new test `conjunctive_goals_of_universals_are_proved` (exact hypotheses, plus a negative case). The pinned gap test in `crates/english/tests/roundtrip.rs` became `biconditionals_round_trip_up_to_equivalence`. `bash scripts/ci.sh` passes.

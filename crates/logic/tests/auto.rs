@@ -451,3 +451,26 @@ fn universals_inside_conjunctive_premises_are_instantiated() {
         .unwrap();
     assert_eq!(th.hyps(), [barber]);
 }
+
+/// A conjunction of universals is proved conjunct by conjunct, from exactly
+/// the premises the whole needs (found by the English round trip).
+#[test]
+fn conjunctive_goals_of_universals_are_proved() {
+    let l = Logic::new_classical().unwrap();
+    let p = |s: &str| l.parse(s).unwrap();
+    let iff = p("! x : 'p. (pw : 'p -> bool) x = (lw : 'p -> bool) x");
+    let idle = p("(pw : 'p -> bool) (d : 'p)");
+    let goal = p(
+        "(! x : 'p. (pw : 'p -> bool) x ==> (lw : 'p -> bool) x) /\\ (! x : 'p. (lw : 'p -> bool) x ==> (pw : 'p -> bool) x)",
+    );
+    let th = l.prove(&[iff.clone(), idle], &goal).unwrap().unwrap();
+    assert_eq!(th.hyps(), [iff]);
+    assert_eq!(th.concl(), &goal);
+    // Still not proved when one conjunct does not follow.
+    let half = p("! x : 'p. (pw : 'p -> bool) x ==> (lw : 'p -> bool) x");
+    assert!(
+        l.prove(std::slice::from_ref(&half), &goal)
+            .unwrap()
+            .is_none()
+    );
+}

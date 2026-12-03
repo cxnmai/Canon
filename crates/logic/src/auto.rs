@@ -187,7 +187,45 @@ impl Logic {
     /// `Γ ⊢ goal` with `Γ` a minimal subset of `premises` (minimal for this
     /// procedure: no single premise can be dropped), or `None` if the procedure
     /// finds no proof. `None` does not mean the goal does not follow.
+    ///
+    /// A conjunctive goal the direct search misses is proved conjunct by
+    /// conjunct, so each conjunct gets its own universal stripping:
+    /// `!x. P x = Q x ⊢ (!x. P x ==> Q x) /\ (!x. Q x ==> P x)`.
     pub fn prove(&self, premises: &[Term], goal: &Term) -> R<Option<Thm>> {
+        if let Some(th) = self.prove_direct(premises, goal)? {
+            return Ok(Some(th));
+        }
+        let Some((a, b)) = self.dest_conj(goal) else {
+            return Ok(None);
+        };
+        let (Some(ta), Some(tb)) = (self.prove(premises, &a)?, self.prove(premises, &b)?) else {
+            return Ok(None);
+        };
+        let th = self.conj(&ta, &tb)?;
+        // Each half is minimal for its own conjunct; drop what the whole does not need.
+        let used: Vec<Term> = premises
+            .iter()
+            .filter(|p| th.hyps().contains(p))
+            .cloned()
+            .collect();
+        for i in 0..used.len() {
+            let mut fewer = used.clone();
+            fewer.remove(i);
+            if let Some(smaller) = self.prove(&fewer, goal)? {
+                return Ok(Some(smaller));
+            }
+        }
+        Ok(Some(th))
+    }
+
+    /// `(a, b)` for `a /\ b`.
+    fn dest_conj(&self, t: &Term) -> Option<(Term, Term)> {
+        let (fa, b) = t.dest_comb()?;
+        let (f, a) = fa.dest_comb()?;
+        matches!(f.view(), View::Const(n, _) if &**n == "and").then(|| (a.clone(), b.clone()))
+    }
+
+    fn prove_direct(&self, premises: &[Term], goal: &Term) -> R<Option<Thm>> {
         let thy = &self.thy;
         // Unfold user definitions; prove the expanded problem; map back.
         let pe: Vec<Thm> = premises.iter().map(|p| self.expand(p)).collect::<R<_>>()?;

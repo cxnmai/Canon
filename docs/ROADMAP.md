@@ -24,7 +24,6 @@ Next, in order (driven by the experiments in [`experiments/`](experiments/)):
 2. **Loss of logical form** (X8/A4: a reflexive relation flattened into an unrelated predicate): structure-preservation checks between text and formalization. Open problem.
 3. **Automation gaps:**
    - quantifiers below implications and disjunctions;
-   - deriving `(!x. P x ==> Q x) /\ (!x. Q x ==> P x)` from `!x. P x = Q x`, found by the English round trip;
    - the kernel/logic caching from research 09.
 4. **Model search:** symmetry breaking and a solver-effort limit (X7 open items).
 5. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
@@ -151,7 +150,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
   
   Still to do: plurals, `the N`, `exactly when`, variables in English.
 - [ ] DRS-lite elaborator (accessibility, `the N` uniqueness); emits core notation and a source map
-- [~] Printer from formulas to English (`canon_logic::english`) with a round-trip test (`crates/english/tests/roundtrip.rs`; equality or kernel-proved equivalence). Known gaps are pinned in tests: variable-binding fallbacks, `exactly when`, sets, modals.
+- [~] Printer from formulas to English (`canon_logic::english`) with a round-trip test (`crates/english/tests/roundtrip.rs`; equality or kernel-proved equivalence). Known gaps are pinned in tests: variable-binding fallbacks, `exactly when`, sets, modals. Biconditionals round-trip up to equivalence.
 - [ ] Proof steps (`Assume`, `Let`, `Consider`, `Take`, `Suppose`, `Hence`, `Thus`, `This proves the claim.`) and `by` justifications
 - [ ] Premise provenance syntax: citation, quoted source, justification type (ADR 0009), reading
 - [ ] CI runs `canon check examples/showcase.cn`. Every block tagged up to M5 must pass.
