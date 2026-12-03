@@ -1,0 +1,4 @@
+var newton seven reliable orbit : bool
+premise Predicts: (newton /\ seven /\ reliable) ==> orbit
+premise NotObserved: ~orbit
+claim Falsified: ~newton

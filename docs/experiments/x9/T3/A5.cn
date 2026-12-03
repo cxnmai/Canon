@@ -1,0 +1,7 @@
+var heap1 heap2 heap3 heap4 : bool
+premise P1: ~heap1
+premise P2: ~heap1 ==> ~heap2
+premise P3: ~heap2 ==> ~heap3
+premise P4: ~heap3 ==> ~heap4
+premise P5: heap4
+claim Offered: heap1

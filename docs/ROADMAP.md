@@ -11,13 +11,16 @@ This is the single source of truth for "what next". Milestones run in order unle
 - the **`canon check` CLI** over core-notation `.cn` files, run on `examples/corpus/` in CI;
 - the certified audit (M3): countermodels, consistency of *all* declared premises, and roles needed/replaceable/undecided relative to all declared premises (research 07).
 
-Next, in order:
-1. **Model search at scale** (X1): SAT-backed model finder once a vocabulary has 2 relations at size 3; cheaper certification (X1 found certification dominates).
-2. **Fidelity (X6, X8):** readings make interpretive choices explicit (`premise L [R]`, `question`, INTERPRETATION-SENSITIVE). Next, measure whether translators declare the readings that matter (X8), then ambiguity detection in controlled English (M5).
-3. **Automation gaps:** quantifiers below implications/disjunctions; the kernel/logic caching from research 09.
-4. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts (the prover already splits them internally).
-5. **Modal/deontic library (M4)** as `def` files (the fatalism file shows the pattern), then **controlled English (M5)** (prototype findings in X2), then **argumentation (M10)**.
-6. Corpus entries still open: C3 Gödel (needs quantification over properties), C4 Chisholm (needs a seriality declaration and a deontic `def` file), class-C entries of research 08.
+Next, in order (driven by the experiments in [`experiments/`](experiments/)):
+1. **Fidelity:**
+   - X6, X8, X9 show silent interpretive choices are the main failure, and same-model redundancy does not catch them (X9). Readings do (X8).
+   - Next: a translator protocol and tooling that elicits readings systematically (equivocation, scope, closed-world, implicit premises), and a test with translators from different model families.
+2. **Loss of logical form** (X8/A4: a reflexive relation flattened into an unrelated predicate): structure-preservation checks between text and formalization. Open problem.
+3. **Automation gaps:** quantifiers below implications and disjunctions; the kernel/logic caching from research 09.
+4. **Model search:** symmetry breaking and a solver-effort limit (X7 open items).
+5. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
+6. **Modal/deontic library (M4)** as `def` files, then **controlled English (M5)** (X2), then **argumentation (M10)**.
+7. Corpus entries still open: C3 Gödel (needs quantification over properties), C4 Chisholm (seriality + deontic `def` file), class-C entries of research 08.
 
 **Corpus track (C)** drives and regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
 
@@ -114,7 +117,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Decision procedure for closed boolean formulas (`Logic::eval`: `⊢ φ = T` or `⊢ φ = F` for T, F, ~, /\, \/, ==>, boolean =, quantifiers over bool, beta-redexes); 300 random formulas checked against direct evaluation
 - [x] Evaluator over enumerated types: `=` and `!`/`?` over any finite type; quantifiers over enums need no postulate
 - [x] Countermodel certification (`crates/audit`, `canon-audit`): sorts are instantiated with enumerated domains `dom1`, `dom2`, … (smallest first), parameters with closed truth-table terms. The kernel proves every premise instance and the negated conclusion, with no hypotheses (`EXCLUDED_MIDDLE` only if a formula quantifies over bool). Search is brute force, capped at 2^22 assignments per size. Not yet: functions into a sort.
-- [ ] SAT-backed finite model finder behind a `SatBackend` trait (default `cadical`) that proposes instantiations
+- [x] SAT-backed finite model finder (varisat; formulas grounded over the domain, Tseitin, decoded and then certified by the kernel as before; X7: 12/12 countermodels brute force missed, 103/103 target cases under 1 s)
 - [x] Consistency witnesses (`canon_audit::consistency`), certified the same way. Making them *mandatory* for named premise sets waits for the CLI (M2 `canon check`).
 - [x] Per-premise necessity (`canon_audit::necessity`): "needed" with a certified countermodel, or "not shown necessary" (bounded evidence)
 - [ ] Minimal-premise-set search with selector literals and MUS for problems beyond the prover's reach (current support enumeration is complete relative to `Logic::prove` within 32 calls)

@@ -1,0 +1,7 @@
+var villager man : 'p -> bool
+var shaves : 'p -> 'p -> bool
+var god : bool
+premise Barber: ? b : 'p. villager b /\ (! x : 'p. shaves b x = (villager x /\ ~shaves x x))
+premise Men: ! x : 'p. villager x ==> man x
+premise Someone: ? x : 'p. villager x
+claim God: god

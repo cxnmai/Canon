@@ -297,3 +297,18 @@ Template:
 - **Evidence:** `cargo test -p canon-logic --test auto` passes (7 tests, including equality and conjunctive universals); `cargo test -p canon-cli` passes; `canon check` exits 0 on all 25 corpus files; clippy and fmt are clean for logic, cli and syntax.
 - **Next:** score X8; integrate X7 (SAT model search); quantifiers under implications.
 - **Blockers / risks:** X6 shows that fidelity failures are invisible unless the translator declares readings. Whether it does so reliably is X8's question.
+
+## 2026-12-03: X7 SAT model search, X8 readings recover diagnoses, X9 redundancy refuted
+- **Who:** omp agent (claude-opus-5-5); subagents X7SatModelFinder, X8Translator, X9T1–T3 (blind translators)
+- **Did:**
+  - **X7 (supported):** `canon-audit` now finds models with a SAT solver. Formulas are grounded over the domain into propositional logic (one-hot individuals, a table variable per relation entry, Tseitin gates), solved with varisat, decoded, and **certified by the kernel exactly as before**. Brute force is removed.
+    - 12/12 countermodels that brute force missed are now found and certified (38–605 ms).
+    - 103/103 X1 target cases run under 1 s; 0 of 213 cases hit the cap (X1: 55/176).
+    - No disagreement with brute force on the 34 comparable cases.
+    - The cap is now on ground propositional variables: renamed `MAX_GROUND_VARS`, and the CLI message reworded.
+  - **X8 (supported):** a fresh blind translator told to declare readings recovered A6 (closed-world exception) and A7 (scope) as INTERPRETATION-SENSITIVE, and surfaced A2's hidden premise as a reading. A3 was flagged for a different ambiguity than the sourced equivocation. One regression (A4): "shave themselves" was flattened into an unrelated predicate, a loss of logical form that no reading catches.
+  - **X9 (refuted):** three same-model blind translations agreed on *every* argument, including three unanimous wrong verdicts (A3, A6, A7). Interpretive errors are correlated, so redundant translation by one model is not a fidelity signal. Together with X8: eliciting readings beats redundancy.
+  - Showcase §8 now points to readings as the working core-notation form of "ambiguity is an error".
+- **Evidence:** `bash scripts/ci.sh` passes (all tests, clippy, fmt, corpus); X7 tables in `docs/experiments/X7-sat-model-finder.md`; X9 scored by `docs/experiments/x9/score.py`, which was written before the data.
+- **Next:** reading-elicitation protocol and a cross-model-family translator test; structure-preservation checks (loss of logical form); quantifiers under implications.
+- **Blockers / risks:** subagent API rate limits interrupted two X9 translators (disclosed in X9); varisat has no effort limit (X7 open item).

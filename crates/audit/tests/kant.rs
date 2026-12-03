@@ -247,18 +247,94 @@ fn report_flags_replaceable_premises_and_inconsistent_declarations() {
     assert!(r.to_string().contains("holds vacuously"));
 }
 
+/// `a1 != a2 /\ ...`: pairwise distinct constants of sort `'a`.
+fn distinct(names: &[&str]) -> String {
+    let mut parts = Vec::new();
+    for (i, x) in names.iter().enumerate() {
+        for y in &names[i + 1..] {
+            parts.push(format!("~ (({x} : 'a) = ({y} : 'a))"));
+        }
+    }
+    parts.join(" /\\ ")
+}
+
 #[test]
-fn no_model_reports_when_the_assignment_cap_stopped_the_search() {
+fn valid_claim_with_two_relations_is_exhausted_not_capped() {
+    // Two relations and three constants at size 3 were above the brute-force cap
+    // (2^9 * 2^9 * 3^3 assignments); the SAT search exhausts it. The claim is valid.
     let mut l = Logic::new_classical().unwrap();
-    // Two relations and three constants: 2^9 * 2^9 * 3^3 assignments at size 3, above the cap.
     let claim = l
         .parse("(r : 'a -> 'a -> bool) (a : 'a) (b : 'a) /\\ (s : 'a -> 'a -> bool) (b : 'a) (c : 'a) ==> (r : 'a -> 'a -> bool) (a : 'a) (b : 'a)")
         .unwrap();
     assert!(matches!(
         countermodel(&mut l, &[], &claim, 3).unwrap(),
         Outcome::NoModel {
-            searched_up_to: 2,
-            capped_at: Some(3)
+            searched_up_to: 3,
+            capped_at: None
         }
     ));
+}
+
+#[test]
+fn two_relations_at_size_three_get_a_certified_countermodel() {
+    // Brute force gave up here (22.8 bits of assignments at size 3). Three
+    // distinct constants force size 3; a nonempty R and S, and a claim that
+    // fails only if some element is outside {a, b} or R/S disagree.
+    let mut l = Logic::new_classical().unwrap();
+    let r = "(r : 'a -> 'a -> bool)";
+    let s = "(s : 'a -> 'a -> bool)";
+    let p = [
+        l.parse(&distinct(&["a", "b", "c"])).unwrap(),
+        l.parse(&format!("? x : 'a. ? y : 'a. {r} x y /\\ ~ (x = y)"))
+            .unwrap(),
+        l.parse(&format!("! x : 'a. ! y : 'a. {r} x y ==> {s} y x"))
+            .unwrap(),
+        l.parse(&format!("! x : 'a. ~ ({s} x x)")).unwrap(),
+    ];
+    // Not entailed: R might relate only a pair other than (a, b), and c can be anything.
+    let claim = l
+        .parse(&format!(
+            "{r} (a : 'a) (b : 'a) \\/ ! x : 'a. x = (a : 'a) \\/ x = (b : 'a)"
+        ))
+        .unwrap();
+    let c = found(countermodel(&mut l, &p, &claim, 3).unwrap());
+    assert_eq!(c.domain_size, 3);
+    assert_eq!(c.premises.len(), 4);
+    assert!(c.premises.iter().all(certified));
+    assert!(certified(c.negated_conclusion.as_ref().unwrap()));
+}
+
+#[test]
+fn relation_plus_three_unary_predicates_at_size_three() {
+    // 1 relation + 3 unary predicates + 3 constants at size 3: also above the old cap.
+    let mut l = Logic::new_classical().unwrap();
+    let p = [
+        l.parse(&distinct(&["a", "b", "c"])).unwrap(),
+        l.parse("? x : 'a. (p : 'a -> bool) x /\\ (q : 'a -> bool) x")
+            .unwrap(),
+        l.parse("! x : 'a. (t : 'a -> bool) x ==> (r : 'a -> 'a -> bool) x x")
+            .unwrap(),
+    ];
+    let claim = l.parse("! x : 'a. x = (a : 'a) \\/ x = (b : 'a)").unwrap();
+    let c = found(countermodel(&mut l, &p, &claim, 3).unwrap());
+    assert_eq!(c.domain_size, 3);
+    assert!(c.premises.iter().all(certified));
+}
+
+#[test]
+fn size_four_with_a_relation_is_found() {
+    // Four distinct constants and a relation: 2^16 * 4^4 assignments, above the old cap.
+    let mut l = Logic::new_classical().unwrap();
+    let p = [
+        l.parse(&distinct(&["a", "b", "c", "d"])).unwrap(),
+        l.parse("! x : 'a. ! y : 'a. (r : 'a -> 'a -> bool) x y ==> ~ (r : 'a -> 'a -> bool) y x")
+            .unwrap(),
+    ];
+    let claim = l
+        .parse("! x : 'a. x = (a : 'a) \\/ x = (b : 'a) \\/ x = (c : 'a)")
+        .unwrap();
+    let c = found(countermodel(&mut l, &p, &claim, 4).unwrap());
+    assert_eq!(c.domain_size, 4);
+    assert!(c.premises.iter().all(certified));
+    assert!(certified(c.negated_conclusion.as_ref().unwrap()));
 }

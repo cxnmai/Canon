@@ -12,14 +12,11 @@
 //! * `rest = total - cert`: upper bound on the search at the final size plus
 //!   the cheap setup (type instantiation, truth-table terms).
 
-use canon_audit::{MAX_ASSIGNMENTS, Outcome, countermodel};
+use canon_audit::{MAX_GROUND_VARS, Outcome, countermodel};
 use canon_logic::Logic;
 use std::time::Instant;
 
 const MAX_DOMAIN: usize = 4;
-/// Measured exhaustive-search cost per assignment is 4 to 50 us; use the high end.
-const SKIP_US: f64 = 50.0;
-const SKIP_BUDGET_MS: f64 = 3000.0;
 
 struct Rng(u64);
 impl Rng {
@@ -226,6 +223,7 @@ struct Row {
     case: Case,
     found: Option<usize>,
     searched: usize,
+    capped: Option<usize>,
     total: f64,
     lower: f64,
     cert: f64,
@@ -249,7 +247,7 @@ fn run(l: &mut Logic, case: Case) -> Row {
             total = total.min(time_total(l).1);
         }
     }
-    let (found, searched, cert) = match &outcome {
+    let (found, searched, capped, cert) = match &outcome {
         Outcome::Model(c) => {
             let mut best = f64::MAX;
             for _ in 0..3 {
@@ -259,9 +257,12 @@ fn run(l: &mut Logic, case: Case) -> Row {
                 }
                 best = best.min(ms(t.elapsed()));
             }
-            (Some(c.domain_size), c.domain_size, best)
+            (Some(c.domain_size), c.domain_size, None, best)
         }
-        Outcome::NoModel { searched_up_to, .. } => (None, *searched_up_to, 0.0),
+        Outcome::NoModel {
+            searched_up_to,
+            capped_at,
+        } => (None, *searched_up_to, *capped_at, 0.0),
     };
     let lower = match found {
         Some(k) if k > 1 => {
@@ -276,6 +277,7 @@ fn run(l: &mut Logic, case: Case) -> Row {
         case,
         found,
         searched,
+        capped,
         total,
         lower,
         cert,
@@ -305,8 +307,10 @@ fn print_row(row: &Row) {
     let cs = &row.case;
     let (outcome, d) = match row.found {
         Some(k) => (format!("model@{k}"), k),
-        None if row.searched >= MAX_DOMAIN => (format!("none<={}", row.searched), MAX_DOMAIN),
-        None => (format!("capped@{}", row.searched + 1), row.searched + 1),
+        None => match row.capped {
+            Some(d) => (format!("capped@{d}"), d),
+            None => (format!("none<={}", row.searched), MAX_DOMAIN),
+        },
     };
     let rest = if row.found.is_some() {
         format!("{:9.3}", row.total - row.cert)
@@ -336,8 +340,8 @@ fn main() {
     // Warm-up: define dom1..dom4 and touch every code path once.
     let _ = run(&mut l, designed(4, 1, 0, 1));
     println!(
-        "MAX_ASSIGNMENTS = 2^{} ; max_domain = {MAX_DOMAIN}",
-        MAX_ASSIGNMENTS.trailing_zeros()
+        "MAX_GROUND_VARS (ground variables) = 2^{} ; max_domain = {MAX_DOMAIN}",
+        MAX_GROUND_VARS.trailing_zeros()
     );
     println!(
         "(k* = designed minimal size; u/r/c = unary preds/relations/constants; qd = quantifier depth; np = premises; times best-of-3 when <200ms)"
@@ -364,31 +368,12 @@ fn main() {
         }
     }
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
-    let mut skipped = 0;
     for _ in 0..80 {
         let case = random_case(&mut rng);
-        // A valid argument costs a full exhaustive search at every size; skip
-        // cases estimated (at SKIP_US per assignment) to exceed the budget.
-        let mut est_ms = 0.0;
-        for d in 1..=MAX_DOMAIN {
-            let bits = log2_assignments(&case, d);
-            if bits > MAX_ASSIGNMENTS.trailing_zeros() as f64 {
-                break;
-            }
-            est_ms += bits.exp2() * SKIP_US / 1e3;
-        }
-        if est_ms > SKIP_BUDGET_MS {
-            skipped += 1;
-            continue;
-        }
         let row = run(&mut l, case);
         print_row(&row);
         rows.push(row);
     }
-    println!(
-        "random cases skipped as too slow to measure (estimated exhaustive cost > {SKIP_BUDGET_MS} ms at {SKIP_US} us/assignment): {skipped}/80"
-    );
-
     // Hypothesis population: invalid, minimal size <= 3, <= 4 pred/relation params, <= 5 premises.
     let pop: Vec<&Row> = rows
         .iter()
@@ -436,17 +421,14 @@ fn main() {
         "known-invalid designed cases in the population: {}; no certified countermodel returned (cap): {missed}",
         known.len()
     );
-    let capped = rows
-        .iter()
-        .filter(|r| r.found.is_none() && r.searched < MAX_DOMAIN)
-        .count();
+    let capped = rows.iter().filter(|r| r.capped.is_some()).count();
     let slowest = rows
         .iter()
         .filter(|r| r.found.is_some())
         .map(|r| r.total)
         .fold(0.0, f64::max);
     println!(
-        "cases hitting MAX_ASSIGNMENTS (capped): {capped}/{}; slowest model-found case: {slowest:.1} ms",
+        "cases hitting MAX_GROUND_VARS (capped): {capped}/{}; slowest model-found case: {slowest:.1} ms",
         rows.len()
     );
     println!("wall time: {:.1} s", start.elapsed().as_secs_f64());

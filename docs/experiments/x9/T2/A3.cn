@@ -1,0 +1,8 @@
+var happiness virtue : 'thing
+var desired desirable : 'thing -> bool
+var part : 'thing -> 'thing -> bool
+premise HappinessDesired: desired happiness
+premise OnlyProof: ! x : 'thing. desired x ==> desirable x
+premise VirtueDesired: desired virtue
+premise VirtuePart: part virtue happiness
+claim HappinessDesirable: desirable happiness

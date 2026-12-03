@@ -11,6 +11,7 @@ rust-version.workspace = true
 [dependencies]
 canon-kernel = { path = "../kernel" }
 canon-logic = { path = "../logic" }
+varisat = "0.2"
 
 [lints]
 workspace = true

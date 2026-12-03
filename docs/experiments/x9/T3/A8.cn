@@ -1,0 +1,8 @@
+var r : 'w -> 'w -> bool
+var w0 : 'w
+var cont : 'b -> bool
+var ex : 'b -> 'w -> bool
+def may := \r : 'w -> 'w -> bool. \p : 'w -> bool. \w : 'w. ? v : 'w. r w v /\ p v
+premise Contingent: ! x : 'b. cont x ==> may r (\w : 'w. ~ex x w) w0
+premise Some: ? x : 'b. cont x /\ ex x w0
+claim NoneCouldBe: may r (\w : 'w. ~(? x : 'b. cont x /\ ex x w)) w0

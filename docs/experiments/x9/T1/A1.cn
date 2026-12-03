@@ -1,0 +1,5 @@
+-- Newtonian mechanics + seven planets + reliable telescopes predict the orbit.
+var newton planets7 reliable orbit_observed : bool
+premise Prediction: (newton /\ planets7 /\ reliable) ==> orbit_observed
+premise NotObserved: ~orbit_observed
+claim NewtonFalse: ~newton

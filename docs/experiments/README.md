@@ -21,5 +21,6 @@ Rules:
 | X4 | Intuitionistic-first proving removes spurious "needs classical logic" reports | **supported** (V1–V11 postulate-free, V12 classical; median 0.8 ms) |
 | X5 | Canon's reports match the pre-registered predictions of the argument corpus (research 08) | **supported** (47/51 = 92%; after existential elimination 51/51) |
 | X6 | A blind LLM translator plus Canon reproduces sourced diagnoses; misses cluster on interpretive traps | **partially supported** (4/8 at run time, 5/8 after a prover fix; 3 misses were silent interpretive choices) |
-| X7 | SAT-backed model search finds what brute force missed and stays under 1 s | running |
-| X8 | Declaring readings recovers the interpretive misses of X6 | running |
+| X7 | SAT-backed model search finds what brute force missed and stays under 1 s | **supported** (12/12 missed countermodels found; 103/103 under 1 s; 0 cap hits in 213 cases) |
+| X8 | Declaring readings recovers the interpretive misses of X6 | **supported** (A6, A7 recovered; A2's hidden premise surfaced; A3 flagged for a different ambiguity; 1 regression) |
+| X9 | Verdict disagreement among independent blind translations signals fidelity failures | **refuted** (3 same-model translations agree everywhere, incl. 3 unanimous misses: correlated interpretive bias) |

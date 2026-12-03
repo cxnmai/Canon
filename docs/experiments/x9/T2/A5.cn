@@ -1,0 +1,8 @@
+var heap : 'n -> bool
+var one two three four : 'n
+premise P1: ~heap one
+premise P2: ~heap one ==> ~heap two
+premise P3: ~heap two ==> ~heap three
+premise P4: ~heap three ==> ~heap four
+premise P5: heap four
+claim OneIsHeap: heap one

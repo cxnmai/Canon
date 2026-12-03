@@ -89,7 +89,9 @@ Show that Trust is needed for T1.                    -- a countermodel where Hi 
 Minimize premises of T1.     -- the used set, each premise with a certified countermodel   [works, core notation]
 Show that T1 does not follow from definitions alone.  -- negative control (ADR 0008)   [works, core notation]
 
--- 8. Ambiguity is an error, never a guess. Uncommenting the claim below fails,  [planned M5]
+-- 8. Ambiguity is an error, never a guess. Uncommenting the claim below fails,  [planned M5 for detection in English;
+--    works in core notation as declared readings: `premise L [R]`, goals checked under every reading,
+--    INTERPRETATION-SENSITIVE when verdicts differ (examples/corpus/c1-fatalism-readings.cn; experiments X6, X8)]
 --    because "cannot will" has two scopes (the reading Kant's 4:424 test turns on):
 -- Claim: a rational agent cannot will that every agent adopts fp.
 -- ⟦ error[ambiguous]: (1) it is not possible that the agent wills that every agent adopts fp;

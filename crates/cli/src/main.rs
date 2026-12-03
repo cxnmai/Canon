@@ -240,8 +240,8 @@ fn run_goal(
                 "Undecided: no proof found, and no countermodel with at most {searched_up_to} element(s){}.",
                 match capped_at {
                     Some(d) => format!(
-                        "; the search stopped at {d} element(s) because there are too many assignments (cap {})",
-                        canon_audit::MAX_ASSIGNMENTS
+                        "; the search stopped at {d} element(s): grounding the problem there needs more than {} propositional variables",
+                        canon_audit::MAX_GROUND_VARS
                     ),
                     None => String::new(),
                 }

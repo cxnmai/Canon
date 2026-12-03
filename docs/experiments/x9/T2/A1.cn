@@ -1,0 +1,4 @@
+var newton seven reliable observed : bool
+premise Predicts: (newton /\ seven /\ reliable) ==> observed
+premise NotObserved: ~observed
+claim Falsity: ~newton

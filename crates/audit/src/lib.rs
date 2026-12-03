@@ -5,7 +5,10 @@
 //! as type variables. A model instantiates every sort with a finite
 //! enumerated type `domN` (constructors `domN_0 … domN_(N-1)`, defined
 //! conservatively by `Logic::new_enum`) and every parameter with a closed
-//! value. The search is untrusted brute force over domain sizes `1 ..= max`.
+//! value. The search is untrusted: for each domain size `1 ..= max` the
+//! formulas are grounded over the domain into propositional logic (one SAT
+//! variable per table entry of a predicate or relation, one-hot for an
+//! individual, Tseitin gates) and varisat looks for a model.
 //! The certificate is not: the kernel proves `⊢ qθ` for every premise `q` the
 //! model must satisfy, and `⊢ ~Cθ` for a conclusion it must falsify. These
 //! theorems have no hypotheses. Their only possible postulate is
@@ -17,13 +20,16 @@
 //!
 //! Limits: every sort gets the same domain size. Parameters are individuals of
 //! a sort or `bool`, or predicates/relations (curried functions from sorts and
-//! `bool` to `bool`). Functions *into* a sort are not supported yet. "No
+//! `bool` to `bool`). Functions *into* a sort are not supported yet. Grounding
+//! is limited to `MAX_GROUND_VARS` propositional variables per domain size
+//! (reported as `capped_at`); solver effort is not limited. "No
 //! countermodel found" is bounded evidence, not a proof that a premise is
 //! unnecessary, and is reported with the domain size searched.
 
 use canon_kernel::{Term, Thm, Type, View};
 use canon_logic::{Logic, LogicError};
 use std::collections::{BTreeSet, VecDeque};
+use varisat::{ExtendFormula, Lit, Solver};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AuditError {
@@ -66,8 +72,8 @@ pub enum Outcome {
     Model(Certificate),
     /// No model with at most `searched_up_to` elements. Bounded evidence only.
     /// `capped_at`: the domain size at which the search stopped because the
-    /// number of assignments exceeded `MAX_ASSIGNMENTS` (larger sizes were not
-    /// tried either), if that is why it stopped.
+    /// ground problem exceeded `MAX_GROUND_VARS` variables (larger sizes were
+    /// not tried either), if that is why it stopped.
     NoModel {
         searched_up_to: usize,
         capped_at: Option<usize>,
@@ -92,8 +98,11 @@ pub enum Necessity {
     NotShownNecessary { searched_up_to: usize },
 }
 
-/// Search cap on the number of assignments tried per domain size.
-pub const MAX_ASSIGNMENTS: u64 = 1 << 22;
+/// Search limit: the number of propositional variables (parameter table
+/// entries plus Tseitin gates) grounding may create for one domain size. When
+/// it is exceeded the search stops there (`Outcome::NoModel::capped_at`). It
+/// bounds memory and grounding time; it is not a bound on solver effort.
+pub const MAX_GROUND_VARS: u64 = 1 << 22;
 
 /// A certified model of all premises (a consistency witness), if one exists
 /// with at most `max_domain` elements.
@@ -138,6 +147,16 @@ pub fn necessity(
 }
 
 fn find(l: &mut Logic, holds: &[Term], fails: Option<&Term>, max_domain: usize) -> R<Outcome> {
+    find_within(l, holds, fails, max_domain, MAX_GROUND_VARS)
+}
+
+fn find_within(
+    l: &mut Logic,
+    holds: &[Term],
+    fails: Option<&Term>,
+    max_domain: usize,
+    budget: u64,
+) -> R<Outcome> {
     let mut sorts = BTreeSet::new();
     for t in holds.iter().chain(fails) {
         t.tyvars(&mut sorts);
@@ -150,7 +169,7 @@ fn find(l: &mut Logic, holds: &[Term], fails: Option<&Term>, max_domain: usize) 
     let mut searched_up_to = 0;
     for d in sizes {
         let dom = if d == 0 { None } else { Some(domain(l, d)?) };
-        let m = Model { l, dom };
+        let m = Model { l, dom, budget };
         match m.search(holds, fails)? {
             Search::Found(c) => return Ok(Outcome::Model(c)),
             Search::Exhausted => searched_up_to = d,
@@ -181,7 +200,7 @@ fn domain(l: &mut Logic, n: usize) -> R<(Type, Vec<Term>)> {
     Ok((ty, ctors))
 }
 
-// ---- untrusted fast evaluation ----
+// ---- untrusted search ----
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Val {
@@ -190,16 +209,6 @@ enum Val {
     E(usize),
     /// A function, by argument index (`F` = 0, `T` = 1; domain elements in order).
     F(Vec<Val>),
-}
-
-impl Val {
-    fn index(&self) -> Option<usize> {
-        match self {
-            Val::B(b) => Some(usize::from(*b)),
-            Val::E(i) => Some(*i),
-            Val::F(_) => None,
-        }
-    }
 }
 
 enum Search {
@@ -212,6 +221,240 @@ struct Model<'a> {
     l: &'a Logic,
     /// The domain type and its elements; `None` when there are no sorts.
     dom: Option<(Type, Vec<Term>)>,
+    /// Most propositional variables grounding may create (`MAX_GROUND_VARS`).
+    budget: u64,
+}
+
+// ---- SAT-backed search (untrusted): ground the formulas over the domain ----
+//
+// Every parameter becomes propositional structure: a `bool` is one variable,
+// an individual of the domain is `n` variables with an exactly-one constraint
+// (one-hot), a predicate or relation is a table with one variable per entry.
+// The formulas are evaluated symbolically over that structure (quantifiers and
+// lambdas are unrolled over the finite domain) into gates, Tseitin-encoded
+// into clauses for varisat. The solver's model is decoded into a `Val`
+// assignment and handed to `certify`, so a wrong answer from this code or the
+// solver can only make the search miss a model or fail certification.
+
+/// A propositional gate: a constant or a literal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum G {
+    T,
+    F,
+    L(Lit),
+}
+
+impl G {
+    fn not(self) -> G {
+        match self {
+            G::T => G::F,
+            G::F => G::T,
+            G::L(l) => G::L(!l),
+        }
+    }
+}
+
+/// A symbolic value: the propositional counterpart of `Val`.
+#[derive(Clone, Debug)]
+enum Sym {
+    B(G),
+    /// One-hot: exactly one entry is true.
+    E(Vec<G>),
+    F(Vec<Sym>),
+}
+
+enum Stop {
+    Unsupported,
+    /// The ground problem exceeded the variable budget.
+    Budget,
+}
+
+struct Ground {
+    solver: Solver<'static>,
+    nvars: u64,
+    budget: u64,
+    over: bool,
+}
+
+impl Ground {
+    fn new(budget: u64) -> Self {
+        Ground {
+            solver: Solver::new(),
+            nvars: 0,
+            budget,
+            over: false,
+        }
+    }
+
+    fn fresh(&mut self) -> G {
+        if self.nvars >= self.budget {
+            self.over = true;
+            return G::F;
+        }
+        self.nvars += 1;
+        G::L(self.solver.new_lit())
+    }
+
+    fn and(&mut self, a: G, b: G) -> G {
+        match (a, b) {
+            (G::F, _) | (_, G::F) => G::F,
+            (G::T, x) | (x, G::T) => x,
+            (G::L(x), G::L(y)) => {
+                if x == y {
+                    a
+                } else if x == !y {
+                    G::F
+                } else {
+                    let c = self.fresh();
+                    if let G::L(c) = c {
+                        self.solver.add_clause(&[!c, x]);
+                        self.solver.add_clause(&[!c, y]);
+                        self.solver.add_clause(&[c, !x, !y]);
+                    }
+                    c
+                }
+            }
+        }
+    }
+
+    fn or(&mut self, a: G, b: G) -> G {
+        self.and(a.not(), b.not()).not()
+    }
+
+    fn iff(&mut self, a: G, b: G) -> G {
+        match (a, b) {
+            (G::T, x) | (x, G::T) => x,
+            (G::F, x) | (x, G::F) => x.not(),
+            (G::L(x), G::L(y)) => {
+                if x == y {
+                    G::T
+                } else if x == !y {
+                    G::F
+                } else {
+                    let c = self.fresh();
+                    if let G::L(c) = c {
+                        self.solver.add_clause(&[!c, !x, y]);
+                        self.solver.add_clause(&[!c, x, !y]);
+                        self.solver.add_clause(&[c, x, y]);
+                        self.solver.add_clause(&[c, !x, !y]);
+                    }
+                    c
+                }
+            }
+        }
+    }
+
+    fn and_all(&mut self, xs: impl IntoIterator<Item = G>) -> G {
+        xs.into_iter().fold(G::T, |acc, x| self.and(acc, x))
+    }
+
+    fn or_all(&mut self, xs: impl IntoIterator<Item = G>) -> G {
+        xs.into_iter().fold(G::F, |acc, x| self.or(acc, x))
+    }
+
+    /// `n` fresh variables, exactly one of which is true.
+    fn one_hot(&mut self, n: usize) -> Vec<G> {
+        let v: Vec<G> = (0..n).map(|_| self.fresh()).collect();
+        let lits: Vec<Lit> = v
+            .iter()
+            .filter_map(|g| if let G::L(l) = g { Some(*l) } else { None })
+            .collect();
+        if !self.over {
+            self.solver.add_clause(&lits);
+            for (i, a) in lits.iter().enumerate() {
+                for b in &lits[i + 1..] {
+                    self.solver.add_clause(&[!*a, !*b]);
+                }
+            }
+        }
+        v
+    }
+
+    /// Equality of two symbolic values of the same type.
+    fn eq(&mut self, a: &Sym, b: &Sym) -> Result<G, Stop> {
+        Ok(match (a, b) {
+            (Sym::B(x), Sym::B(y)) => self.iff(*x, *y),
+            (Sym::E(x), Sym::E(y)) if x.len() == y.len() => {
+                let both: Vec<G> = x.iter().zip(y).map(|(p, q)| self.and(*p, *q)).collect();
+                self.or_all(both)
+            }
+            (Sym::F(x), Sym::F(y)) if x.len() == y.len() => {
+                let mut parts = Vec::with_capacity(x.len());
+                for (p, q) in x.iter().zip(y) {
+                    parts.push(self.eq(p, q)?);
+                }
+                self.and_all(parts)
+            }
+            _ => return Err(Stop::Unsupported),
+        })
+    }
+
+    /// `vs[i]` for the index `i` that is true in the one-hot `idx`.
+    fn select(&mut self, idx: &[G], vs: &[Sym]) -> Result<Sym, Stop> {
+        if idx.len() != vs.len() || vs.is_empty() {
+            return Err(Stop::Unsupported);
+        }
+        if let Some(i) = idx.iter().position(|x| *x == G::T) {
+            return Ok(vs[i].clone());
+        }
+        match &vs[0] {
+            Sym::B(_) => {
+                let mut terms = Vec::with_capacity(vs.len());
+                for (i, v) in idx.iter().zip(vs) {
+                    let Sym::B(x) = v else {
+                        return Err(Stop::Unsupported);
+                    };
+                    terms.push(self.and(*i, *x));
+                }
+                Ok(Sym::B(self.or_all(terms)))
+            }
+            Sym::E(first) => {
+                let mut out = Vec::with_capacity(first.len());
+                for j in 0..first.len() {
+                    let mut terms = Vec::with_capacity(vs.len());
+                    for (i, v) in idx.iter().zip(vs) {
+                        let Sym::E(x) = v else {
+                            return Err(Stop::Unsupported);
+                        };
+                        let xj = *x.get(j).ok_or(Stop::Unsupported)?;
+                        terms.push(self.and(*i, xj));
+                    }
+                    out.push(self.or_all(terms));
+                }
+                Ok(Sym::E(out))
+            }
+            Sym::F(first) => {
+                let mut out = Vec::with_capacity(first.len());
+                for j in 0..first.len() {
+                    let mut col = Vec::with_capacity(vs.len());
+                    for v in vs {
+                        let Sym::F(x) = v else {
+                            return Err(Stop::Unsupported);
+                        };
+                        col.push(x.get(j).ok_or(Stop::Unsupported)?.clone());
+                    }
+                    out.push(self.select(idx, &col)?);
+                }
+                Ok(Sym::F(out))
+            }
+        }
+    }
+}
+
+fn gate(s: Sym) -> Result<G, Stop> {
+    match s {
+        Sym::B(g) => Ok(g),
+        _ => Err(Stop::Unsupported),
+    }
+}
+
+/// The index of an argument in a function table (`F` = 0, `T` = 1; domain elements in order).
+fn index_of(s: Sym) -> Result<Vec<G>, Stop> {
+    match s {
+        Sym::B(g) => Ok(vec![g.not(), g]),
+        Sym::E(v) => Ok(v),
+        Sym::F(_) => Err(Stop::Unsupported),
+    }
 }
 
 impl Model<'_> {
@@ -219,78 +462,81 @@ impl Model<'_> {
         self.dom.as_ref().is_some_and(|(d, _)| d == ty)
     }
 
-    /// Values of a type that can be a function argument: `bool` or the domain.
-    fn arg_values(&self, ty: &Type) -> Option<Vec<Val>> {
+    fn elem(&self, i: usize) -> Option<Sym> {
+        let n = self.dom.as_ref()?.1.len();
+        Some(Sym::E(
+            (0..n).map(|j| if j == i { G::T } else { G::F }).collect(),
+        ))
+    }
+
+    /// The concrete values of a type that can be a function argument.
+    fn arg_syms(&self, ty: &Type) -> Option<Vec<Sym>> {
         if ty.is_bool() {
-            return Some(vec![Val::B(false), Val::B(true)]);
+            return Some(vec![Sym::B(G::F), Sym::B(G::T)]);
         }
-        let (_, elems) = self.dom.as_ref().filter(|(d, _)| d == ty)?;
-        Some((0..elems.len()).map(Val::E).collect())
+        let n = self.dom.as_ref().filter(|(d, _)| d == ty)?.1.len();
+        (0..n).map(|i| self.elem(i)).collect()
     }
 
-    /// Number of values of a parameter type, saturating; `None` if unsupported.
-    fn count(&self, ty: &Type) -> Option<u64> {
-        if let Some(v) = self.arg_values(ty) {
-            return Some(v.len() as u64);
+    /// Fresh propositional structure for a parameter of type `ty`.
+    fn fresh(&self, g: &mut Ground, ty: &Type) -> Result<Sym, Stop> {
+        if g.over {
+            return Err(Stop::Budget);
         }
-        let (a, c) = ty.dest_fun()?;
+        if ty.is_bool() {
+            return Ok(Sym::B(g.fresh()));
+        }
+        if let Some((d, elems)) = &self.dom
+            && d == ty
+        {
+            return Ok(Sym::E(g.one_hot(elems.len())));
+        }
+        let (a, c) = ty.dest_fun().ok_or(Stop::Unsupported)?;
         if self.is_dom(c) {
-            return None; // functions into a sort: not yet certifiable
+            return Err(Stop::Unsupported); // functions into a sort: not yet certifiable
         }
-        let n = self.arg_values(a)?.len() as u32;
-        Some(self.count(c)?.saturating_pow(n))
-    }
-
-    /// All values of a parameter type (call only after `count` is within the cap).
-    fn values_of(&self, ty: &Type) -> Vec<Val> {
-        if let Some(v) = self.arg_values(ty) {
-            return v;
-        }
-        let (a, c) = ty.dest_fun().expect("checked by count");
-        let n = self.arg_values(a).expect("checked by count").len();
-        let cs = self.values_of(c);
-        let mut tables: Vec<Vec<Val>> = vec![Vec::new()];
+        let n = self.arg_syms(a).ok_or(Stop::Unsupported)?.len();
+        let mut rows = Vec::with_capacity(n);
         for _ in 0..n {
-            tables = tables
-                .into_iter()
-                .flat_map(|prefix| {
-                    cs.iter().map(move |v| {
-                        let mut row = prefix.clone();
-                        row.push(v.clone());
-                        row
-                    })
-                })
-                .collect();
+            rows.push(self.fresh(g, c)?);
         }
-        tables.into_iter().map(Val::F).collect()
+        Ok(Sym::F(rows))
     }
 
-    fn value(&self, t: &Term, env: &mut Vec<(Term, Val)>) -> Option<Val> {
+    fn ground(&self, g: &mut Ground, t: &Term, env: &mut Vec<(Term, Sym)>) -> Result<Sym, Stop> {
+        if g.over {
+            return Err(Stop::Budget);
+        }
         match t.view() {
             View::Free(..) => env
                 .iter()
                 .rev()
                 .find(|(v, _)| v == t)
-                .map(|(_, x)| x.clone()),
+                .map(|(_, x)| x.clone())
+                .ok_or(Stop::Unsupported),
             View::Const(n, _) => match &**n {
-                "T" => Some(Val::B(true)),
-                "F" => Some(Val::B(false)),
+                "T" => Ok(Sym::B(G::T)),
+                "F" => Ok(Sym::B(G::F)),
                 _ => {
-                    let (_, elems) = self.dom.as_ref()?;
-                    elems.iter().position(|c| c == t).map(Val::E)
+                    let (_, elems) = self.dom.as_ref().ok_or(Stop::Unsupported)?;
+                    let i = elems.iter().position(|c| c == t).ok_or(Stop::Unsupported)?;
+                    self.elem(i).ok_or(Stop::Unsupported)
                 }
             },
             View::Abs(_, ty) => {
-                let args = self.arg_values(ty)?;
-                let (v, body) = t.dest_abs(&format!("#{}", env.len()))?.ok()?;
+                let args = self.arg_syms(ty).ok_or(Stop::Unsupported)?;
+                let (v, body) = t
+                    .dest_abs(&format!("#{}", env.len()))
+                    .and_then(Result::ok)
+                    .ok_or(Stop::Unsupported)?;
                 let mut out = Vec::with_capacity(args.len());
                 for x in args {
                     env.push((v.clone(), x));
-                    let r = self.value(&body, env);
+                    let r = self.ground(g, &body, env);
                     env.pop();
                     out.push(r?);
                 }
-                Some(Val::F(out))
+                Ok(Sym::F(out))
             }
             View::Comb(..) => {
                 let mut args = Vec::new();
@@ -301,53 +547,68 @@ impl Model<'_> {
                 }
                 args.reverse();
                 if let View::Const(n, _) = head.view() {
-                    let b = |x: &Term, env: &mut Vec<(Term, Val)>| match self.value(x, env)? {
-                        Val::B(b) => Some(b),
-                        _ => None,
+                    let b = |x: &Term, g: &mut Ground, env: &mut Vec<(Term, Sym)>| {
+                        gate(self.ground(g, x, env)?)
                     };
                     return match (&**n, args.as_slice()) {
-                        ("not", [a]) => Some(Val::B(!b(a, env)?)),
-                        ("and", [a, c]) => Some(Val::B(b(a, env)? && b(c, env)?)),
-                        ("or", [a, c]) => Some(Val::B(b(a, env)? || b(c, env)?)),
-                        ("imp", [a, c]) => Some(Val::B(!b(a, env)? || b(c, env)?)),
-                        ("=", [a, c]) => Some(Val::B(self.value(a, env)? == self.value(c, env)?)),
-                        (q @ ("forall" | "exists"), [p]) => match self.value(p, env)? {
-                            Val::F(vs) => {
-                                let mut hits = vs.iter().map(|v| *v == Val::B(true));
-                                Some(Val::B(if q == "forall" {
-                                    hits.all(|h| h)
+                        ("not", [a]) => Ok(Sym::B(b(a, g, env)?.not())),
+                        ("and", [a, c]) => {
+                            let (x, y) = (b(a, g, env)?, b(c, g, env)?);
+                            Ok(Sym::B(g.and(x, y)))
+                        }
+                        ("or", [a, c]) => {
+                            let (x, y) = (b(a, g, env)?, b(c, g, env)?);
+                            Ok(Sym::B(g.or(x, y)))
+                        }
+                        ("imp", [a, c]) => {
+                            let (x, y) = (b(a, g, env)?, b(c, g, env)?);
+                            Ok(Sym::B(g.or(x.not(), y)))
+                        }
+                        ("=", [a, c]) => {
+                            let x = self.ground(g, a, env)?;
+                            let y = self.ground(g, c, env)?;
+                            Ok(Sym::B(g.eq(&x, &y)?))
+                        }
+                        (q @ ("forall" | "exists"), [p]) => match self.ground(g, p, env)? {
+                            Sym::F(vs) => {
+                                let bits =
+                                    vs.into_iter().map(gate).collect::<Result<Vec<_>, _>>()?;
+                                Ok(Sym::B(if q == "forall" {
+                                    g.and_all(bits)
                                 } else {
-                                    hits.any(|h| h)
+                                    g.or_all(bits)
                                 }))
                             }
-                            _ => None,
+                            _ => Err(Stop::Unsupported),
                         },
-                        _ => None,
+                        _ => Err(Stop::Unsupported),
                     };
                 }
-                let mut f = self.value(head, env)?;
+                let mut f = self.ground(g, head, env)?;
                 for a in args {
-                    let i = self.value(a, env)?.index()?;
+                    let idx = index_of(self.ground(g, a, env)?)?;
                     f = match f {
-                        Val::F(vs) => vs.get(i)?.clone(),
-                        _ => return None,
+                        Sym::F(vs) => g.select(&idx, &vs)?,
+                        _ => return Err(Stop::Unsupported),
                     };
                 }
-                Some(f)
+                Ok(f)
             }
         }
     }
 
-    /// Instantiate every type variable of `t` with the domain type.
-    fn instantiate(&self, t: &Term) -> R<Term> {
-        let Some((dom, _)) = &self.dom else {
-            return Ok(t.clone());
+    /// The `Val` a symbolic parameter takes in a SAT model (`truth[v]`: variable `v` is true).
+    fn decode(&self, s: &Sym, truth: &[bool]) -> Val {
+        let on = |g: &G| match g {
+            G::T => true,
+            G::F => false,
+            G::L(l) => truth[l.var().index()] == l.is_positive(),
         };
-        let mut vars = BTreeSet::new();
-        t.tyvars(&mut vars);
-        let theta: Vec<(&str, Type)> = vars.iter().map(|v| (&**v, dom.clone())).collect();
-        let th = self.l.thy.inst_type(&theta, &self.l.thy.refl(t)?)?;
-        Ok(th.concl().dest_eq().expect("refl").0.clone())
+        match s {
+            Sym::B(g) => Val::B(on(g)),
+            Sym::E(v) => Val::E(v.iter().position(on).unwrap_or(0)),
+            Sym::F(vs) => Val::F(vs.iter().map(|x| self.decode(x, truth)).collect()),
+        }
     }
 
     fn search(&self, holds: &[Term], fails: Option<&Term>) -> R<Search> {
@@ -357,7 +618,7 @@ impl Model<'_> {
             .map(|t| self.instantiate(t))
             .collect::<R<_>>()?;
         let fails = fails.map(|t| self.instantiate(t)).transpose()?;
-        // The native evaluator does not know user definitions: give it expanded
+        // The grounding does not know user definitions: give it expanded
         // copies. Certification uses the originals (`eval` unfolds definitions).
         let expanded = |t: &Term| -> R<Term> {
             Ok(l.expand(t)?.concl().dest_eq().expect("equation").1.clone())
@@ -372,63 +633,85 @@ impl Model<'_> {
             .into_iter()
             .map(|(n, ty)| Term::free(&n, ty))
             .collect::<Result<_, _>>()?;
-        let mut total: u64 = 1;
+        let mut g = Ground::new(self.budget);
+        let mut env: Vec<(Term, Sym)> = Vec::new();
         for p in &params {
-            let n = self.count(p.ty()).ok_or_else(|| {
-                AuditError::Unsupported(format!(
-                    "parameter {} has a type outside the finite audit",
-                    l.print(p)
-                ))
-            })?;
-            total = total.saturating_mul(n);
+            match self.fresh(&mut g, p.ty()) {
+                Ok(s) => env.push((p.clone(), s)),
+                Err(Stop::Budget) => return Ok(Search::TooLarge),
+                Err(Stop::Unsupported) => {
+                    return Err(AuditError::Unsupported(format!(
+                        "parameter {} has a type outside the finite audit",
+                        l.print(p)
+                    )));
+                }
+            }
         }
-        if total > MAX_ASSIGNMENTS {
+        // Ground each formula; a premise must hold, the conclusion must fail.
+        let mut unsat = false;
+        let goals = native_holds
+            .iter()
+            .map(|t| (t, true))
+            .chain(native_fails.iter().map(|t| (t, false)));
+        for (t, want) in goals {
+            let r = self.ground(&mut g, t, &mut env).and_then(gate);
+            let out = match r {
+                Ok(out) => out,
+                Err(Stop::Budget) => return Ok(Search::TooLarge),
+                Err(Stop::Unsupported) => {
+                    return Err(AuditError::Unsupported(format!(
+                        "cannot evaluate {}",
+                        l.print(t)
+                    )));
+                }
+            };
+            match if want { out } else { out.not() } {
+                G::T => {}
+                G::F => unsat = true,
+                G::L(lit) => g.solver.add_clause(&[lit]),
+            }
+        }
+        if g.over {
             return Ok(Search::TooLarge);
         }
-        let domains: Vec<Vec<Val>> = params.iter().map(|p| self.values_of(p.ty())).collect();
-        let mut idx = vec![0usize; params.len()];
-        let truth = |t: &Term, env: &mut Vec<(Term, Val)>| match self.value(t, env) {
-            Some(Val::B(b)) => Ok(b),
-            _ => Err(AuditError::Unsupported(format!(
-                "cannot evaluate {}",
-                l.print(t)
-            ))),
-        };
-        for _ in 0..total {
-            let mut env: Vec<(Term, Val)> = params
-                .iter()
-                .zip(&idx)
-                .zip(&domains)
-                .map(|((p, &i), d)| (p.clone(), d[i].clone()))
-                .collect();
-            let mut ok = true;
-            for h in &native_holds {
-                if !truth(h, &mut env)? {
-                    ok = false;
-                    break;
-                }
-            }
-            if ok && let Some(c) = &native_fails {
-                ok = !truth(c, &mut env)?;
-            }
-            if ok {
-                return Ok(Search::Found(self.certify(
-                    &holds,
-                    fails.as_ref(),
-                    &params,
-                    &env,
-                )?));
-            }
-            // Next assignment (odometer).
-            for (i, d) in idx.iter_mut().zip(&domains) {
-                *i += 1;
-                if *i < d.len() {
-                    break;
-                }
-                *i = 0;
+        if unsat {
+            return Ok(Search::Exhausted);
+        }
+        match g.solver.solve() {
+            Ok(true) => {}
+            Ok(false) => return Ok(Search::Exhausted),
+            Err(e) => {
+                return Err(AuditError::Unsupported(format!("SAT solver failed: {e}")));
             }
         }
-        Ok(Search::Exhausted)
+        let mut truth = vec![false; g.nvars as usize];
+        for lit in g.solver.model().expect("model after SAT") {
+            if let Some(slot) = truth.get_mut(lit.var().index()) {
+                *slot = lit.is_positive();
+            }
+        }
+        let env: Vec<(Term, Val)> = env
+            .iter()
+            .map(|(p, s)| (p.clone(), self.decode(s, &truth)))
+            .collect();
+        Ok(Search::Found(self.certify(
+            &holds,
+            fails.as_ref(),
+            &params,
+            &env,
+        )?))
+    }
+
+    /// Instantiate every type variable of `t` with the domain type.
+    fn instantiate(&self, t: &Term) -> R<Term> {
+        let Some((dom, _)) = &self.dom else {
+            return Ok(t.clone());
+        };
+        let mut vars = BTreeSet::new();
+        t.tyvars(&mut vars);
+        let theta: Vec<(&str, Type)> = vars.iter().map(|v| (&**v, dom.clone())).collect();
+        let th = self.l.thy.inst_type(&theta, &self.l.thy.refl(t)?)?;
+        Ok(th.concl().dest_eq().expect("refl").0.clone())
     }
 
     /// A closed term denoting `v` at type `ty`. A predicate becomes
@@ -833,5 +1116,46 @@ impl std::fmt::Display for Report {
         } else {
             write!(f, "Minimal and unique: not shown.")
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grounding_budget_is_reported_as_capped_at() {
+        let mut l = Logic::new_classical().unwrap();
+        let r = "(r : 'a -> 'a -> bool)";
+        let vars: Vec<String> = (0..4).map(|i| format!("x{i}")).collect();
+        let body: Vec<String> = vars
+            .windows(2)
+            .map(|w| format!("{r} {} {}", w[0], w[1]))
+            .collect();
+        let prefix: String = vars.iter().map(|v| format!("! {v} : 'a. ")).collect();
+        let claim = l
+            .parse(&format!("{prefix}({})", body.join(" \\/ ")))
+            .unwrap();
+        // Three distinct constants force size 3; the empty relation falsifies the claim there.
+        let distinct =
+            "~ ((a : 'a) = (b : 'a)) /\\ ~ ((b : 'a) = (c : 'a)) /\\ ~ ((a : 'a) = (c : 'a))";
+        let p = [l.parse(distinct).unwrap()];
+        // With the real budget the countermodel is found; with a small one the
+        // search stops at the first size that does not fit and says so.
+        assert!(matches!(
+            find_within(&mut l, &p, Some(&claim), 3, MAX_GROUND_VARS).unwrap(),
+            Outcome::Model(_)
+        ));
+        let capped = find_within(&mut l, &p, Some(&claim), 3, 60).unwrap();
+        assert!(
+            matches!(
+                capped,
+                Outcome::NoModel {
+                    searched_up_to: 1,
+                    capped_at: Some(2)
+                }
+            ),
+            "{capped:?}"
+        );
     }
 }

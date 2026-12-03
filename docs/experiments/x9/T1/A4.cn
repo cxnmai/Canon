@@ -1,0 +1,8 @@
+var barber : 'm
+var villager man : 'm -> bool
+var shaves : 'm -> 'm -> bool
+var god_exists : bool
+premise Barber: villager barber /\ (! x : 'm. villager x ==> ((shaves barber x ==> ~shaves x x) /\ (~shaves x x ==> shaves barber x)))
+premise AllMen: ! x : 'm. villager x ==> man x
+premise Nonempty: ? x : 'm. villager x
+claim God: god_exists

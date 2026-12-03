@@ -29,6 +29,7 @@ version = "0.0.0"
 dependencies = [
  "canon-kernel",
  "canon-logic",
+ "varisat",
 ]
 
 [[package]]

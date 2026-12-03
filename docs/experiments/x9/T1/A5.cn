@@ -1,0 +1,7 @@
+var h1 h2 h3 h4 : bool
+premise One: ~h1
+premise Step12: ~h1 ==> ~h2
+premise Step23: ~h2 ==> ~h3
+premise Step34: ~h3 ==> ~h4
+premise Four: h4
+claim OneIsHeap: h1

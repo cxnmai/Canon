@@ -1,0 +1,8 @@
+var dana : 'p
+var ukc abode british excl condP tall : 'p -> bool
+premise Rule: ! x : 'p. (ukc x /\ abode x /\ ~excl x) ==> british x
+premise Exclusion: ! x : 'p. condP x ==> excl x
+premise Qualifies: ukc dana /\ abode dana
+premise NotP: ~condP dana
+premise Tall: tall dana
+claim DanaBritish: british dana

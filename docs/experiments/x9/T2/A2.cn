@@ -1,0 +1,5 @@
+var x : 'person
+var illegal lawful foreign pow : 'person -> bool
+premise NotLawful: ! x : 'person. illegal x ==> ~lawful x
+premise SomeForeign: ? x : 'person. illegal x /\ foreign x
+claim NoPow: ! x : 'person. illegal x ==> ~pow x
