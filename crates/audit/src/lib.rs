@@ -815,7 +815,7 @@ impl Model<'_> {
         }
         let assignment = theta
             .iter()
-            .map(|(p, v)| (l.print(p), l.print(v)))
+            .map(|(p, v)| (l.print_plain(p), plain_value(l, v)))
             .collect();
         Ok(Certificate {
             domain_size: self.dom.as_ref().map_or(0, |(_, e)| e.len()),
@@ -967,7 +967,7 @@ pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) 
         .hyps()
         .iter()
         .filter(|h| !premises.iter().any(|p| &p.statement == *h))
-        .map(|h| l.print(h))
+        .map(|h| l.print_plain(h))
         .collect();
     let all: Vec<Term> = premises.iter().map(|p| p.statement.clone()).collect();
     let consistency = match consistency(l, &all, max_domain)? {
@@ -1007,7 +1007,7 @@ pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) 
         roles.push((p.label.clone(), role));
     }
     Ok(Report {
-        claim: l.print(th.concl()),
+        claim: l.print_plain(th.concl()),
         used: used.iter().map(|p| p.label.clone()).collect(),
         unused: premises
             .iter()
@@ -1036,6 +1036,78 @@ fn list(items: &[String]) -> String {
     } else {
         items.join(", ")
     }
+}
+
+/// A model value for people: a predicate or relation as the set of what it
+/// is true of (`{dom2_0, dom2_1}`, `{(dom1_0, dom1_0)}`, `{}`); anything
+/// else in plain notation.
+fn plain_value(l: &Logic, v: &Term) -> String {
+    let set = || -> Option<String> {
+        // Open every leading binder: `\x0 x1. body`.
+        let mut vars = Vec::new();
+        let mut body = v.clone();
+        while let View::Abs(..) = body.view() {
+            let (x, b) = body
+                .dest_abs(&format!("x{}", vars.len()))
+                .and_then(Result::ok)?;
+            vars.push(x);
+            body = b;
+        }
+        if vars.is_empty() {
+            return None;
+        }
+        // `body` must be a disjunction of tuples `x0 = c0 /\ x1 = c1 ...` (or F).
+        let binop = |t: &Term| -> Option<(String, Term, Term)> {
+            let (fa, b) = t.dest_comb()?;
+            let (f, a) = fa.dest_comb()?;
+            let View::Const(n, _) = f.view() else {
+                return None;
+            };
+            Some((n.to_string(), a.clone(), b.clone()))
+        };
+        let mut members = Vec::new();
+        let mut todo = vec![body];
+        while let Some(t) = todo.pop() {
+            if matches!(t.view(), View::Const(n, _) if &**n == "F") {
+                continue;
+            }
+            if let Some((op, a, b)) = binop(&t)
+                && op == "or"
+            {
+                todo.push(b);
+                todo.push(a);
+                continue;
+            }
+            // One tuple: a conjunction of `xi = ci`, in order.
+            let mut parts = Vec::new();
+            let mut rest = Some(t);
+            while let Some(c) = rest.take() {
+                let (eq, next) = match binop(&c) {
+                    Some((op, a, b)) if op == "and" => (a, Some(b)),
+                    _ => (c, None),
+                };
+                let (op, x, k) = binop(&eq)?;
+                if op != "=" || x != vars[parts.len().min(vars.len() - 1)] {
+                    return None;
+                }
+                if !matches!(k.view(), View::Const(..)) {
+                    return None;
+                }
+                parts.push(l.print_plain(&k));
+                rest = next;
+            }
+            if parts.len() != vars.len() {
+                return None;
+            }
+            members.push(if parts.len() == 1 {
+                parts.remove(0)
+            } else {
+                format!("({})", parts.join(", "))
+            });
+        }
+        Some(format!("{{{}}}", members.join(", ")))
+    };
+    set().unwrap_or_else(|| l.print_plain(v))
 }
 
 fn model(c: &Certificate) -> String {

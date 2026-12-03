@@ -135,7 +135,7 @@ impl Cx<'_> {
     }
 
     fn show(&self, t: &Term) -> String {
-        self.l.print(t)
+        self.l.print_plain(t)
     }
 
     /// `(p, w, dom, prefix args)` if `t` is `D .. p w` for a user definition `D`.

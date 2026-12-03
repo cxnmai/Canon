@@ -327,3 +327,11 @@ Template:
 - **Evidence:** `cargo test -p canon-audit --test bridges --test readings` (3 + 7 pass); `bash scripts/ci.sh` passes.
 - **Next:** a fresh test set for X10 precision; bridge relevance (distractor predicates); equivocation; quantifiers under implications.
 - **Blockers / risks:** bridge relevance is not a logical property. Irrelevant certified bridges (`excl ==> ~tall`) rank second in A6.
+
+## 2026-12-03: Readable output, and no subject-emptying bridges
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - **Bridge fix:** for a claim "every A is B", a bridge must leave room for some A to exist. This is enforced as `?x. A x` in the certified model. The bug, found while explaining an example: `!x. detainee x ==> lawful x` was the top suggestion for the POW argument; beside "no detainee is lawful" it makes the claim vacuously true. New test `subject_emptying_bridge_rejected`.
+  - **Readable output:** `print_term_plain` / `Logic::print_plain` (no type annotations). Model values print as sets (`pow := {dom1_0}`, `r := {(dom1_0, dom1_0)}`). There is no "0 element(s)" for propositional countermodels. The annotated printer is unchanged for round-tripping.
+- **Evidence:** `bash scripts/ci.sh` passes. The one updated assertion (`kant.rs`) pinned the old printed form of an undeclared assumption.
+- **Next:** English verbalizer (in progress), real-argument test set X12 (collection in progress).

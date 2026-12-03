@@ -69,3 +69,24 @@ fn vacuous_bridge_rejected() {
         "{got:?}"
     );
 }
+
+/// A bridge may not make the claim vacuously true by emptying its subject:
+/// `detainee x ==> lawful x` beside `detainee x ==> ~lawful x` implies there
+/// are no detainees. The sourced hidden premise must come first.
+#[test]
+fn subject_emptying_bridge_rejected() {
+    let mut l = Logic::new_classical().unwrap();
+    let got = run(
+        &mut l,
+        &["! x : 'p. (detainee : 'p -> bool) x ==> ~ (lawful : 'p -> bool) x"],
+        "! x : 'p. (detainee : 'p -> bool) x ==> ~ (pow : 'p -> bool) x",
+    );
+    let empty = l
+        .parse("! x : 'p. (detainee : 'p -> bool) x ==> (lawful : 'p -> bool) x")
+        .unwrap();
+    let sourced = l
+        .parse("! x : 'p. (pow : 'p -> bool) x ==> (lawful : 'p -> bool) x")
+        .unwrap();
+    assert!(!got.contains(&vec![empty]), "{got:?}");
+    assert_eq!(got.first(), Some(&vec![sourced]), "{got:?}");
+}

@@ -225,10 +225,13 @@ fn run_goal(
     }
     match countermodel(l, &stated, goal, MAX_DOMAIN).map_err(|e| format!("{e:?}"))? {
         Outcome::Model(c) => {
+            let size = match c.domain_size {
+                0 => String::new(),
+                n => format!(" with {n} individual(s)"),
+            };
             writeln!(
                 out,
-                "Does not follow. Kernel-certified countermodel with {} element(s); all premises hold, the claim fails:",
-                c.domain_size
+                "Does not follow. Kernel-certified countermodel{size}: all premises hold, the claim fails:"
             )
             .ok();
             for (p, v) in &c.assignment {
@@ -243,7 +246,8 @@ fn run_goal(
                 )
                 .ok();
                 for b in &found {
-                    let shown: Vec<String> = b.assumptions.iter().map(|a| l.print(a)).collect();
+                    let shown: Vec<String> =
+                        b.assumptions.iter().map(|a| l.print_plain(a)).collect();
                     writeln!(out, "  + {}", shown.join("  and  ")).ok();
                 }
             }
@@ -327,7 +331,7 @@ fn auto_readings(
                     "  ~ {}: {}\n      {}",
                     p.label,
                     var.description,
-                    l.print(&var.term)
+                    l.print_plain(&var.term)
                 ));
             }
         }

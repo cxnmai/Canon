@@ -39,6 +39,8 @@ struct Printer<'a> {
     thy: &'a Theory,
     nota: &'a Notation,
     bound: Vec<(String, Type)>,
+    /// No type annotations: for people, not for re-parsing.
+    plain: bool,
 }
 
 pub fn print_term(t: &Term, thy: &Theory, nota: &Notation) -> String {
@@ -46,6 +48,19 @@ pub fn print_term(t: &Term, thy: &Theory, nota: &Notation) -> String {
         thy,
         nota,
         bound: Vec::new(),
+        plain: false,
+    }
+    .go(t, 0)
+}
+
+/// `t` without type annotations (`! x. pow x ==> lawful x`). Easier to read,
+/// but it may not parse back: free variables need their types.
+pub fn print_term_plain(t: &Term, thy: &Theory, nota: &Notation) -> String {
+    Printer {
+        thy,
+        nota,
+        bound: Vec::new(),
+        plain: true,
     }
     .go(t, 0)
 }
@@ -94,7 +109,7 @@ impl Printer<'_> {
                     .rev()
                     .find(|(b, _)| **b == **n)
                     .is_some_and(|(_, bt)| bt == ty);
-                if is_bound {
+                if is_bound || self.plain {
                     (n.to_string(), ATOM)
                 } else {
                     (format!("({n} : {})", print_type(ty)), ATOM)
@@ -106,7 +121,9 @@ impl Printer<'_> {
                     g.tyvars(&mut v);
                     v.is_empty()
                 });
-                if monomorphic && is_ident(n) && !self.bound.iter().any(|(b, _)| **b == **n) {
+                if self.plain
+                    || (monomorphic && is_ident(n) && !self.bound.iter().any(|(b, _)| **b == **n))
+                {
                     (n.to_string(), ATOM)
                 } else {
                     (format!("({n} :: {})", print_type(ty)), ATOM)
@@ -147,6 +164,9 @@ impl Printer<'_> {
         self.bound.push((name.clone(), ty.clone()));
         let body_s = self.go(&body, LAMBDA);
         self.bound.pop();
+        if self.plain {
+            return (format!("{name}. {body_s}"), ty);
+        }
         (format!("{name} : {}. {body_s}", print_type(&ty)), ty)
     }
 
@@ -160,14 +180,16 @@ impl Printer<'_> {
         args.reverse();
         if let View::Const(c, cty) = head.view() {
             let determined = |n: usize| {
-                self.thy
-                    .const_type(c)
-                    .and_then(|g| {
-                        let tys: Vec<&Type> = args.iter().take(n).map(Term::ty).collect();
-                        instance_from_args(g, &tys)
-                    })
-                    .as_ref()
-                    == Some(cty)
+                self.plain
+                    || self
+                        .thy
+                        .const_type(c)
+                        .and_then(|g| {
+                            let tys: Vec<&Type> = args.iter().take(n).map(Term::ty).collect();
+                            instance_from_args(g, &tys)
+                        })
+                        .as_ref()
+                        == Some(cty)
             };
             if args.len() == 2
                 && determined(2)

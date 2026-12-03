@@ -169,7 +169,7 @@ fn premise_report_finds_the_minimal_set_and_flags_undeclared_assumptions() {
     // Declaring only Hi: Trust becomes an undeclared assumption, and the report says so.
     let r = report(&mut l, &th, &declared[..1], 3).unwrap();
     assert_eq!(r.used, ["Hi"]);
-    assert_eq!(r.undeclared, [l.print(&premises[1])]);
+    assert_eq!(r.undeclared, [l.print_plain(&premises[1])]);
 }
 
 #[test]

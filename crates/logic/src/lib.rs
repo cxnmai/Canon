@@ -21,7 +21,9 @@ mod defs;
 mod finite;
 mod intuit;
 use canon_kernel::{KernelError, Term, Theory, Thm, Type, TypeKind, View};
-use canon_syntax::{Assoc, Notation, ParseError, parse_term, parse_term_with, print_term};
+use canon_syntax::{
+    Assoc, Notation, ParseError, parse_term, parse_term_with, print_term, print_term_plain,
+};
 pub use finite::EnumType;
 use std::collections::BTreeMap;
 
@@ -165,6 +167,11 @@ impl Logic {
 
     pub fn print(&self, t: &Term) -> String {
         print_term(t, &self.thy, &self.nota)
+    }
+
+    /// `t` for people: no type annotations, so it may not parse back.
+    pub fn print_plain(&self, t: &Term) -> String {
+        print_term_plain(t, &self.thy, &self.nota)
     }
 
     /// The definitional theorem `⊢ c = rhs` of a bool-theory constant.

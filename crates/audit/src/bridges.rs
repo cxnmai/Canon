@@ -14,7 +14,12 @@
 //! premises plus the candidate, using the candidate; (2) the candidate alone
 //! does not give the claim; (3) the premises plus the candidate have a
 //! kernel-certified model, so the bridge does not work by making everything
-//! follow vacuously. The search is untrusted; (1) and (3) are certificates.
+//! follow vacuously; (4) in that model the claim's subjects exist: for a
+//! claim `!x. A x ==> B x`, some `x` satisfies `A`, so the bridge does not
+//! work by making the claim vacuously true (`detainee x ==> lawful x` next
+//! to `detainee x ==> ~lawful x` would). (4) is skipped when the premises
+//! alone already rule the subjects out. The search is untrusted; (1), (3)
+//! and (4) are certificates.
 
 use crate::{Certificate, Outcome, R, consistency};
 use canon_kernel::{Term, Thm, Type, View};
@@ -28,7 +33,8 @@ pub struct Bridge {
     pub assumptions: Vec<Term>,
     /// Kernel theorem: premises used plus the assumptions entail the claim.
     pub proof: Thm,
-    /// Kernel-certified model of all premises plus the assumptions.
+    /// Kernel-certified model of all premises plus the assumptions (and
+    /// the claim's subjects, see the module docs).
     pub model: Certificate,
 }
 
@@ -49,10 +55,24 @@ pub fn bridges(
     let mut terms: Vec<&Term> = premises.iter().collect();
     terms.push(goal);
     let (rules, facts) = candidates(l, &terms)?;
+    let mut subjects = subjects(goal, &terms)?;
+    if !subjects.is_empty() {
+        let mut with = premises.to_vec();
+        with.extend(subjects.iter().cloned());
+        if !matches!(consistency(l, &with, max_domain)?, Outcome::Model(_)) {
+            subjects.clear();
+        }
+    }
+    let ctx = Ctx {
+        premises,
+        goal,
+        subjects: &subjects,
+        max_domain,
+    };
     let mut found = Vec::new();
     let mut single_facts = Vec::new();
     for c in rules.iter().chain(&facts) {
-        if let Some(b) = try_bridge(l, premises, goal, std::slice::from_ref(c), max_domain)? {
+        if let Some(b) = try_bridge(l, &ctx, std::slice::from_ref(c))? {
             if facts.contains(c) {
                 single_facts.push(c.clone());
             }
@@ -66,7 +86,7 @@ pub fn bridges(
                 continue;
             }
             let pair = [a.clone(), b.clone()];
-            if let Some(br) = try_bridge(l, premises, goal, &pair, max_domain)? {
+            if let Some(br) = try_bridge(l, &ctx, &pair)? {
                 found.push(br);
             }
         }
@@ -83,28 +103,32 @@ pub fn bridges(
     Ok(found)
 }
 
-fn try_bridge(
-    l: &mut Logic,
-    premises: &[Term],
-    goal: &Term,
-    assumptions: &[Term],
+/// What every candidate is checked against.
+struct Ctx<'a> {
+    premises: &'a [Term],
+    goal: &'a Term,
+    /// `?x. A x` for the claim's subjects; empty if not enforced.
+    subjects: &'a [Term],
     max_domain: usize,
-) -> R<Option<Bridge>> {
-    if assumptions.iter().any(|a| premises.contains(a)) {
+}
+
+fn try_bridge(l: &mut Logic, cx: &Ctx, assumptions: &[Term]) -> R<Option<Bridge>> {
+    if assumptions.iter().any(|a| cx.premises.contains(a)) {
         return Ok(None);
     }
-    let mut all = premises.to_vec();
+    let mut all = cx.premises.to_vec();
     all.extend(assumptions.iter().cloned());
-    let Some(proof) = l.prove(&all, goal)? else {
+    let Some(proof) = l.prove(&all, cx.goal)? else {
         return Ok(None);
     };
     // Every assumption must be used, and together they must not give the claim alone.
     if !assumptions.iter().all(|a| proof.hyps().contains(a))
-        || l.prove(assumptions, goal)?.is_some()
+        || l.prove(assumptions, cx.goal)?.is_some()
     {
         return Ok(None);
     }
-    match consistency(l, &all, max_domain)? {
+    all.extend(cx.subjects.iter().cloned());
+    match consistency(l, &all, cx.max_domain)? {
         Outcome::Model(model) => Ok(Some(Bridge {
             assumptions: assumptions.to_vec(),
             proof,
@@ -112,6 +136,49 @@ fn try_bridge(
         })),
         Outcome::NoModel { .. } => Ok(None),
     }
+}
+
+/// `?x. A` for each conjunct of the claim of the form `!x. A ==> B`.
+fn subjects(goal: &Term, terms: &[&Term]) -> R<Vec<Term>> {
+    let mut out = Vec::new();
+    let mut todo = vec![goal.clone()];
+    while let Some(t) = todo.pop() {
+        if let Some((a, b)) = binop(&t, "and") {
+            todo.push(b.clone());
+            todo.push(a.clone());
+            continue;
+        }
+        let Some((q, lam)) = t.dest_comb() else {
+            continue;
+        };
+        let View::Abs(_, ty) = lam.view() else {
+            continue;
+        };
+        if !matches!(q.view(), View::Const(n, _) if &**n == "forall") {
+            continue;
+        }
+        let fresh = fresh_var(ty, terms)?;
+        let View::Free(name, _) = fresh.view() else {
+            continue;
+        };
+        let Some(opened) = lam.dest_abs(name) else {
+            continue;
+        };
+        let (x, body) = opened?;
+        if let Some((ant, _)) = binop(&body, "imp") {
+            let lam = Term::abs(&x, ant)?;
+            let exists = Term::constant("exists", Type::fun(lam.ty().clone(), Type::bool())?)?;
+            out.push(Term::comb(&exists, &lam)?);
+        }
+    }
+    Ok(out)
+}
+
+/// `(a, b)` if `t` is `name a b` for the binary constant `name`.
+fn binop<'a>(t: &'a Term, name: &str) -> Option<(&'a Term, &'a Term)> {
+    let (fa, b) = t.dest_comb()?;
+    let (f, a) = fa.dest_comb()?;
+    matches!(f.view(), View::Const(n, _) if &**n == name).then_some((a, b))
 }
 
 /// `p` and `~p`.
