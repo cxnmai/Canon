@@ -198,7 +198,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] X15: an objector role answers critical questions as `objection`s. Supported with caveats: first discrimination (sound 5/5 accepted, others 76% down); likely recall bias
 - [x] X16: objector on unfamiliar (freshly written) arguments. Supported: sound 8/8, flawed 14/16 down; X15 not mainly recall
 - [~] Objection vocabulary: `objection L against R: E` (undercutting objections with their own glossed atoms) works. Still to do: sourced statistical critical questions (base rate, transposed conditional, equivocation), per X16
-- [ ] Defender role (replies to objections) and preferences, so that undermining a premise can reject, not only leave undecided
+- [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
+- [ ] Defender role (replies to objections) in an experiment on messy real arguments
 - [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
 - [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas
 - [ ] Grounded certificates (argument-game trees) and explanation output

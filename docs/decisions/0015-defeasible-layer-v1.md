@@ -51,4 +51,9 @@ ADR 0004 reserved a defeasible layer (L3) outside the kernel. Research 04 recomm
 ## Amendment (2026-12-04, X16)
 - **Undercutting objections.** `objection L against R: E` adds `L` as an attackable objection with statement `E`, and `E` as an exception to `R`. Since `E` is gated by `ok(L)`, the undercut stands or falls with the objection: the ASPIC+ undercutter as an attackable argument. X16 showed that objectors need vocabulary beyond the translator's critical-question slots. This sugar needs no engine change.
 - **Argument search** passes only the exception clauses that can matter (none for claims; the attacked rule's own for attacks). Passing all of them exceeded `Logic::prove`'s atom cap (X16/U10).
+- **Preferences (ABA+, Čyras & Toni, KR 2016).**
+  - `prefer A over B` declares item `A` strictly stronger than `B` (transitive closure; cycles and unknown labels are errors).
+  - An attack from argument X on item b is reversed (the argument containing b attacks X) iff some assumption in X's minimal set is strictly weaker than b.
+  - No other preference rule is used: an engine draft added one, and it was reverted because it is not part of ABA+.
+  - Facts that should not be attackable belong in `background`; attackable facts with no ranking correctly stay undecided.
 

@@ -33,7 +33,9 @@
 //! an exception to it (a critical question answered against the rule defeats
 //! it), `objection L: φ` an attackable counter-premise, and
 //! `objection L against R: E` an undercutter: `E` defeats rule `R`, and the
-//! attack stands or falls with `L` (X16). `defend L: φ` expects
+//! attack stands or falls with `L` (X16). `prefer A over B` makes item `A`
+//! strictly stronger than `B`: an attack from weaker on stronger is reversed
+//! (ABA+). `defend L: φ` expects
 //! the claim to be accepted under grounded semantics; `assess L: φ` just
 //! reports. Ordinary premises are attackable there, `background` is not.
 //! Deductive goals (`claim`, `refute`, `question`) ignore rules, exceptions and
@@ -104,6 +106,11 @@ enum Stmt {
     Unless {
         rule: String,
         body: String,
+    },
+    /// `prefer A over B`: item `A` is strictly stronger than item `B` (ABA+).
+    Prefer {
+        stronger: String,
+        weaker: String,
     },
     /// `defend L: φ` (expects accepted) or `assess L: φ` (expects nothing).
     Assess {
@@ -260,6 +267,24 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                 "unless" => {
                     let (rule, body) = labelled(rest)?;
                     Stmt::Unless { rule, body }
+                }
+                "prefer" => {
+                    let (stronger, weaker) = rest
+                        .split_once(" over ")
+                        .ok_or_else(|| format!("line {n}: expected `prefer A over B`"))?;
+                    let (stronger, weaker) = (stronger.trim(), weaker.trim());
+                    if [stronger, weaker]
+                        .iter()
+                        .any(|s| s.is_empty() || s.contains(char::is_whitespace))
+                    {
+                        return Err(format!(
+                            "line {n}: expected `prefer A over B` with two labels"
+                        ));
+                    }
+                    Stmt::Prefer {
+                        stronger: stronger.to_string(),
+                        weaker: weaker.to_string(),
+                    }
                 }
                 "defend" | "assess" => {
                     let (head, body) = labelled(rest)?;
@@ -535,6 +560,7 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
     // Defeasible material (ADR 0015): never seen by deductive goals.
     let mut defeasible: Vec<Item> = Vec::new();
     let mut exceptions: Vec<Exception> = Vec::new();
+    let mut preferences: Vec<(String, String)> = Vec::new();
     // Goals see only what is declared before them; remember the last goal
     // and later declarations, which no goal ever considers (X15).
     let mut last_goal = 0;
@@ -758,6 +784,18 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     statement,
                 });
             }
+            Stmt::Prefer { stronger, weaker } => {
+                for label in [&stronger, &weaker] {
+                    if !premises.iter().any(|p| p.label == *label && !p.background)
+                        && !defeasible.iter().any(|d| d.label == *label)
+                    {
+                        return Err(format!(
+                            "line {n}: `prefer`: no attackable premise, rule or objection `{label}` declared before this line"
+                        ));
+                    }
+                }
+                preferences.push((stronger, weaker));
+            }
             Stmt::Unless { rule, body } => {
                 if !defeasible
                     .iter()
@@ -821,6 +859,7 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         }))
                         .collect(),
                     exceptions: exceptions.clone(),
+                    preferences: preferences.clone(),
                 };
                 let a = assess(&mut l, &theory, &claim, MAX_DOMAIN)
                     .map_err(|e| format!("line {n}: {e:?}"))?;
@@ -1064,6 +1103,27 @@ mod tests {
         )
         .unwrap_err();
         assert!(err.contains("no rule `Nope`"), "{err}");
+    }
+
+    /// A premise and an objection denying it stand off until a preference
+    /// decides between them (ABA+).
+    #[test]
+    fn preferences_resolve_premise_objections() {
+        let base = "var p q : bool\npremise P: p\nrule R: p ==> q\nobjection O: ~ p\n";
+        for (pref, status) in [
+            ("", "Undecided"),
+            ("prefer P over O\n", "Accepted"),
+            ("prefer O over P\n", "Rejected"),
+        ] {
+            let mut out = String::new();
+            assert!(
+                check(&format!("{base}{pref}assess Q: q\n"), &mut out).unwrap(),
+                "{out}"
+            );
+            assert!(out.contains(status), "{pref:?}: {out}");
+        }
+        let err = check(&format!("{base}prefer P over Nope\n"), &mut String::new()).unwrap_err();
+        assert!(err.contains("`Nope`"), "{err}");
     }
 
     #[test]

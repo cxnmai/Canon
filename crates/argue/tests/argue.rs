@@ -25,6 +25,7 @@ const BIRD: &str = "! x : 'p. (bird : 'p -> bool) x ==> (flies : 'p -> bool) x";
 
 fn tweety(l: &Logic) -> Theory {
     Theory {
+        preferences: vec![],
         background: vec![],
         items: vec![
             item(l, "Birds", Kind::Rule, BIRD),
@@ -80,6 +81,7 @@ fn tweety_penguin_rejected() {
 fn nixon_diamond_undecided() {
     let mut l = Logic::new_classical().unwrap();
     let th = Theory {
+        preferences: vec![],
         background: vec![],
         items: vec![
             item(
@@ -119,6 +121,7 @@ fn nixon_diamond_undecided() {
 fn reinstatement() {
     let mut l = Logic::new_classical().unwrap();
     let th = Theory {
+        preferences: vec![],
         background: vec![bg(&l, "R0", "(r : bool)")],
         items: vec![
             item(&l, "Rule", Kind::Rule, "(p : bool) ==> (c : bool)"),
@@ -137,6 +140,7 @@ fn reinstatement() {
 
     // Undercut the objection through a rule wrapping it.
     let th = Theory {
+        preferences: vec![],
         background: vec![bg(&l, "R0", "(r : bool)")],
         items: vec![
             item(&l, "Rule", Kind::Rule, "(p : bool) ==> (c : bool)"),
@@ -172,6 +176,7 @@ fn reinstatement() {
 fn strict_entailment_from_background() {
     let mut l = Logic::new_classical().unwrap();
     let th = Theory {
+        preferences: vec![],
         background: vec![
             bg(&l, "B1", "(p : bool)"),
             bg(&l, "B2", "(p : bool) ==> (q : bool)"),
@@ -223,6 +228,7 @@ fn snow_versus_inhofe() {
     let mut l = Logic::new_classical().unwrap();
     // Inhofe: a generalization whose critical question is answered against it.
     let th = Theory {
+        preferences: vec![],
         background: vec![bg(&l, "NotRep", "~ (representative : bool)")],
         items: vec![
             item(
@@ -241,6 +247,7 @@ fn snow_versus_inhofe() {
 
     // Snow: the critical question is answered in his favour.
     let th = Theory {
+        preferences: vec![],
         background: vec![bg(
             &l,
             "Cmp",
@@ -273,6 +280,7 @@ fn snow_versus_inhofe() {
 fn premise_answers_exception() {
     let mut l = Logic::new_classical().unwrap();
     let th = Theory {
+        preferences: vec![],
         background: vec![],
         items: vec![
             item(
@@ -355,6 +363,7 @@ fn many_exceptions_many_answers() {
         }
     }
     let th = Theory {
+        preferences: vec![],
         background: vec![],
         items,
         exceptions,
@@ -372,4 +381,92 @@ fn many_exceptions_many_answers() {
         answered,
         ["Infer#1", "Infer#2", "Infer#3", "Infer#4", "Infer#5"]
     );
+}
+
+fn pref_theory(l: &Logic, prefs: &[(&str, &str)]) -> Theory {
+    Theory {
+        items: vec![
+            item(l, "P", Kind::Premise, "(p : bool)"),
+            item(l, "O", Kind::Objection, "~ (p : bool)"),
+        ],
+        preferences: prefs
+            .iter()
+            .map(|(a, b)| (a.to_string(), b.to_string()))
+            .collect(),
+        ..Theory::default()
+    }
+}
+
+#[test]
+fn preference_breaks_a_rebuttal() {
+    let mut l = Logic::new_classical().unwrap();
+    let claim = l.parse("(p : bool)").unwrap();
+    let th = pref_theory(&l, &[]);
+    let none = assess(&mut l, &th, &claim, 3).unwrap();
+    assert_eq!(none.status, Status::Undec);
+    assert!(explain(&l, &none).contains("no preferences"));
+    let th = pref_theory(&l, &[("P", "O")]);
+    let p_over_o = assess(&mut l, &th, &claim, 3).unwrap();
+    assert_eq!(p_over_o.status, Status::In);
+    assert!(!p_over_o.reversed.is_empty());
+    let text = explain(&l, &p_over_o);
+    assert!(text.contains("preferences: given"), "{text}");
+    assert!(text.contains("is reversed: P is preferred to O"), "{text}");
+    let th = pref_theory(&l, &[("O", "P")]);
+    let o_over_p = assess(&mut l, &th, &claim, 3).unwrap();
+    assert_eq!(o_over_p.status, Status::Out);
+}
+
+#[test]
+fn nixon_with_preference() {
+    let mut l = Logic::new_classical().unwrap();
+    let th = Theory {
+        background: vec![
+            bg(&l, "Q", "(quaker : 'p -> bool) (nixon : 'p)"),
+            bg(&l, "Rep", "(republican : 'p -> bool) (nixon : 'p)"),
+        ],
+        items: vec![
+            item(
+                &l,
+                "R1",
+                Kind::Rule,
+                "! x : 'p. (quaker : 'p -> bool) x ==> (pacifist : 'p -> bool) x",
+            ),
+            item(
+                &l,
+                "R2",
+                Kind::Rule,
+                "! x : 'p. (republican : 'p -> bool) x ==> ~ (pacifist : 'p -> bool) x",
+            ),
+            item(&l, "Q", Kind::Premise, "(quaker : 'p -> bool) (nixon : 'p)"),
+            item(
+                &l,
+                "Rep",
+                Kind::Premise,
+                "(republican : 'p -> bool) (nixon : 'p)",
+            ),
+        ],
+        preferences: vec![("R2".into(), "R1".into())],
+        ..Theory::default()
+    };
+    let pac = l.parse("(pacifist : 'p -> bool) (nixon : 'p)").unwrap();
+    let not_pac = l.parse("~ (pacifist : 'p -> bool) (nixon : 'p)").unwrap();
+    assert_eq!(assess(&mut l, &th, &not_pac, 3).unwrap().status, Status::In);
+    assert_eq!(assess(&mut l, &th, &pac, 3).unwrap().status, Status::Out);
+}
+
+#[test]
+fn preference_errors() {
+    let mut l = Logic::new_classical().unwrap();
+    let claim = l.parse("(p : bool)").unwrap();
+    let th = pref_theory(&l, &[("P", "O"), ("O", "P")]);
+    match assess(&mut l, &th, &claim, 3) {
+        Err(ArgueError::CyclicPreference(c)) => assert_eq!(c, ["P", "O"]),
+        other => panic!("{other:?}"),
+    }
+    let th = pref_theory(&l, &[("P", "Nope")]);
+    assert!(matches!(
+        assess(&mut l, &th, &claim, 3),
+        Err(ArgueError::UnknownPreference(n)) if n == "Nope"
+    ));
 }

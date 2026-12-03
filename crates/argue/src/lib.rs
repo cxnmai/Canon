@@ -64,6 +64,8 @@ pub struct Theory {
     pub background: Vec<(String, Term)>,
     pub items: Vec<Item>,
     pub exceptions: Vec<Exception>,
+    /// `(stronger, weaker)` item labels. Closed transitively; must be acyclic.
+    pub preferences: Vec<(String, String)>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -119,12 +121,24 @@ pub struct Assessment {
     pub kinds: Vec<(String, Kind)>,
     /// Every exception label with its rule label, in declaration order.
     pub exception_rules: Vec<(String, String)>,
+    /// The transitive closure of the declared preferences, `(stronger, weaker)`.
+    pub preferences: Vec<(String, String)>,
+    /// Attacks `(attacker, attacked)` that preferences reversed: the edge in
+    /// `attacks` is `(attacked, attacker)` instead.
+    pub reversed: Vec<(usize, usize)>,
 }
 
 #[derive(Debug)]
 pub enum ArgueError {
     InconsistentBackground(Vec<String>),
-    UnknownRule { exception: String, rule: String },
+    UnknownRule {
+        exception: String,
+        rule: String,
+    },
+    /// A preference names a label that is not an item.
+    UnknownPreference(String),
+    /// The preferences contain a cycle through these items.
+    CyclicPreference(Vec<String>),
     Audit(String),
     Logic(String),
 }
@@ -242,6 +256,39 @@ pub fn assess(
         }
     }
 
+    let index_of = |label: &str| th.items.iter().position(|i| i.label == label);
+    let n_items = th.items.len();
+    // lt[a][b]: a is strictly weaker than b (transitive closure).
+    let mut lt = vec![vec![false; n_items]; n_items];
+    for (strong, weak) in &th.preferences {
+        let (Some(st), Some(wk)) = (index_of(strong), index_of(weak)) else {
+            let bad = if index_of(strong).is_none() {
+                strong
+            } else {
+                weak
+            };
+            return Err(ArgueError::UnknownPreference(bad.clone()));
+        };
+        lt[wk][st] = true;
+    }
+    for k in 0..n_items {
+        for i in 0..n_items {
+            if lt[i][k] {
+                let row = lt[k].clone();
+                for (cell, reach) in lt[i].iter_mut().zip(row) {
+                    *cell |= reach;
+                }
+            }
+        }
+    }
+    let cycle: Vec<String> = (0..n_items)
+        .filter(|&i| lt[i][i])
+        .map(|i| th.items[i].label.clone())
+        .collect();
+    if !cycle.is_empty() {
+        return Err(ArgueError::CyclicPreference(cycle));
+    }
+
     // Background must be consistent.
     let bg: Vec<Term> = th.background.iter().map(|(_, t)| t.clone()).collect();
     if !bg.is_empty() {
@@ -336,16 +383,27 @@ pub fn assess(
     }
 
     // Attacks and grounded labelling.
+    // ABA+ (Čyras & Toni 2016): an attack on `b` by a set containing an
+    // assumption strictly weaker than `b` is reversed.
     let mut attacks = Vec::new();
+    let mut reversed = Vec::new();
     for (x, nx) in nodes.iter().enumerate() {
         if let Some(a) = nx.against {
+            let rev = nx.s.iter().any(|&w| lt[w][a]);
             for (y, ny) in nodes.iter().enumerate() {
                 if ny.s.contains(&a) {
-                    attacks.push((x, y));
+                    if rev {
+                        attacks.push((y, x));
+                        reversed.push((x, y));
+                    } else {
+                        attacks.push((x, y));
+                    }
                 }
             }
         }
     }
+    attacks.sort_unstable();
+    attacks.dedup();
     let mut status = vec![Status::Undec; nodes.len()];
     loop {
         let mut changed = false;
@@ -478,6 +536,12 @@ pub fn assess(
             .iter()
             .map(|e| (e.label.clone(), e.rule.clone()))
             .collect(),
+        preferences: (0..n_items)
+            .flat_map(|st| (0..n_items).map(move |wk| (st, wk)))
+            .filter(|&(st, wk)| lt[wk][st])
+            .map(|(st, wk)| (th.items[st].label.clone(), th.items[wk].label.clone()))
+            .collect(),
+        reversed,
     })
 }
 
@@ -515,7 +579,12 @@ pub fn explain(l: &Logic, a: &Assessment) -> String {
         Status::Undec => "Undecided",
     };
     let mut out = format!(
-        "{verdict} (grounded semantics; no preferences; strict steps kernel-checked, defeasible rules and premises are declared data).\n"
+        "{verdict} (grounded semantics; {}; strict steps kernel-checked, defeasible rules and premises are declared data).\n",
+        if a.preferences.is_empty() {
+            "no preferences"
+        } else {
+            "preferences: given"
+        }
     );
     if a.for_claim.is_empty() {
         out.push_str("No argument for the claim was found.\n");
@@ -586,7 +655,6 @@ fn attackers(
     let indent = "  ".repeat(depth);
     for &(x, _) in a.attacks.iter().filter(|e| e.1 == target) {
         let arg = &a.arguments[x];
-        let against = arg.against.as_deref().unwrap_or("");
         let _ = write!(
             out,
             "{indent}Attacked by A{} [{}]: {}; background: {}",
@@ -598,7 +666,17 @@ fn attackers(
         if !arg.exceptions.is_empty() {
             let _ = write!(out, "; exceptions: {}", arg.exceptions.join(", "));
         }
-        let _ = write!(out, "; against {} {against}", kind(against));
+        let t = &a.arguments[target];
+        let normal = arg
+            .against
+            .as_ref()
+            .is_some_and(|b| t.uses.contains(b) && !a.reversed.contains(&(x, target)));
+        if normal {
+            let against = arg.against.as_deref().unwrap_or("");
+            let _ = write!(out, "; against {} {against}", kind(against));
+        } else if a.reversed.contains(&(target, x)) {
+            let _ = write!(out, "; {}", reversal(a, target, kind));
+        }
         if shown.insert(x) {
             out.push_str(".\n");
             attackers(a, x, depth + 1, shown, out, kind, uses, bg);
@@ -606,4 +684,20 @@ fn attackers(
             out.push_str(" (shown above).\n");
         }
     }
+    for &(x, _) in a.reversed.iter().filter(|e| e.1 == target) {
+        let _ = writeln!(out, "{indent}{}.", reversal(a, x, kind));
+    }
+}
+
+/// "A3's attack on premise P is reversed: ...".
+fn reversal(a: &Assessment, attacker: usize, kind: &dyn Fn(&str) -> &'static str) -> String {
+    let att = &a.arguments[attacker];
+    let b = att.against.as_deref().unwrap_or("");
+    let head = format!("A{}'s attack on {} {b} is reversed", attacker + 1, kind(b));
+    let weaker = att
+        .uses
+        .iter()
+        .find(|u| a.preferences.iter().any(|(st, wk)| st == b && wk == *u))
+        .map_or("", String::as_str);
+    format!("{head}: {b} is preferred to {weaker}")
 }

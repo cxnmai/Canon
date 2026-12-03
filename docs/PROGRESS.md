@@ -454,3 +454,18 @@ Template:
 - **Did:** `canon check` accepts `objection L against R: E`, sugar for `objection L: E` plus `unless R: E`, so an objector can undercut a rule with its own vocabulary (X16 lesson). The undercut stands or falls with `L`. ADR 0015 amendment. CLI test `undercutting_objections_and_replies`: the objection rejects; a background fact undermines the objection and reinstates the rule; an unknown rule is an error.
 - **Evidence:** CLI tests 9/9; `bash scripts/ci.sh` passes.
 - **Next (resume here):** sourced statistical critical questions; preferences (so undermining a premise can reject); a messy real-argument test with a defender role and, if possible, a non-Anthropic objector.
+
+## 2026-12-04: Preferences in the defeasible layer (ABA+)
+- **Who:** omp agent (claude-opus-5-5); subagent ArgueEngine
+- **Did:**
+  - `prefer A over B` in `canon check`; `Theory.preferences`, `Assessment.reversed`, and the errors `UnknownPreference` / `CyclicPreference` in `canon-argue`.
+  - Semantics are faithful ABA+: an attack is reversed iff the attacker's minimal assumption set has a member strictly weaker than the victim.
+  - The engine's first draft added an extra reversal rule to make a Nixon test pass. I had it reverted, because invented preference semantics risk the rationality postulates (research 04). Instead the test's facts became `background` axioms, under which faithful ABA+ resolves Nixon.
+  - ADR 0015 amendment; showcase §9 tag.
+- **Evidence:**
+  - `canon-argue` 13 tests: premise vs objection undecided, accepted or rejected by preference; Nixon resolved; errors.
+  - CLI test `preferences_resolve_premise_objections`; CLI 10/10.
+  - `bash scripts/ci.sh` passes.
+- **Next (resume here):**
+  - A messy real-argument experiment with objector and defender roles (and, if possible, an objector from another model family).
+  - Sourced statistical critical questions.
