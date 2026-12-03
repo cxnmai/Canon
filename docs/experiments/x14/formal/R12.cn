@@ -1,0 +1,22 @@
+-- R12: scheme S4
+var no_evidence consistent no_reduction unclear unrepresentative unstable too_small invalid external : bool
+gloss no_evidence: the data show no evidence that the rise in New Jersey's minimum wage reduced employment at the surveyed restaurants
+gloss consistent: the finding is consistent with a growing number of cross-sectional time-series studies
+gloss no_reduction: the rise in New Jersey's minimum wage did not reduce employment at its fast-food restaurants
+gloss unclear: the pattern in the surveyed fast-food restaurants is not clear-cut enough, or not in the right direction, to support the inference about fast-food restaurants in New Jersey
+gloss unrepresentative: the surveyed fast-food restaurants is not representative of fast-food restaurants in New Jersey
+gloss unstable: the pattern will not be stable across all the circumstances relevant to fast-food restaurants in New Jersey
+gloss too_small: the surveyed fast-food restaurants is not large and reliable enough to support the inference
+gloss invalid: the surveyed fast-food restaurants is not measured in a way that gives valid information about fast-food restaurants in New Jersey
+gloss external: there are external considerations that invalidate the claim about fast-food restaurants in New Jersey
+
+premise NoEvidence: no_evidence
+premise Consistent: consistent
+rule Inference: no_evidence ==> no_reduction
+unless Inference: unclear
+unless Inference: unrepresentative
+unless Inference: unstable
+unless Inference: too_small
+unless Inference: invalid
+unless Inference: external
+assess Conclusion: no_reduction

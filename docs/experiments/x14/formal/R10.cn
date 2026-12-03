@@ -1,0 +1,22 @@
+-- R10: scheme S6
+var sent plan adopt not_problem bad_goal impractical plan_undefined side_effects better_alternative : bool
+gloss sent: the EU takes £350 million every week
+gloss plan: the money is given to the NHS instead of sent to Brussels
+gloss adopt: the plan to give the NHS the £350 million should be adopted
+gloss not_problem: the weekly payment to Brussels is not really a problem, or is not well defined
+gloss bad_goal: funding the NHS and the nation's priorities is not desirable enough, or conflicts with goals we will not sacrifice
+gloss impractical: stopping the payment and spending the money on the NHS is not practically possible to carry out
+gloss plan_undefined: stopping the payment and spending the money on the NHS is not well defined
+gloss side_effects: stopping the payment and spending the money on the NHS has negative side effects that outweigh it
+gloss better_alternative: there is a better alternative to stopping the payment and spending the money on the NHS for achieving funding the NHS and the nation's priorities
+
+premise Sent: sent
+premise Plan: plan
+rule Inference: sent /\ plan ==> adopt
+unless Inference: not_problem
+unless Inference: bad_goal
+unless Inference: impractical
+unless Inference: plan_undefined
+unless Inference: side_effects
+unless Inference: better_alternative
+assess Conclusion: adopt

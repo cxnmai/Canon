@@ -1,0 +1,25 @@
+-- R29: scheme S6
+var bemoan power refuse overturn not_problem bad_goal impractical plan_undefined side_effects better_alternative : bool
+gloss bemoan: WI Republicans bemoan the Governor's mask mandate
+gloss power: WI Republicans have the power to overturn the order by joint resolution
+gloss refuse: WI Republicans refuse to overturn it
+gloss overturn: WI Republicans should overturn the order by joint resolution
+gloss not_problem: the Governor's mask mandate, which Republicans bemoan is not really a problem, or is not well defined
+gloss bad_goal: removing a mandate they object to is not desirable enough, or conflicts with goals we will not sacrifice
+gloss impractical: overturning the order by joint resolution is not practically possible to carry out
+gloss plan_undefined: overturning the order by joint resolution is not well defined
+gloss side_effects: overturning the order by joint resolution has negative side effects that outweigh it
+gloss better_alternative: there is a better alternative to overturning the order by joint resolution for achieving removing a mandate they object to
+
+premise Bemoan: bemoan
+premise Power: power
+premise Refuse: refuse
+premise Feasible: ~ impractical
+rule Inference: bemoan /\ power /\ refuse ==> overturn
+unless Inference: not_problem
+unless Inference: bad_goal
+unless Inference: impractical
+unless Inference: plan_undefined
+unless Inference: side_effects
+unless Inference: better_alternative
+assess Conclusion: overturn

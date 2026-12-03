@@ -1,0 +1,12 @@
+-- R22: scheme D
+var formal semantics syntax_insufficient programs_not_minds : bool
+gloss formal: computer programs are formal (syntactic)
+gloss semantics: human minds have mental contents (semantics)
+gloss syntax_insufficient: syntax by itself is neither constitutive of nor sufficient for semantics
+gloss programs_not_minds: programs are neither constitutive of nor sufficient for minds
+
+premise Formal: formal
+premise Semantics: semantics
+premise Insufficient: syntax_insufficient
+rule Inference: formal /\ semantics /\ syntax_insufficient ==> programs_not_minds
+assess Conclusion: programs_not_minds

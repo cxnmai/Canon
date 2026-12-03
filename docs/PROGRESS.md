@@ -402,3 +402,17 @@ Template:
   - **Research 11:** sourced critical-question lists. Walton, Reed & Macagno's text was verified for 3 schemes; Song et al. (2014) for the sample, causal and policy categories; Hample & Dai for generalization. The rest are marked unverified.
 - **Evidence:** `bash scripts/ci.sh` passes; `cargo test -p canon-argue` 9/9; CLI tests 7/7.
 - **Next:** a scheme library from research 11 (sourced CQs only), then X14: blind defeasible formalization of the X12 arguments with that library, scored against the critics.
+
+## 2026-12-04: X14 (sourced critical questions) refuted: nobody answers the questions
+- **Who:** omp agent (claude-opus-5-5); subagents X14Translator (blind), X14Judge (blind)
+- **Did:**
+  - Wrote a scheme library from the verified critical-question lists only (`x14/schemes.md`).
+  - Wrote a translator protocol; a blind translator produced defeasible formalizations of the 30 X12 arguments.
+  - The CLI now prints the English of every exception a defeasible report names.
+  - Built the harness (`x14/packets.py`) and scoring (`x14/score.py`); I scored first, then a blind judge.
+- **Result:**
+  - Controls accepted 12/12, but gap arguments matched only 22% (judge) / 28% (main); the refutation line was 30%. 0 defeats, and 29/30 accepted.
+  - The translator used no background and answered only 8 questions, so every open question was presumed favourable.
+  - X12–X14 together: Canon structures and certifies the evaluation but does not supply the answers to critical questions.
+- **Evidence:** `x14/score.py` output in `docs/experiments/X14-schemes-critical-questions.md`; `bash scripts/ci.sh` passes.
+- **Next (resume here):** X15, an explicit objector role (blind to critiques) that answers open critical questions as checkable `objection`s; register before running.

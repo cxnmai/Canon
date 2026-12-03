@@ -779,16 +779,21 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                 };
                 let a = assess(&mut l, &theory, &claim, MAX_DOMAIN)
                     .map_err(|e| format!("line {n}: {e:?}"))?;
-                writeln!(out, "{}", explain(&l, &a)).ok();
-                for e in &exceptions {
-                    if a.standing_exceptions.contains(&e.label) && !glosses.0.is_empty() {
-                        writeln!(
-                            out,
-                            "  {}: {}",
-                            e.label,
-                            english(&l, &e.statement, &glosses)
-                        )
-                        .ok();
+                let report = explain(&l, &a);
+                writeln!(out, "{report}").ok();
+                // Every exception the report names (standing, answered or
+                // defeating), in English.
+                if !glosses.0.is_empty() {
+                    for e in &exceptions {
+                        if report.contains(&e.label) {
+                            writeln!(
+                                out,
+                                "  {}: {}",
+                                e.label,
+                                english(&l, &e.statement, &glosses)
+                            )
+                            .ok();
+                        }
                     }
                 }
                 if defend && a.status != Status::In {

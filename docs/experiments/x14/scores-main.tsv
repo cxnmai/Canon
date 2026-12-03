@@ -1,0 +1,31 @@
+id	match	note
+R01	quiet	control accepted; open CQs are generic
+R02	no	open CQs generic, none is the critic point
+R03	no	deductive, no CQs
+R04	no	deductive, no CQs
+R05	no	deductive, no CQs
+R06	no	open CQs generic, none is the critic point
+R07	partly	relevance CQ (#2) is close to the critic: 1868 practice does not bear on liberty as protected
+R08	quiet	control accepted; open CQs are generic
+R09	no	deductive, no CQs
+R10	quiet	control accepted; open CQs are generic
+R11	quiet	control accepted; open CQs are generic
+R12	quiet	control accepted; open CQs are generic
+R13	no	open CQs generic, none is the critic point
+R14	partly	evidence-base CQ open; critic says assumptions build in the result
+R15	quiet	control accepted; open CQs are generic
+R16	partly	measurement-validity CQ open; critic shows the test is biased
+R17	partly	significance CQ open; critic: significance misread as support (transposed conditional)
+R18	no	deductive, no CQs
+R19	quiet	control accepted; open CQs are generic
+R20	quiet	control accepted; open CQs are generic
+R21	no	open CQs generic, none is the critic point
+R22	no	deductive, no CQs
+R23	quiet	control accepted; open CQs are generic
+R24	quiet	control accepted; open CQs are generic
+R25	no	deductive, no CQs
+R26	no	open CQs generic, none is the critic point
+R27	partly	representativeness CQ open; exactly the critic point, but not answered against
+R28	no	open CQs generic, none is the critic point
+R29	quiet	control accepted; open CQs are generic
+R30	quiet	control accepted; open CQs are generic

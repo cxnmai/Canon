@@ -19,7 +19,7 @@ Next, in order (driven by the experiments in [`experiments/`](experiments/)):
    - X12 (30 real arguments): Canon locates the critic's weak point in about half of the logical-gap cases. It cannot tell harmless enthymemes from contested ones, and structural readings fired on 0/30.
    - Next:
      - ~~rank certified bridges by contestedness~~: tried in X13/X13b and refuted. Good real arguments are defeasible, so a deductive step is rightly contested. Kept from it: the CLI prints *the step the argument takes*, and `background` lets the author grant it explicitly;
-     - **a defeasible/strength layer** (M10 argumentation, probability coherence): the way to tell a strong inductive step (Snow) from a weak one (Inhofe), per X13b. v1 engine works (ADR 0015); next is the scheme library with sourced critical questions and X14;
+     - **a defeasible/strength layer** (M10 argumentation, probability coherence): the way to tell a strong inductive step (Snow) from a weak one (Inhofe), per X13b. v1 engine works (ADR 0015). X14 (sourced critical questions) accepted everything: no one answered the questions. Next is X15, an explicit objector role that answers critical questions as checkable `objection`s;
      - **ambiguity elicitation at translation time** for lexical and referential ambiguity (X8 worked, X12 readings 0/30);
      - a fresh test set to measure X10's precision (its converse filter was chosen post hoc);
      - relevance ranking for bridges (distractor predicates, X11b);
@@ -193,7 +193,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 
 - [x] ADR for the layer (ADR 0015): flat ABA over kernel theorems (gated assumptions `ok(a)`), grounded semantics, attacks computed from kernel proofs, never stipulated. Preferences and last-link come later.
 - [x] v1 engine `crates/argue` and `canon check` syntax: `rule`, `unless`, `objection`, `defend`, `assess`. Tests: Tweety, Nixon, reinstatement, Snow vs Inhofe (`e11`).
-- [ ] Scheme library with *sourced* critical questions (research 11), then experiment X14 on the X12 arguments
+- [x] Scheme library with *sourced* critical questions (`docs/experiments/x14/schemes.md`, from research 11); X14 refuted, since open questions default in the argument's favour
+- [ ] X15: an objector role answers critical questions as `objection`s; test discrimination on the X12 arguments
 - [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
 - [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas
 - [ ] Grounded certificates (argument-game trees) and explanation output

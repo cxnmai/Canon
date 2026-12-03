@@ -1,0 +1,25 @@
+-- R16: scheme S4
+var sixers celtics cornell no_hot_hand unclear unrepresentative unstable too_small invalid external : bool
+gloss sixers: the 76ers shooting records show no positive correlation between successive shots
+gloss celtics: Celtics free-throw records show the same
+gloss cornell: a controlled shooting experiment with Cornell teams shows the same
+gloss no_hot_hand: successive shots are not positively correlated
+gloss unclear: the pattern in the 76ers records, Celtics free-throw records and the Cornell experiment is not clear-cut enough, or not in the right direction, to support the inference about basketball players generally
+gloss unrepresentative: the 76ers records, Celtics free-throw records and the Cornell experiment is not representative of basketball players generally
+gloss unstable: the pattern will not be stable across all the circumstances relevant to basketball players generally
+gloss too_small: the 76ers records, Celtics free-throw records and the Cornell experiment is not large and reliable enough to support the inference
+gloss invalid: the 76ers records, Celtics free-throw records and the Cornell experiment is not measured in a way that gives valid information about basketball players generally
+gloss external: there are external considerations that invalidate the claim about basketball players generally
+
+premise Sixers: sixers
+premise Celtics: celtics
+premise Cornell: cornell
+premise Stable: ~ unstable
+rule Inference: sixers /\ celtics /\ cornell ==> no_hot_hand
+unless Inference: unclear
+unless Inference: unrepresentative
+unless Inference: unstable
+unless Inference: too_small
+unless Inference: invalid
+unless Inference: external
+assess Conclusion: no_hot_hand

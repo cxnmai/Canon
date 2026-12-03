@@ -28,3 +28,4 @@ Rules:
 | X11 | Certified bridge premises recover hidden assumptions | v1 **refuted** (3/9: ranking); X11b v2 **supported** on held-out files (6/9) |
 | X12 | On 30 real arguments with published critiques, Canon's output points at the critic's weak point | **supported with qualifications** (gap categories 60% judge / 47% main hit-or-partial; controls quiet only 25%; readings fired 0/30; 80% of bridges are premise ⇒ conclusion) |
 | X13 | A blind rater labels certified bridges granted/contested, so sound real arguments go quiet | **refuted** (bridges: controls quiet 25%, 37/40 contested); X13b (rate the whole step) **refuted** (33%): good real arguments are defeasible, so their deductive step is rightly contested |
+| X14 | Defeasible formalization with sourced critical questions accepts good real arguments and catches bad ones | **refuted** (controls accepted 12/12, but gap hits 22%, 0 defeats: nobody answers the critical questions, so all are presumed favourable) |

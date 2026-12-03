@@ -1,0 +1,16 @@
+-- R07: scheme S7
+var history_guides no_abortion_right unacceptable irrelevant insufficient dialectical : bool
+gloss history_guides: history and tradition map the essential components of the Nation's concept of ordered liberty
+gloss no_abortion_right: the Fourteenth Amendment does not protect the right to an abortion
+gloss unacceptable: the attributes of the history and tradition of ordered liberty are poorly supported impressions rather than true of each case
+gloss irrelevant: the history and tradition of ordered liberty are not typical and do not bear on the liberty protected by the Fourteenth Amendment
+gloss insufficient: the attributes of the history and tradition of ordered liberty could be true and relevant yet the conclusion about the liberty protected by the Fourteenth Amendment wrong
+gloss dialectical: the history and tradition of ordered liberty have other attributes or counter-cases that make the conclusion too strong or too weak
+
+premise History: history_guides
+rule Inference: history_guides ==> no_abortion_right
+unless Inference: unacceptable
+unless Inference: irrelevant
+unless Inference: insufficient
+unless Inference: dialectical
+assess Conclusion: no_abortion_right

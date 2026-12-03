@@ -1,0 +1,22 @@
+-- R02: scheme S7
+var parity evasions_rare office tests_banned changed unacceptable irrelevant insufficient dialectical : bool
+gloss parity: voter turnout and registration rates approach parity
+gloss evasions_rare: blatantly discriminatory evasions of federal decrees are rare
+gloss office: minority candidates hold office at unprecedented levels
+gloss tests_banned: the tests and devices that blocked access to the ballot have been forbidden nationwide for over 40 years
+gloss changed: things have changed dramatically in the covered jurisdictions
+gloss unacceptable: the attributes of the cited indicators are poorly supported impressions rather than true of each case
+gloss irrelevant: the cited indicators are not typical and do not bear on the covered jurisdictions
+gloss insufficient: the attributes of the cited indicators could be true and relevant yet the conclusion about the covered jurisdictions wrong
+gloss dialectical: the cited indicators have other attributes or counter-cases that make the conclusion too strong or too weak
+
+premise Parity: parity
+premise Evasions: evasions_rare
+premise Office: office
+premise Tests: tests_banned
+rule Inference: parity /\ evasions_rare /\ office /\ tests_banned ==> changed
+unless Inference: unacceptable
+unless Inference: irrelevant
+unless Inference: insufficient
+unless Inference: dialectical
+assess Conclusion: changed

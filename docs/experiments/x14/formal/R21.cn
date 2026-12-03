@@ -1,0 +1,18 @@
+-- R21: scheme S5
+var greatest_loss deprives wrong_because_loss other_factor weak_mechanism not_applicable intervening : bool
+gloss greatest_loss: the loss of one's life is one of the greatest losses one can suffer
+gloss deprives: the loss of one's life deprives one of all the experiences, activities, projects and enjoyments of one's future
+gloss wrong_because_loss: killing someone is wrong primarily because it inflicts one of the greatest possible losses on the victim
+gloss other_factor: the association of the loss of one's future with the wrongness of killing is a coincidence or another factor explains it
+gloss weak_mechanism: the mechanism from the loss of one's future to the wrongness of killing is not strong enough to produce the effect
+gloss not_applicable: the causal mechanism from the loss of one's future to the wrongness of killing does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism from the loss of one's future to the wrongness of killing
+
+premise Greatest: greatest_loss
+premise Deprives: deprives
+rule Inference: greatest_loss /\ deprives ==> wrong_because_loss
+unless Inference: other_factor
+unless Inference: weak_mechanism
+unless Inference: not_applicable
+unless Inference: intervening
+assess Conclusion: wrong_because_loss

@@ -1,0 +1,15 @@
+-- R13: scheme S1
+var asserts gap_real position unreliable not_asserted : bool
+gloss asserts: the McAuliffe campaign asserts that women earn about 77 cents per dollar for the same job
+gloss gap_real: the gender wage gap is real and women earn about 77 cents per dollar for the same job
+gloss position: the McAuliffe campaign is not in a position to know whether women earn about 77 cents for every dollar a man earns for the same job
+gloss unreliable: the McAuliffe campaign is not an honest, reliable source
+gloss not_asserted: the McAuliffe campaign did not assert that women earn about 77 cents for every dollar a man earns for the same job
+
+premise Asserts: asserts
+premise Asserted: ~ not_asserted
+rule Inference: asserts ==> gap_real
+unless Inference: position
+unless Inference: unreliable
+unless Inference: not_asserted
+assess Conclusion: gap_real

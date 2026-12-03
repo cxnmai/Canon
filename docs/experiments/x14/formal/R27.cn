@@ -1,0 +1,22 @@
+-- R27: scheme S4
+var snowball warmest doubt_warming unclear unrepresentative unstable too_small invalid external : bool
+gloss snowball: it is very cold and unseasonable outside, as shown by a snowball
+gloss warmest: it is said that 2014 was the warmest year on record
+gloss doubt_warming: the claim that the climate is warming is doubtful
+gloss unclear: the pattern in a snowball on one day in Washington is not clear-cut enough, or not in the right direction, to support the inference about the global climate
+gloss unrepresentative: a snowball on one day in Washington is not representative of the global climate
+gloss unstable: the pattern will not be stable across all the circumstances relevant to the global climate
+gloss too_small: a snowball on one day in Washington is not large and reliable enough to support the inference
+gloss invalid: a snowball on one day in Washington is not measured in a way that gives valid information about the global climate
+gloss external: there are external considerations that invalidate the claim about the global climate
+
+premise Snowball: snowball
+premise Warmest: warmest
+rule Inference: snowball ==> doubt_warming
+unless Inference: unclear
+unless Inference: unrepresentative
+unless Inference: unstable
+unless Inference: too_small
+unless Inference: invalid
+unless Inference: external
+assess Conclusion: doubt_warming
