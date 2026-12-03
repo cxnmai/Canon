@@ -56,6 +56,61 @@ impl Prop {
     }
 }
 
+/// `premises ⊨ goal` over `n` atoms, by SAT: the premises plus `¬goal` are
+/// unsatisfiable. Untrusted search only; theorems still come from the kernel.
+fn entails(premises: &[&Prop], goal: &Prop, n: usize) -> bool {
+    use varisat::{ExtendFormula, Lit, Solver};
+    fn enc(p: &Prop, s: &mut Solver, vars: &[Lit]) -> Lit {
+        match p {
+            Prop::Atom(i) => vars[*i],
+            Prop::Const(b) => {
+                let x = s.new_lit();
+                s.add_clause(&[if *b { x } else { !x }]);
+                x
+            }
+            Prop::Not(a) => !enc(a, s, vars),
+            Prop::Bin(op, a, b) => {
+                let (a, b) = (enc(a, s, vars), enc(b, s, vars));
+                let x = s.new_lit();
+                // Tseitin: x <-> (a op b).
+                match op {
+                    Op::And => {
+                        s.add_clause(&[!x, a]);
+                        s.add_clause(&[!x, b]);
+                        s.add_clause(&[x, !a, !b]);
+                    }
+                    Op::Or => {
+                        s.add_clause(&[!x, a, b]);
+                        s.add_clause(&[x, !a]);
+                        s.add_clause(&[x, !b]);
+                    }
+                    Op::Imp => {
+                        s.add_clause(&[!x, !a, b]);
+                        s.add_clause(&[x, a]);
+                        s.add_clause(&[x, !b]);
+                    }
+                    Op::Iff => {
+                        s.add_clause(&[!x, !a, b]);
+                        s.add_clause(&[!x, a, !b]);
+                        s.add_clause(&[x, a, b]);
+                        s.add_clause(&[x, !a, !b]);
+                    }
+                }
+                x
+            }
+        }
+    }
+    let mut s = Solver::new();
+    let vars: Vec<Lit> = (0..n).map(|_| s.new_lit()).collect();
+    for p in premises {
+        let l = enc(p, &mut s, &vars);
+        s.add_clause(&[l]);
+    }
+    let g = enc(goal, &mut s, &vars);
+    s.add_clause(&[!g]);
+    !s.solve().expect("in-memory SAT solving does not fail")
+}
+
 /// Atoms shared across the formulas of one problem.
 #[derive(Default)]
 struct Atoms(Vec<Term>);
@@ -461,13 +516,18 @@ impl Logic {
         let mut atoms = Atoms::default();
         let goal_p = self.skeleton(goal, &mut atoms);
         let props: Vec<Prop> = terms.iter().map(|t| self.skeleton(t, &mut atoms)).collect();
-        if atoms.0.len() > MAX_ATOMS {
-            return Ok(None);
-        }
+        // Search and minimization are SAT checks (untrusted), so they have no
+        // atom cap; only the kernel proof of the minimized problem is built
+        // by truth tables (X16/X17: a silent cap here hid real arguments).
         let n = atoms.0.len();
         let valid = |keep: &[bool]| {
-            (0..1u64 << n)
-                .all(|v| goal_p.eval(v) || props.iter().zip(keep).any(|(p, &k)| k && !p.eval(v)))
+            let kept: Vec<&Prop> = props
+                .iter()
+                .zip(keep)
+                .filter(|(_, k)| **k)
+                .map(|(p, _)| p)
+                .collect();
+            entails(&kept, &goal_p, n)
         };
         let mut keep = vec![true; items.len()];
         if !valid(&keep) {

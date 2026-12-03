@@ -474,3 +474,28 @@ fn conjunctive_goals_of_universals_are_proved() {
             .is_none()
     );
 }
+
+/// Search has no atom cap: a goal that needs 3 of 30 premises over 30+
+/// atoms is proved from exactly those (the old truth-table search returned
+/// "no proof" above 20 atoms, which hid real arguments; X17).
+#[test]
+fn many_atoms_with_a_small_relevant_core_are_proved() {
+    let l = Logic::new_classical().unwrap();
+    let p = |s: &str| l.parse(s).unwrap();
+    let mut premises: Vec<Term> = (0..27)
+        .map(|i| p(&format!("(n{i} : bool) ==> (m{i} : bool)")))
+        .collect();
+    let core = [
+        p("(a : bool)"),
+        p("(a : bool) ==> (b : bool)"),
+        p("(b : bool) ==> (c : bool)"),
+    ];
+    premises.extend(core.iter().cloned());
+    let th = l.prove(&premises, &p("(c : bool)")).unwrap().unwrap();
+    let mut hyps: Vec<Term> = th.hyps().to_vec();
+    let mut want = core.to_vec();
+    hyps.sort_by_key(|t| format!("{t:?}"));
+    want.sort_by_key(|t| format!("{t:?}"));
+    assert_eq!(hyps, want);
+    assert!(l.prove(&premises, &p("(m0 : bool)")).unwrap().is_none());
+}

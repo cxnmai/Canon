@@ -73,8 +73,18 @@ What this does and does not show:
    - only 7/26 of the conceded ones were.
 
    The simulated author pushed back hardest on the objection that, in reality, changed the author's mind. A likely reason: the strongest objections hit the post's core and invite a reply, while peripheral ones are cheap to concede. With 4 cases this is a hypothesis for a future test, not a finding.
-3. **Grounded semantics treats every conceded objection as decisive.** Even a peripheral one defeats the whole argument (11 of 20 rejected). For informal posts with many independent reasons, a strength or "how much of the case survives" measure would be more informative than a single verdict.
+3. **Under grounded semantics a conceded objection on a post's only line of support defeats the whole argument.** 11 of 20 posts were rejected after the erratum below. For informal posts with many independent reasons, a strength or "how much of the case survives" measure would be more informative than a single verdict.
 
 **Lessons:**
 - Usefulness on real disputes should be measured against *expert* critiques or against outcomes, not against what persuaded the original poster.
 - Each surviving objection should be reported with the part of the argument it removes, not only a global accept/reject.
+
+## Erratum (2026-12-04)
+A prover bug affected some statuses in this experiment.
+- **Cause:** `Logic::prove` returned "no proof" whenever a problem had more than 20 atoms, which is indistinguishable from "no proof exists". Attack searches in larger files therefore silently found no attack. Search and minimization now use a SAT solver, so the cap applies only to the kernel proof of the minimized core.
+- **Statuses rerun with the fixed prover** (`x17/statuses-after-prover-fix.txt`):
+  - C03: rejected became undecided;
+  - C09 and C15: accepted became rejected, because each of their lines was taken out by a conceded objection.
+- **Corrected counts:** before the fix 10 rejected, 7 undecided, 3 accepted (the text above previously said 11 rejected, a miscount); after the fix 11 rejected, 8 undecided, 1 accepted.
+- **Unaffected:** the registered metrics (coverage, specificity, P3) compare objection text with replies and do not depend on statuses. The X15 and X16 statuses were rerun too and are unchanged.
+

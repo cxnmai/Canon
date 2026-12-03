@@ -29,7 +29,7 @@ Next, in order (driven by the experiments in [`experiments/`](experiments/)):
 3. **Automation gaps:**
    - quantifiers below implications and disjunctions;
    - the kernel/logic caching from research 09;
-   - the propositional-atom cap in `Logic::prove` (`MAX_ATOMS = 20`): defeasible theories with many exceptions hit it (X16/U10). The engine now passes only the relevant exception clauses, but larger real arguments will need a better search.
+   - ~~the propositional-atom cap in `Logic::prove`~~: search and minimization are now SAT-based (varisat), so the cap (20) applies only to the kernel proof of the minimized core. The old cap silently returned "no proof" (X16/U10, X17 erratum).
 4. **Model search:** symmetry breaking and a solver-effort limit (X7 open items).
 5. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
 6. **Modal/deontic library (M4)** as `def` files, then the rest of **controlled English (M5)** (v0 works, ADR 0014), then **argumentation (M10)**.
@@ -197,10 +197,10 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Scheme library with *sourced* critical questions (`docs/experiments/x14/schemes.md`, from research 11); X14 refuted, since open questions default in the argument's favour
 - [x] X15: an objector role answers critical questions as `objection`s. Supported with caveats: first discrimination (sound 5/5 accepted, others 76% down); likely recall bias
 - [x] X16: objector on unfamiliar (freshly written) arguments. Supported: sound 8/8, flawed 14/16 down; X15 not mainly recall
-- [~] Objection vocabulary: `objection L against R: E` (undercutting objections with their own glossed atoms) works. Still to do: sourced statistical critical questions (base rate, transposed conditional, equivocation), per X16
+- [~] Objection vocabulary: `objection L against R: E` (undercutting objections with their own glossed atoms) works. Still to do: statistical critical questions. Sourced principles are in research 11 (addendum: RSS 2001, Gigerenzer & Edwards 2003, ASA 2016); questions derived from them must be labelled as derived
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
 - [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)
-- [ ] Per-objection reporting: which part of the case each surviving objection removes (X17: one conceded peripheral objection defeats everything under grounded semantics)
+- [x] Per-objection reporting: lines of support (which objection took out which line) and decisiveness (each objection removed in turn; jointly decisive sets)
 - [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
 - [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas
 - [ ] Grounded certificates (argument-game trees) and explanation output

@@ -481,6 +481,153 @@ fn run_goal(
     }
 }
 
+/// After a defeasible assessment (X17): which line of support each
+/// objection takes out, and which objections decide the outcome. An
+/// objection is decisive when removing it (and its preferences) changes the
+/// claim's status; the counterfactual is assessed by the same engine.
+fn report_lines_and_decisiveness(
+    l: &mut Logic,
+    theory: &Theory,
+    claim: &Term,
+    a: &canon_argue::Assessment,
+    out: &mut String,
+) -> Result<(), String> {
+    use std::fmt::Write;
+    let kind = |label: &str| a.kinds.iter().find(|(k, _)| k == label).map(|(_, k)| *k);
+    let word = |s: Status| match s {
+        Status::In => "accepted",
+        Status::Out => "rejected",
+        Status::Undec => "undecided",
+    };
+    // Lines of support: each argument for the claim, by the rules it uses.
+    // Arguments that rest on an objection are ex falso artifacts (an
+    // objection plus its denial prove anything) and are not lines of support.
+    let support: Vec<usize> = a
+        .for_claim
+        .iter()
+        .copied()
+        .filter(|&i| {
+            !a.arguments[i]
+                .uses
+                .iter()
+                .any(|u| kind(u) == Some(Kind::Objection))
+        })
+        .collect();
+    if support.len() > 1 || support.iter().any(|&i| a.arguments[i].status != Status::In) {
+        let lines: Vec<String> = support
+            .iter()
+            .map(|&i| {
+                let arg = &a.arguments[i];
+                let rules: Vec<&str> = arg
+                    .uses
+                    .iter()
+                    .filter(|u| kind(u) == Some(Kind::Rule))
+                    .map(String::as_str)
+                    .collect();
+                let by: Vec<String> = a
+                    .attacks
+                    .iter()
+                    // An OUT line is taken out by IN attackers; an
+                    // UNDEC line is contested by UNDEC ones.
+                    .filter(|(x, y)| {
+                        *y == i
+                            && a.arguments[*x].status
+                                == if arg.status == Status::Out {
+                                    Status::In
+                                } else {
+                                    Status::Undec
+                                }
+                    })
+                    .map(|(x, _)| {
+                        let att = &a.arguments[*x];
+                        let mut who: Vec<String> = att
+                            .uses
+                            .iter()
+                            .filter(|u| kind(u) == Some(Kind::Objection))
+                            .cloned()
+                            .collect();
+                        if who.is_empty() {
+                            who = att
+                                .background
+                                .iter()
+                                .chain(&att.exceptions)
+                                .cloned()
+                                .collect();
+                        }
+                        who.join(" + ")
+                    })
+                    .collect::<std::collections::BTreeSet<String>>()
+                    .into_iter()
+                    .collect();
+                let via = if rules.is_empty() {
+                    "premises only".to_string()
+                } else {
+                    rules.join(", ")
+                };
+                let fate = match arg.status {
+                    Status::In => "stands".to_string(),
+                    s if by.is_empty() => word(s).to_string(),
+                    Status::Out => format!("taken out by {}", by.join(" and by ")),
+                    Status::Undec => format!("contested by {}", by.join(" and by ")),
+                };
+                format!("via {via}: {fate}")
+            })
+            .collect();
+        writeln!(out, "Lines of support: {}.", lines.join("; ")).ok();
+    }
+    // Decisiveness: re-assess without each objection.
+    let objections: Vec<&str> = theory
+        .items
+        .iter()
+        .filter(|i| i.kind == Kind::Objection)
+        .map(|i| i.label.as_str())
+        .collect();
+    if objections.is_empty() {
+        return Ok(());
+    }
+    let mut parts = Vec::new();
+    for o in objections {
+        let mut t = theory.clone();
+        t.items.retain(|i| i.label != o);
+        t.preferences.retain(|(x, y)| x != o && y != o);
+        let b = assess(l, &t, claim, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?;
+        parts.push(if b.status == a.status {
+            format!("{o}: not decisive (without it, still {})", word(b.status))
+        } else {
+            format!("{o}: decisive (without it, {})", word(b.status))
+        });
+    }
+    writeln!(
+        out,
+        "Objections, each removed in turn: {}.",
+        parts.join("; ")
+    )
+    .ok();
+    // Objections that only matter together (each alone is redundant).
+    if !parts.iter().any(|p| p.contains(": decisive")) {
+        let mut t = theory.clone();
+        t.items.retain(|i| i.kind != Kind::Objection);
+        t.preferences.retain(|(x, y)| {
+            [x, y].iter().all(|l| {
+                theory
+                    .items
+                    .iter()
+                    .any(|i| i.label == **l && i.kind != Kind::Objection)
+            })
+        });
+        let b = assess(l, &t, claim, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?;
+        if b.status != a.status {
+            writeln!(
+                out,
+                "No single objection is decisive, but together they are: without any objection, the claim is {}.",
+                word(b.status)
+            )
+            .ok();
+        }
+    }
+    Ok(())
+}
+
 /// Automatic alternative readings (X10): replace one premise at a time by a
 /// standard variant (`canon_audit::readings`) and report each variant that
 /// changes a certified verdict. A flip to "follows" counts only if the
@@ -880,6 +1027,8 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         }
                     }
                 }
+                report_lines_and_decisiveness(&mut l, &theory, &claim, &a, out)
+                    .map_err(|e| format!("line {n}: {e}"))?;
                 if defend && a.status != Status::In {
                     all_ok = false;
                     writeln!(
@@ -1124,6 +1273,29 @@ mod tests {
         }
         let err = check(&format!("{base}prefer P over Nope\n"), &mut String::new()).unwrap_err();
         assert!(err.contains("`Nope`"), "{err}");
+    }
+
+    /// Each line of support is reported with what took it out, and each
+    /// objection with whether it alone decides the outcome (X17).
+    #[test]
+    fn lines_of_support_and_decisive_objections() {
+        let base = "var a b c x y : bool\npremise A: a\npremise B: b\n\
+            rule R1: a ==> c\nunless R1: x\nrule R2: b ==> c\nunless R2: y\n";
+        let mut out = String::new();
+        let src = format!("{base}objection O1: x\nassess C: c\n");
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("Accepted"), "{out}");
+        assert!(out.contains("via R1: taken out by O1"), "{out}");
+        assert!(out.contains("via R2: stands"), "{out}");
+        assert!(
+            out.contains("O1: not decisive (without it, still accepted)"),
+            "{out}"
+        );
+        let mut out = String::new();
+        let src = format!("{base}objection O1: x\nobjection O2: y\nassess C: c\n");
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("Rejected"), "{out}");
+        assert!(out.contains("O1: decisive (without it, accepted)"), "{out}");
     }
 
     #[test]

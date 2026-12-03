@@ -484,3 +484,19 @@ Template:
   - Exploratory: the defender answered 4 objections, and all 4 were the persuasive point; only 7/26 conceded ones were.
 - **Evidence:** `x17/score.py` output in `docs/experiments/X17-changemyview.md`.
 - **Next (resume here):** per-objection reporting (what part of the case each surviving objection removes); evaluate against expert critiques, not persuasion; sourced statistical critical questions.
+
+## 2026-12-04: Per-objection reporting; SAT-based proof search removes a silent wrong-verdict bug
+- **Who:** omp agent (claude-opus-5-5); subagent StatCQScout (research 11 addendum)
+- **Did:**
+  - **Per-objection reporting** in `canon check` defeasible goals:
+    - "Lines of support": each argument for the claim, by rule, with what took it out or contests it. Ex falso arguments (an objection plus its denial) are excluded.
+    - "Objections, each removed in turn": decisive or not, by re-assessing without each objection.
+    - A jointly-decisive line when no single objection decides the outcome.
+    - Test `lines_of_support_and_decisive_objections`.
+  - **Bug found while building it:** `Logic::prove` returned "no proof" above 20 atoms, so attack searches in larger defeasible files silently found nothing. X17/C07 was accepted with both conceded objections ignored. Search and minimization in `try_plan` now use a SAT check (varisat, now a `canon-logic` dependency; untrusted search, kernel unchanged), so the cap applies only to the kernel proof of the minimized core. Test `many_atoms_with_a_small_relevant_core_are_proved` (30 premises, 3-premise core).
+  - **Re-checked earlier experiments:** X15 and X16 statuses are unchanged. X17 had 3 status changes; erratum added, registered metrics unaffected (plus a miscount fixed: 10 rejected before the fix, not 11).
+  - **Research 11 addendum:** sourced statistical-reasoning principles (RSS 2001 Sally Clark statement, Gigerenzer & Edwards 2003, ASA 2016, RSS practitioner guide 1).
+- **Evidence:** `bash scripts/ci.sh` passes, with the T1/T2 results diffs unchanged; CLI 11/11; logic auto 9/9.
+- **Next (resume here):**
+  - Scheme library v2 with S8 probabilistic evidence (questions derived from the research 11 addendum, labelled as derived).
+  - Evaluate against expert critiques (the X12 set) with the full pipeline (objector, defender, per-objection reports).
