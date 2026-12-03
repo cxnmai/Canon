@@ -1,0 +1,10 @@
+-- R04: scheme D
+var normal_use undisputed trade_is_use : bool
+gloss normal_use: it is reasonable and normal to say that petitioner used his MAC-10 by trading it for cocaine
+gloss undisputed: the dissent does not contend that it is not normal to say so
+gloss trade_is_use: trading the MAC-10 for cocaine is a use of a firearm under the statute
+
+premise Normal: normal_use
+premise Undisputed: undisputed
+rule Inference: normal_use ==> trade_is_use
+assess Conclusion: trade_is_use

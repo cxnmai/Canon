@@ -1,0 +1,17 @@
+-- R06: scheme S7
+var idiom_existed only_with_against unacceptable irrelevant insufficient dialectical : bool
+gloss idiom_existed: the phrase 'bear Arms' had at the founding an idiomatic military meaning
+gloss only_with_against: the phrase unequivocally bore the idiomatic meaning only when followed by 'against'
+gloss unacceptable: the attributes of the founding-era uses of 'bear Arms' are poorly supported impressions rather than true of each case
+gloss irrelevant: the founding-era uses of 'bear Arms' are not typical and do not bear on all founding-era uses of the phrase
+gloss insufficient: the attributes of the founding-era uses of 'bear Arms' could be true and relevant yet the conclusion about all founding-era uses of the phrase wrong
+gloss dialectical: the founding-era uses of 'bear Arms' have other attributes or counter-cases that make the conclusion too strong or too weak
+
+premise Idiom: idiom_existed
+rule Inference: idiom_existed ==> only_with_against
+unless Inference: unacceptable
+unless Inference: irrelevant
+unless Inference: insufficient
+unless Inference: dialectical
+objection Ok: dialectical
+assess Conclusion: only_with_against

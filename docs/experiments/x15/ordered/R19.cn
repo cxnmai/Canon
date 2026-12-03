@@ -1,0 +1,19 @@
+-- R19: scheme S5
+var mixed only_water water_causes other_factor weak_mechanism not_applicable intervening : bool
+gloss mixed: the two groups of 300,000 persons of various conditions are intimately mixed
+gloss only_water: the two groups are divided by no other circumstance than the difference of water supply
+gloss water_causes: the water supply causes the difference in cholera deaths
+gloss other_factor: the association of the water company supply with cholera deaths is a coincidence or another factor explains it
+gloss weak_mechanism: the mechanism from the water company supply to cholera deaths is not strong enough to produce the effect
+gloss not_applicable: the causal mechanism from the water company supply to cholera deaths does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism from the water company supply to cholera deaths
+
+premise Mixed: mixed
+premise OnlyWater: only_water
+premise NoOther: ~ other_factor
+rule Inference: mixed /\ only_water ==> water_causes
+unless Inference: other_factor
+unless Inference: weak_mechanism
+unless Inference: not_applicable
+unless Inference: intervening
+assess Conclusion: water_causes

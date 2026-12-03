@@ -1,0 +1,24 @@
+-- R30: scheme S6
+var small share week tax_inadequate not_problem bad_goal impractical plan_undefined side_effects better_alternative : bool
+gloss small: the new tax will bring in less than $5 billion per year
+gloss share: that is 0.4 percent of annual individual income taxes paid
+gloss week: that is enough to pay one week's interest on the national debt
+gloss tax_inadequate: the new tax is too small to be a real answer to the debt
+gloss not_problem: the national debt is not really a problem, or is not well defined
+gloss bad_goal: reducing the national debt is not desirable enough, or conflicts with goals we will not sacrifice
+gloss impractical: the new tax is not practically possible to carry out
+gloss plan_undefined: the new tax is not well defined
+gloss side_effects: the new tax has negative side effects that outweigh it
+gloss better_alternative: there is a better alternative to the new tax for achieving reducing the national debt
+
+premise Small: small
+premise Share: share
+premise Week: week
+rule Inference: small /\ share /\ week ==> tax_inadequate
+unless Inference: not_problem
+unless Inference: bad_goal
+unless Inference: impractical
+unless Inference: plan_undefined
+unless Inference: side_effects
+unless Inference: better_alternative
+assess Conclusion: tax_inadequate

@@ -1,0 +1,23 @@
+-- R14: scheme S2
+var asserts claims_proof mostly_false credibility field opinion untrustworthy inconsistent no_backup : bool
+gloss asserts: Ioannidis asserts that most claimed research findings are false
+gloss claims_proof: Ioannidis states that it can be proven
+gloss mostly_false: most claimed research findings are false
+gloss credibility: Ioannidis is not a credible expert source
+gloss field: Ioannidis is not an expert in the field that most claimed research findings are false belongs to
+gloss opinion: what Ioannidis asserted does not imply that most claimed research findings are false
+gloss untrustworthy: Ioannidis is not personally reliable as a source
+gloss inconsistent: most claimed research findings are false is inconsistent with what other experts assert
+gloss no_backup: the assertion of Ioannidis is not based on evidence
+
+premise Asserts: asserts
+premise ClaimsProof: claims_proof
+premise Opinion: ~ opinion
+rule Inference: asserts ==> mostly_false
+unless Inference: credibility
+unless Inference: field
+unless Inference: opinion
+unless Inference: untrustworthy
+unless Inference: inconsistent
+unless Inference: no_backup
+assess Conclusion: mostly_false

@@ -1,0 +1,16 @@
+-- R11: scheme S1
+var obama_asserts keep_plan position unreliable not_asserted : bool
+gloss obama_asserts: President Obama asserts that people who like their doctor or plan will be able to keep it
+gloss keep_plan: people who like their doctor or plan will be able to keep it
+gloss position: President Obama is not in a position to know whether people can keep their doctors and health plans
+gloss unreliable: President Obama is not an honest, reliable source
+gloss not_asserted: President Obama did not assert that people can keep their doctors and health plans
+
+premise Asserts: obama_asserts
+premise Asserted: ~ not_asserted
+rule Inference: obama_asserts ==> keep_plan
+unless Inference: position
+unless Inference: unreliable
+unless Inference: not_asserted
+objection Ok: position
+assess Conclusion: keep_plan

@@ -1,0 +1,19 @@
+-- R01: scheme S3
+var similar reversed_not_inferior construction no_badge differ wrong_conclusion other_case : bool
+gloss similar: a law in precisely similar terms would be enacted by a colored-dominated legislature
+gloss reversed_not_inferior: such a law would not relegate the white race to an inferior position
+gloss construction: the colored race chooses to put the construction of inferiority upon the act
+gloss no_badge: the act does not by itself stamp the colored race with a badge of inferiority
+gloss differ: there are respects in which the actual separation act and the reversed case differ that undermine the force of the similarity
+gloss wrong_conclusion: it is not the right conclusion to draw in the actual separation act that the act does not by itself stamp the colored race with inferiority
+gloss other_case: some other case similar to the actual separation act calls for a conclusion other than that the act does not by itself stamp the colored race with inferiority
+
+premise Similar: similar
+premise Reversed: reversed_not_inferior
+premise Construction: construction
+rule Inference: similar /\ reversed_not_inferior ==> no_badge
+unless Inference: differ
+unless Inference: wrong_conclusion
+unless Inference: other_case
+assess Conclusion: no_badge
+objection Ok: differ

@@ -1,0 +1,13 @@
+-- R23: scheme D
+var just_start just_steps preserving just_result : bool
+gloss just_start: the situation at the start is just
+gloss just_steps: every step is made in accordance with the principle of justice in transfer
+gloss preserving: the means specified by the principle of justice in transfer are justice-preserving
+gloss just_result: any situation arising from the just situation by just steps is itself just
+
+premise Start: just_start
+premise Steps: just_steps
+premise Preserving: preserving
+rule Inference: just_start /\ just_steps /\ preserving ==> just_result
+objection Ok: ~ preserving
+assess Conclusion: just_result

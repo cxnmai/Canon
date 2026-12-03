@@ -416,3 +416,17 @@ Template:
   - X12–X14 together: Canon structures and certifies the evaluation but does not supply the answers to critical questions.
 - **Evidence:** `x14/score.py` output in `docs/experiments/X14-schemes-critical-questions.md`; `bash scripts/ci.sh` passes.
 - **Next (resume here):** X15, an explicit objector role (blind to critiques) that answers open critical questions as checkable `objection`s; register before running.
+
+## 2026-12-04: X15 objector: first discrimination; CLI warns about material after the last goal
+- **Who:** omp agent (claude-opus-5-5); subagents X15Objector (blind to critiques), X15Judge (blind)
+- **Did:**
+  - Pre-registered X15. An objector appended `objection`s to the X14 formalizations, answering open critical questions or disputing stated premises, each with a reason.
+  - Built the harness (`x15/packets.py`, which checks that the objector only appended) and scoring (`x15/score.py`). I scored first, then the blind judge.
+  - Disclosed deviation: the objections were appended after the `assess` goal, so the harness moves the goal to the end.
+  - `canon check` now warns about declarations after every goal (new CLI test).
+- **Result:**
+  - Sound arguments 5/5 accepted; the others 76% rejected or undecided; median 1 objection.
+  - Gap match: judge 50% / main 61% yes-or-partly; outright yes 22% / 39% (the registered 33% fails on the judge's scoring).
+  - Supported with caveats: likely recall bias on famous arguments, the same data as X12–X14, and the same model family.
+- **Evidence:** `x15/score.py` output in `docs/experiments/X15-objector.md`; CLI tests 8/8; `bash scripts/ci.sh` passes.
+- **Next (resume here):** X16, the objector on arguments that cannot be in training data, to test recall bias; then defender replies and preferences.

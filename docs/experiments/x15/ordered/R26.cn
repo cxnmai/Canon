@@ -1,0 +1,20 @@
+-- R26: scheme S7
+var teacher roads internet helped unacceptable irrelevant insufficient dialectical : bool
+gloss teacher: there was a great teacher somewhere in the successful person's life
+gloss roads: somebody invested in roads and bridges
+gloss internet: government research created the Internet
+gloss helped: somebody along the line gave every successful person help
+gloss unacceptable: the attributes of the teacher, the roads and bridges and the Internet are poorly supported impressions rather than true of each case
+gloss irrelevant: the teacher, the roads and bridges and the Internet are not typical and do not bear on all successful people and businesses
+gloss insufficient: the attributes of the teacher, the roads and bridges and the Internet could be true and relevant yet the conclusion about all successful people and businesses wrong
+gloss dialectical: the teacher, the roads and bridges and the Internet have other attributes or counter-cases that make the conclusion too strong or too weak
+
+premise Teacher: teacher
+premise Roads: roads
+premise Internet: internet
+rule Inference: teacher /\ roads /\ internet ==> helped
+unless Inference: unacceptable
+unless Inference: irrelevant
+unless Inference: insufficient
+unless Inference: dialectical
+assess Conclusion: helped

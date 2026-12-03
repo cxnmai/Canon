@@ -1,0 +1,14 @@
+-- R24: scheme D
+var true_e believes_e justified_e false_d no_knowledge : bool
+gloss true_e: proposition (e) is true
+gloss believes_e: Smith believes that (e) is true
+gloss justified_e: Smith is justified in believing that (e) is true
+gloss false_d: proposition (d), from which Smith inferred (e), is false
+gloss no_knowledge: Smith does not know that (e) is true
+
+premise True: true_e
+premise Believes: believes_e
+premise Justified: justified_e
+premise FalseLemma: false_d
+rule Inference: true_e /\ believes_e /\ justified_e /\ false_d ==> no_knowledge
+assess Conclusion: no_knowledge

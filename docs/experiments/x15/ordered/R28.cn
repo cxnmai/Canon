@@ -1,0 +1,19 @@
+-- R28: scheme S7
+var hottest_2016 no_bet hottest_decade unacceptable irrelevant insufficient dialectical : bool
+gloss hottest_2016: 2016 was the hottest year on record
+gloss no_bet: the people Fox News supports would not take either bet
+gloss hottest_decade: 2010-2020 will be the hottest decade on record
+gloss unacceptable: the attributes of the year 2016 and the refused bets are poorly supported impressions rather than true of each case
+gloss irrelevant: the year 2016 and the refused bets are not typical and do not bear on the decade 2010-2020
+gloss insufficient: the attributes of the year 2016 and the refused bets could be true and relevant yet the conclusion about the decade 2010-2020 wrong
+gloss dialectical: the year 2016 and the refused bets have other attributes or counter-cases that make the conclusion too strong or too weak
+
+premise Hottest: hottest_2016
+premise NoBet: no_bet
+rule Inference: hottest_2016 /\ no_bet ==> hottest_decade
+unless Inference: unacceptable
+unless Inference: irrelevant
+unless Inference: insufficient
+unless Inference: dialectical
+objection Ok: insufficient
+assess Conclusion: hottest_decade

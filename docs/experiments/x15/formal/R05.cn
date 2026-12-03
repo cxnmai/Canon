@@ -1,0 +1,10 @@
+-- R05: scheme D
+var fires_trans retains_other sex_plays_role : bool
+gloss fires_trans: the employer fires a transgender person identified as male at birth who now identifies as female
+gloss retains_other: the employer retains an otherwise identical employee identified as female at birth
+gloss sex_plays_role: the employee's sex plays an impermissible role in the discharge decision
+
+premise Fires: fires_trans
+premise Retains: retains_other
+rule Inference: fires_trans /\ retains_other ==> sex_plays_role
+assess Conclusion: sex_plays_role

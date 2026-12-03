@@ -524,7 +524,19 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
     // Defeasible material (ADR 0015): never seen by deductive goals.
     let mut defeasible: Vec<Item> = Vec::new();
     let mut exceptions: Vec<Exception> = Vec::new();
+    // Goals see only what is declared before them; remember the last goal
+    // and later declarations, which no goal ever considers (X15).
+    let mut last_goal = 0;
+    let mut declared_at: Vec<(usize, String)> = Vec::new();
     for (n, stmt) in statements(src)? {
+        match &stmt {
+            Stmt::Goal { .. } | Stmt::Assess { .. } => last_goal = n,
+            Stmt::Premise { label, .. } | Stmt::Defeasible { label, .. } => {
+                declared_at.push((n, label.clone()))
+            }
+            Stmt::Unless { rule, .. } => declared_at.push((n, format!("unless {rule}"))),
+            _ => {}
+        }
         let parse = |l: &Logic, frees: &[(String, Type)], body: &str| -> Result<Term, String> {
             l.parse_with(body, frees)
                 .map_err(|e| format!("line {n}: {e:?}"))
@@ -808,6 +820,19 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
             }
         }
     }
+    let unused: Vec<String> = declared_at
+        .iter()
+        .filter(|(n, _)| last_goal > 0 && *n > last_goal)
+        .map(|(n, label)| format!("{label} (line {n})"))
+        .collect();
+    if !unused.is_empty() {
+        writeln!(
+            out,
+            "WARNING: declared after every goal, so no goal considered them: {}. Goals see only earlier lines.",
+            unused.join(", ")
+        )
+        .ok();
+    }
     Ok(all_ok)
 }
 
@@ -972,6 +997,16 @@ mod tests {
         let src = format!("{TWEETY}premise Penguin: penguin tweety\ndefend Flies: flies tweety\n");
         assert!(!check(&src, &mut out).unwrap(), "{out}");
         assert!(out.contains("UNEXPECTED: marked `defend`"), "{out}");
+    }
+
+    /// Material declared after the last goal is never considered; say so.
+    #[test]
+    fn declarations_after_every_goal_are_reported() {
+        let mut out = String::new();
+        let src = format!("{TWEETY}defend Flies: flies tweety\nobjection Late: penguin tweety\n");
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("WARNING: declared after every goal"), "{out}");
+        assert!(out.contains("Late (line 7)"), "{out}");
     }
 
     #[test]

@@ -1,0 +1,11 @@
+-- R18: scheme D
+var single multiply one_in_73m : bool
+gloss single: the chance of one such death is 1 in 8,543
+gloss multiply: the chance of two such deaths is found by multiplying the two single chances
+gloss one_in_73m: the chance of two such deaths is about 1 in 73 million
+
+premise Single: single
+premise Multiply: multiply
+rule Inference: single /\ multiply ==> one_in_73m
+assess Conclusion: one_in_73m
+objection Ok: ~ multiply

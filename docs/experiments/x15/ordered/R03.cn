@@ -1,0 +1,8 @@
+-- R03: scheme D
+var pac_separate exemption_not_corp_speech : bool
+gloss pac_separate: a PAC is a separate association from the corporation
+gloss exemption_not_corp_speech: the PAC exemption does not allow corporations to speak
+
+premise Separate: pac_separate
+rule Inference: pac_separate ==> exemption_not_corp_speech
+assess Conclusion: exemption_not_corp_speech

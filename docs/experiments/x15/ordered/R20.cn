@@ -1,0 +1,10 @@
+-- R20: scheme D
+var risk9 only_hormone prevalence_ratio : bool
+gloss risk9: cigarette smokers have 9 times the risk of nonsmokers
+gloss only_hormone: smoking is not causal and the risk arises only because smokers produce hormone X
+gloss prevalence_ratio: the proportion of hormone-X-producers among smokers is at least 9 times that of nonsmokers
+
+premise Risk: risk9
+premise OnlyHormone: only_hormone
+rule Inference: risk9 /\ only_hormone ==> prevalence_ratio
+assess Conclusion: prevalence_ratio

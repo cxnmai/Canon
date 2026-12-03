@@ -1,0 +1,23 @@
+-- R15: scheme S6
+var goal plan_serves adopt not_problem bad_goal impractical plan_undefined side_effects better_alternative : bool
+gloss goal: our goal is to minimize mortality and social harm until we reach herd immunity
+gloss plan_serves: the plan balances the risks and benefits of reaching herd immunity
+gloss adopt: the focused protection plan should be adopted
+gloss not_problem: mortality and social harm from the pandemic is not really a problem, or is not well defined
+gloss bad_goal: minimizing mortality and social harm until herd immunity is not desirable enough, or conflicts with goals we will not sacrifice
+gloss impractical: letting those at minimal risk live normally while protecting those at highest risk is not practically possible to carry out
+gloss plan_undefined: letting those at minimal risk live normally while protecting those at highest risk is not well defined
+gloss side_effects: letting those at minimal risk live normally while protecting those at highest risk has negative side effects that outweigh it
+gloss better_alternative: there is a better alternative to letting those at minimal risk live normally while protecting those at highest risk for achieving minimizing mortality and social harm until herd immunity
+
+premise Goal: goal
+premise PlanServes: plan_serves
+rule Inference: goal /\ plan_serves ==> adopt
+unless Inference: not_problem
+unless Inference: bad_goal
+unless Inference: impractical
+unless Inference: plan_undefined
+unless Inference: side_effects
+unless Inference: better_alternative
+objection Ok: impractical
+assess Conclusion: adopt

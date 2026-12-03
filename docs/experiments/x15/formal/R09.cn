@@ -1,0 +1,13 @@
+-- R09: scheme D
+var each_adds world_limited sharing ruin : bool
+gloss each_adds: each rational herdsman is compelled to add animals to his herd without limit
+gloss world_limited: the world is limited
+gloss sharing: each herdsman pursues his own best interest in a society that believes in the freedom of the commons
+gloss ruin: freedom in a commons brings ruin to all
+
+premise Each: each_adds
+premise Limited: world_limited
+premise Sharing: sharing
+rule Inference: each_adds /\ world_limited /\ sharing ==> ruin
+assess Conclusion: ruin
+objection Ok: ~ each_adds

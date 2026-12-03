@@ -1,0 +1,10 @@
+-- R25: scheme D
+var can_prevent no_comparable_bad no_wrong no_lost_good ought : bool
+gloss can_prevent: it is in our power to prevent something bad from happening
+gloss no_comparable_bad: preventing it causes nothing else comparably bad to happen
+gloss no_wrong: preventing it does nothing wrong in itself
+gloss no_lost_good: preventing it fails to promote no moral good of comparable significance
+gloss ought: we ought, morally, to prevent it
+
+rule Inference: can_prevent /\ no_comparable_bad /\ no_wrong /\ no_lost_good ==> ought
+assess Conclusion: ought

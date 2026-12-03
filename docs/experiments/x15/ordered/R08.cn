@@ -1,0 +1,23 @@
+-- R08: scheme S4
+var weak_below fall_above threshold unclear unrepresentative unstable too_small invalid external : bool
+gloss weak_below: the relationship between debt and real growth is weak for debt/GDP ratios below 90 percent
+gloss fall_above: above 90 percent median growth rates fall by one percent and average growth falls considerably more
+gloss threshold: growth falls above a debt/GDP threshold of 90 percent
+gloss unclear: the pattern in the authors' debt and growth data is not clear-cut enough, or not in the right direction, to support the inference about countries in general
+gloss unrepresentative: the authors' debt and growth data is not representative of countries in general
+gloss unstable: the pattern will not be stable across all the circumstances relevant to countries in general
+gloss too_small: the authors' debt and growth data is not large and reliable enough to support the inference
+gloss invalid: the authors' debt and growth data is not measured in a way that gives valid information about countries in general
+gloss external: there are external considerations that invalidate the claim about countries in general
+
+premise Below: weak_below
+premise Above: fall_above
+rule Inference: weak_below /\ fall_above ==> threshold
+unless Inference: unclear
+unless Inference: unrepresentative
+unless Inference: unstable
+unless Inference: too_small
+unless Inference: invalid
+unless Inference: external
+objection Ok: unstable
+assess Conclusion: threshold

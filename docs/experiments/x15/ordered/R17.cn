@@ -1,0 +1,24 @@
+-- R17: scheme S4
+var nine effect psi unclear unrepresentative unstable too_small invalid external : bool
+gloss nine: nine experiments with more than 1,000 participants tested retroactive influence
+gloss effect: the mean effect size was 0.22 and all but one experiment was statistically significant
+gloss psi: retroactive influence on cognition and affect exists
+gloss unclear: the pattern in the nine experiments is not clear-cut enough, or not in the right direction, to support the inference about people in general
+gloss unrepresentative: the nine experiments is not representative of people in general
+gloss unstable: the pattern will not be stable across all the circumstances relevant to people in general
+gloss too_small: the nine experiments is not large and reliable enough to support the inference
+gloss invalid: the nine experiments is not measured in a way that gives valid information about people in general
+gloss external: there are external considerations that invalidate the claim about people in general
+
+premise Nine: nine
+premise Effect: effect
+premise Significant: ~ unclear
+rule Inference: nine /\ effect ==> psi
+unless Inference: unclear
+unless Inference: unrepresentative
+unless Inference: unstable
+unless Inference: too_small
+unless Inference: invalid
+unless Inference: external
+objection Ok: external
+assess Conclusion: psi
