@@ -1,6 +1,10 @@
 -- Corpus 2: hidden premise (illegal entrant => no POW status).
 -- Without the bridge: no proof. Then the bridge is declared and the claim follows.
 var illegal lawful pow foreign : 'p -> bool
+gloss illegal: is an illegal combatant
+gloss lawful: is a lawful combatant
+gloss pow: deserves POW status
+gloss foreign: is foreign
 
 premise P1: ! x : 'p. illegal x ==> ~ lawful x
 premise Idle: ? x : 'p. illegal x /\ foreign x

@@ -1,0 +1,17 @@
+-- Corpus 9: the POW enthymeme (corpus 2) written in controlled English (ADR 0014).
+-- Canon reads each quoted sentence with the glosses and prints the formula it understood.
+-- "Every detainee is not a lawful combatant." would be rejected as ambiguous.
+var detainee lawful pow : 'p -> bool
+var dana : 'p
+gloss detainee: is a detainee
+gloss lawful: is a lawful combatant
+gloss pow: deserves POW status
+gloss dana: Dana
+
+premise NotLawful: "No detainee is a lawful combatant."
+premise Dana: "Dana is a detainee."
+-- Without the hidden premise this does not follow; Canon suggests the bridge below.
+refute WithoutBridge: "Dana does not deserve POW status."
+
+premise Bridge: "Everything that deserves POW status is a lawful combatant."
+claim WithBridge: "Dana does not deserve POW status."

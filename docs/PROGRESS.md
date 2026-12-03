@@ -335,3 +335,20 @@ Template:
   - **Readable output:** `print_term_plain` / `Logic::print_plain` (no type annotations). Model values print as sets (`pow := {dom1_0}`, `r := {(dom1_0, dom1_0)}`). There is no "0 element(s)" for propositional countermodels. The annotated printer is unchanged for round-tripping.
 - **Evidence:** `bash scripts/ci.sh` passes. The one updated assertion (`kant.rs`) pinned the old printed form of an undeclared assumption.
 - **Next:** English verbalizer (in progress), real-argument test set X12 (collection in progress).
+
+## 2026-12-03: Controlled English v0: English in, English out (ADR 0014)
+- **Who:** omp agent (claude-opus-5-5); subagents Verbalizer (`crates/logic/src/english.rs`) and EnglishParser (`crates/english`)
+- **Why:** the user could not read core notation, and asked three times what the output meant. A front end is mostly engineering. The research question (fidelity on free text) is X12.
+- **Did:**
+  - **ADR 0014:**
+    - one lexicon (`gloss symbol: phrase`) drives both directions;
+    - English premises and claims are quoted, and each is echoed as the formula Canon understood;
+    - an ambiguous sentence is an error that lists every reading in English and as a formula;
+    - the parser is untrusted and outside the kernel.
+  - **Verbalizer** `canon_logic::english::english`. Example: `! x. detainee x ==> ~ lawful x` prints "No detainee is a lawful combatant." It never prints an ambiguous form ("Every N is not …", "Some N is not …").
+  - **Parser** `canon_english::parse_sentence`, covering the v0 fragment (see ROADMAP M5). A round-trip test checks that the verbalizer's output parses back to the same term or a kernel-equivalent one; the gaps are pinned in tests.
+  - **CLI:** `gloss` statements, quoted English bodies, and English lines under claims, suggested assumptions and alternative readings. Two new tests, including ambiguity as an error. Corpus `e9-english-pow.cn` is written entirely in English; pasting Canon's suggested assumption back in proves the claim.
+  - **X12 pre-registered** (real arguments with published critiques), with a translator protocol. Collection is in progress.
+- **Evidence:** `bash scripts/ci.sh` passes; `cargo test -p canon-english` and `-p canon-logic --test english` pass.
+- **Found:** a prover gap. `prove` cannot derive the two universals from `!x. P x = Q x` (ROADMAP Next 3).
+- **Next:** X12 collection, then blind formalization, judging and scoring.

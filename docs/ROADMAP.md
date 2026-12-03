@@ -22,10 +22,13 @@ Next, in order (driven by the experiments in [`experiments/`](experiments/)):
      - equivocation, which structural generators cannot detect (X10/A3);
      - a test with translators from different model families.
 2. **Loss of logical form** (X8/A4: a reflexive relation flattened into an unrelated predicate): structure-preservation checks between text and formalization. Open problem.
-3. **Automation gaps:** quantifiers below implications and disjunctions; the kernel/logic caching from research 09.
+3. **Automation gaps:**
+   - quantifiers below implications and disjunctions;
+   - deriving `(!x. P x ==> Q x) /\ (!x. Q x ==> P x)` from `!x. P x = Q x`, found by the English round trip;
+   - the kernel/logic caching from research 09.
 4. **Model search:** symmetry breaking and a solver-effort limit (X7 open items).
 5. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
-6. **Modal/deontic library (M4)** as `def` files, then **controlled English (M5)** (X2), then **argumentation (M10)**.
+6. **Modal/deontic library (M4)** as `def` files, then the rest of **controlled English (M5)** (v0 works, ADR 0014), then **argumentation (M10)**.
 7. Corpus entries still open: C3 Gödel (needs quantification over properties), C4 Chisholm (seriality + deontic `def` file), class-C entries of research 08.
 
 **Corpus track (C)** drives and regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
@@ -137,13 +140,18 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] `Will` (KD) and `Ability` (atemporal STIT fragment); the ought-implies-can readings as named bridges
 - [ ] Benchmarks with known truth values (survey 06): Gödel original (inconsistent), Scott's variant, Chisholm's paradox, Gensler's don't-combine examples
 
-## M5. Controlled English v0: ADR 0007, survey 02
+## M5. Controlled English v0: ADR 0007, ADR 0014, survey 02
 
 - [ ] `docs/language/spec.md` (about 10 pages) with a one-page interpretation-rule table, each rule with a test
-- [ ] Typed vocabulary declarations (patterns, sorts, morphology, kernel symbol); unknown word = error
-- [ ] Earley sentence parser over a lexicon-generated grammar, with an ambiguity report showing each reading
+- [~] Typed vocabulary declarations: `var` plus `gloss symbol: phrase` (ADR 0014; one lexicon for both directions); unknown word = error with near-match hints. Still to do: plurals and morphology beyond the singular, sorts as nouns.
+- [~] Sentence parser (`crates/english`, recursive descent, not Earley) with an ambiguity report that shows each reading in English and as a formula. Covers:
+  - quantified subjects (every/no/some/everything/…), names, negated verb phrases;
+  - relative clauses, reflexives, relations;
+  - `There is a N that …`, if/then, both/and, either/or, `it is not the case that`.
+  
+  Still to do: plurals, `the N`, `exactly when`, variables in English.
 - [ ] DRS-lite elaborator (accessibility, `the N` uniqueness); emits core notation and a source map
-- [ ] Total printer from formulas to English; round-trip property test in CI
+- [~] Printer from formulas to English (`canon_logic::english`) with a round-trip test (`crates/english/tests/roundtrip.rs`; equality or kernel-proved equivalence). Known gaps are pinned in tests: variable-binding fallbacks, `exactly when`, sets, modals.
 - [ ] Proof steps (`Assume`, `Let`, `Consider`, `Take`, `Suppose`, `Hence`, `Thus`, `This proves the claim.`) and `by` justifications
 - [ ] Premise provenance syntax: citation, quoted source, justification type (ADR 0009), reading
 - [ ] CI runs `canon check examples/showcase.cn`. Every block tagged up to M5 must pass.

@@ -18,6 +18,7 @@
 mod auto;
 mod classical;
 mod defs;
+pub mod english;
 mod finite;
 mod intuit;
 use canon_kernel::{KernelError, Term, Theory, Thm, Type, TypeKind, View};

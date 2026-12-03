@@ -17,7 +17,10 @@ Uses "kant/maxims".  -- library: maxims, universalization, the T1 tests  [planne
 Note: The false-promise example (Groundwork 4:422), with every premise
   explicit and typed. Notes are commentary and are not checked.
 
--- 1. Vocabulary. Every word is declared with typed slots. Unknown words are errors.  [planned M5]
+-- 1. Vocabulary. Every word is declared with typed slots. Unknown words are errors.  [planned M5 for the English
+--    block below; works in core notation as `var` plus `gloss symbol: phrase` (ADR 0014): with glosses,
+--    canon check prints claims, suggested assumptions and alternative readings in English
+--    (examples/corpus/e2-enthymeme-pow.cn)]
 Vocabulary.
   Kind: agent.
   Adjective: rational.
@@ -35,7 +38,9 @@ Let fp be the maxim: when in need, make a false promise in order to get money.
 Definition D1: A maxim M passes the practical test if and only if
   in the universalization of M, the act of M realizes the end of M.
 
--- 4. Premises: a source, a justification type (ADR 0009), and the reading they belong to.  [planned M5]
+-- 4. Premises: a source, a justification type (ADR 0009), and the reading they belong to.  [planned M5 for
+--    sources and justification types; works today for the sentence itself as quoted controlled English:
+--    `premise NotLawful: "No detainee is a lawful combatant."` (ADR 0014; examples/corpus/e9-english-pow.cn)]
 Premise Hi (source: Groundwork 4:417.08, 4:421.07; type: interpretive; reading: practical;
             rejects: logical):
   "Whoever wills the end, wills also (so far as reason decides his conduct) the means in his power."

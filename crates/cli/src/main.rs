@@ -24,6 +24,10 @@
 //! INTERPRETATION-SENSITIVE: the conclusion depends on how the text is read.
 //!
 //! Predicates are free variables too: `var employee may_enter : 'person -> bool`.
+//! `gloss employee: is an employee` says how to read a symbol in English
+//! (ADR 0014): a verb phrase for a predicate or relation, a name for an
+//! individual, a sentence for a bool. Once a file has glosses, claims,
+//! suggested assumptions and alternative readings are also printed in English.
 //! `def` makes a kernel definition (conservative, never a premise); reports list
 //! the definitions a claim uses.
 //! A line starting with whitespace continues the previous statement. The exit
@@ -33,19 +37,23 @@
 use canon_audit::bridges::bridges;
 use canon_audit::readings::variants;
 use canon_audit::{Outcome, Premise, consistency, countermodel, report};
+use canon_english::{EnglishError, Lexicon, parse_sentence};
 use canon_kernel::{Term, Type};
 use canon_logic::Logic;
+use canon_logic::english::{Glosses, english};
+use canon_syntax::parse_type;
+use std::process::ExitCode;
 
 /// Bridge suggestions shown for a claim that does not follow.
 const MAX_BRIDGES: usize = 3;
-use canon_syntax::parse_type;
-use std::process::ExitCode;
 
 const MAX_DOMAIN: usize = 3;
 
 #[derive(Debug)]
 enum Stmt {
     Var(Vec<String>, String),
+    /// `gloss symbol: phrase`.
+    Gloss(String, String),
     Def(String, String),
     /// A premise, optionally belonging to one reading (`premise L [A]: ...`).
     Premise {
@@ -137,6 +145,13 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                     }
                     Stmt::Var(names, ty.trim().to_string())
                 }
+                "gloss" => {
+                    let (sym, phrase) = labelled(rest)?;
+                    if sym.contains(char::is_whitespace) || phrase.is_empty() {
+                        return Err(format!("line {n}: expected `gloss symbol: phrase`"));
+                    }
+                    Stmt::Gloss(sym, phrase)
+                }
                 "def" => {
                     let (name, body) = rest
                         .split_once(":=")
@@ -209,11 +224,66 @@ impl Verdict {
     }
 }
 
+/// `t` in English on its own indented line, if the file has glosses.
+fn say(l: &Logic, g: &Glosses, t: &Term) -> String {
+    if g.0.is_empty() {
+        String::new()
+    } else {
+        format!("\n      {}", english(l, t, g))
+    }
+}
+
+/// A premise or claim body: a core-notation formula, or a quoted
+/// controlled-English sentence read with the file's glosses (ADR 0014).
+/// English is echoed as the formula Canon understood; an ambiguous sentence
+/// is an error that lists every reading.
+fn parse_body(
+    l: &Logic,
+    frees: &[(String, Type)],
+    g: &Glosses,
+    body: &str,
+    n: usize,
+    out: &mut String,
+) -> Result<Term, String> {
+    use std::fmt::Write;
+    let Some(text) = body.strip_prefix('"').and_then(|b| b.strip_suffix('"')) else {
+        return l
+            .parse_with(body, frees)
+            .map_err(|e| format!("line {n}: {e:?}"));
+    };
+    let pairs: Vec<(String, String)> = g.0.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+    let lex = Lexicon::new(&pairs, frees).map_err(|e| format!("line {n}: {e}"))?;
+    match parse_sentence(l, &lex, text) {
+        Ok(t) => {
+            writeln!(
+                out,
+                "line {n}: \"{text}\" is read as: {}",
+                l.print_plain(&t)
+            )
+            .ok();
+            Ok(t)
+        }
+        Err(EnglishError::Ambiguous { readings }) => {
+            let listed: Vec<String> = readings
+                .iter()
+                .map(|r| format!("  - {}\n      {}", english(l, r, g), l.print_plain(r)))
+                .collect();
+            Err(format!(
+                "line {n}: \"{text}\" has {} readings. Write the one you mean, or declare each with `premise Label [Reading]:`\n{}",
+                readings.len(),
+                listed.join("\n")
+            ))
+        }
+        Err(e) => Err(format!("line {n}: {e}")),
+    }
+}
+
 /// Prove `goal` from `selected`, or find a certified countermodel; print the result.
 fn run_goal(
     l: &mut Logic,
     selected: &[Premise],
     goal: &Term,
+    g: &Glosses,
     out: &mut String,
 ) -> Result<Verdict, String> {
     use std::fmt::Write;
@@ -248,7 +318,8 @@ fn run_goal(
                 for b in &found {
                     let shown: Vec<String> =
                         b.assumptions.iter().map(|a| l.print_plain(a)).collect();
-                    writeln!(out, "  + {}", shown.join("  and  ")).ok();
+                    let said: String = b.assumptions.iter().map(|a| say(l, g, a)).collect();
+                    writeln!(out, "  + {}{said}", shown.join("  and  ")).ok();
                 }
             }
             Ok(Verdict::Refuted)
@@ -297,6 +368,7 @@ fn auto_readings(
     selected: &[Premise],
     goal: &Term,
     v: Verdict,
+    g: &Glosses,
     out: &mut String,
 ) -> Result<(), String> {
     use std::fmt::Write;
@@ -328,10 +400,11 @@ fn auto_readings(
             };
             if flipped {
                 flips.push(format!(
-                    "  ~ {}: {}\n      {}",
+                    "  ~ {}: {}\n      {}{}",
                     p.label,
                     var.description,
-                    l.print_plain(&var.term)
+                    l.print_plain(&var.term),
+                    say(l, g, &var.term)
                 ));
             }
         }
@@ -357,6 +430,7 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
     let mut l = Logic::new_classical().map_err(|e| format!("{e:?}"))?;
     let mut frees: Vec<(String, Type)> = Vec::new();
     let mut premises: Vec<Declared> = Vec::new();
+    let mut glosses = Glosses::default();
     let mut all_ok = true;
     for (n, stmt) in statements(src)? {
         let parse = |l: &Logic, frees: &[(String, Type)], body: &str| -> Result<Term, String> {
@@ -371,6 +445,16 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         return Err(format!("line {n}: `{name}` is already declared"));
                     }
                     frees.push((name, ty.clone()));
+                }
+            }
+            Stmt::Gloss(sym, phrase) => {
+                if !frees.iter().any(|(f, _)| *f == sym) && l.user_definition(&sym).is_none() {
+                    return Err(format!(
+                        "line {n}: `gloss {sym}`: declare `{sym}` with `var` or `def` first"
+                    ));
+                }
+                if glosses.0.insert(sym.clone(), phrase).is_some() {
+                    return Err(format!("line {n}: `{sym}` already has a gloss"));
                 }
             }
             Stmt::Def(name, body) => {
@@ -392,7 +476,7 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         "line {n}: premise `{label}` is already declared for this reading"
                     ));
                 }
-                let t = parse(&l, &frees, &body)?;
+                let t = parse_body(&l, &frees, &glosses, &body, n, out)?;
                 if !t.ty().is_bool() {
                     return Err(format!(
                         "line {n}: premise `{label}` is not a statement (type bool)"
@@ -412,7 +496,7 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                 from,
                 body,
             } => {
-                let goal = parse(&l, &frees, &body)?;
+                let goal = parse_body(&l, &frees, &glosses, &body, n, out)?;
                 if !goal.ty().is_bool() {
                     return Err(format!(
                         "line {n}: `{label}` is not a statement (type bool)"
@@ -479,9 +563,12 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         }
                     )
                     .ok();
-                    let v = run_goal(&mut l, &selected, &goal, out)
+                    if !glosses.0.is_empty() {
+                        writeln!(out, "In English: {}", english(&l, &goal, &glosses)).ok();
+                    }
+                    let v = run_goal(&mut l, &selected, &goal, &glosses, out)
                         .map_err(|e| format!("line {n}: {e}"))?;
-                    auto_readings(&mut l, &selected, &goal, v, out)
+                    auto_readings(&mut l, &selected, &goal, v, &glosses, out)
                         .map_err(|e| format!("line {n}: {e}"))?;
                     let expected = if refute {
                         Verdict::Refuted
@@ -609,6 +696,44 @@ mod tests {
             statements("  dangling")
                 .unwrap_err()
                 .contains("continuation")
+        );
+    }
+
+    const POW: &str = "var detainee lawful pow : 'p -> bool\nvar dana : 'p\n\
+        gloss detainee: is a detainee\ngloss lawful: is a lawful combatant\n\
+        gloss pow: deserves POW status\ngloss dana: Dana\n";
+
+    /// English premises are read with the glosses, and the claim's outcome
+    /// and the suggested assumption come back in English.
+    #[test]
+    fn english_premises_and_claims_are_checked() {
+        let src = format!(
+            "{POW}premise NotLawful: \"No detainee is a lawful combatant.\"\n\
+             premise Dana: \"Dana is a detainee.\"\n\
+             refute NoPOW: \"Dana does not deserve POW status.\"\n"
+        );
+        let mut out = String::new();
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(
+            out.contains("is read as: ! x. detainee x ==> ~ lawful x"),
+            "{out}"
+        );
+        assert!(
+            out.contains("Everything that deserves POW status is a lawful combatant."),
+            "{out}"
+        );
+    }
+
+    /// A sentence with two scope readings is an error that offers both.
+    #[test]
+    fn ambiguous_english_is_an_error_listing_readings() {
+        let src = format!("{POW}premise P: \"Every detainee is not a lawful combatant.\"\n");
+        let err = check(&src, &mut String::new()).unwrap_err();
+        assert!(err.contains("has 2 readings"), "{err}");
+        assert!(err.contains("No detainee is a lawful combatant."), "{err}");
+        assert!(
+            err.contains("It is not the case that every detainee is a lawful combatant."),
+            "{err}"
         );
     }
 }
