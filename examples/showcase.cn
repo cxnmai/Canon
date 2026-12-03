@@ -98,6 +98,17 @@ Show that T1 does not follow from definitions alone.  -- negative control (ADR 0
 --   (2) it is possible that the agent does not will that every agent adopts fp.
 --   Write one of these two sentences instead. ⟧
 
+-- 8b. Hidden assumptions and unnoticed readings, found by Canon itself.  [works, core notation:
+--     every `canon check` goal; experiments X10, X11]
+--     When a claim does not follow, Canon proposes the unstated premises that would complete the
+--     argument. Each is certified: the kernel proves the claim with it, and the premises plus it
+--     have a model. When a premise has a standard alternative reading (if vs. iff, modal scope,
+--     quantifier order) that flips a certified verdict, Canon says so, even if nobody declared it.
+Claim: Dana is a citizen.
+⟦ Does not follow (certified countermodel). Unstated assumptions that would make it follow:
+    + ! x. excluded x ==> condP x        -- the exception read as closed-world
+  AUTO-READINGS: the claim follows if `condP x ==> excluded x` is read as 'if and only if'. ⟧
+
 -- 9. Objections and replies: defeasible, outside the kernel (ADR 0004).  [planned M10]
 Objection O1 against Trust:
   Presumably making a false promise still realizes getting money,

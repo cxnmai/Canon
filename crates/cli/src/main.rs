@@ -30,9 +30,14 @@
 //! status is 0 iff every `claim` was proved and every `refute` got a certified
 //! countermodel (`question`s never fail).
 
+use canon_audit::bridges::bridges;
+use canon_audit::readings::variants;
 use canon_audit::{Outcome, Premise, consistency, countermodel, report};
 use canon_kernel::{Term, Type};
 use canon_logic::Logic;
+
+/// Bridge suggestions shown for a claim that does not follow.
+const MAX_BRIDGES: usize = 3;
 use canon_syntax::parse_type;
 use std::process::ExitCode;
 
@@ -229,6 +234,19 @@ fn run_goal(
             for (p, v) in &c.assignment {
                 writeln!(out, "  {p} := {v}").ok();
             }
+            let found =
+                bridges(l, &stated, goal, MAX_DOMAIN, MAX_BRIDGES).map_err(|e| format!("{e:?}"))?;
+            if !found.is_empty() {
+                writeln!(
+                    out,
+                    "Unstated assumptions that would make it follow (each certified: the claim is proved with it, and the premises plus it have a model):"
+                )
+                .ok();
+                for b in &found {
+                    let shown: Vec<String> = b.assumptions.iter().map(|a| l.print(a)).collect();
+                    writeln!(out, "  + {}", shown.join("  and  ")).ok();
+                }
+            }
             Ok(Verdict::Refuted)
         }
         Outcome::NoModel {
@@ -261,6 +279,73 @@ fn run_goal(
             Ok(Verdict::Undecided)
         }
     }
+}
+
+/// Automatic alternative readings (X10): replace one premise at a time by a
+/// standard variant (`canon_audit::readings`) and report each variant that
+/// changes a certified verdict. A flip to "follows" counts only if the
+/// variant premises have a certified model, so it is never vacuous.
+/// Converse readings are not tried on proved claims: there they break
+/// almost every proof that uses the conditional (23 of 27 proved corpus
+/// claims, X10), which says only that the premise is needed.
+fn auto_readings(
+    l: &mut Logic,
+    selected: &[Premise],
+    goal: &Term,
+    v: Verdict,
+    out: &mut String,
+) -> Result<(), String> {
+    use std::fmt::Write;
+    let err = |e: canon_audit::AuditError| format!("{e:?}");
+    if v == Verdict::Undecided {
+        return Ok(());
+    }
+    let stated: Vec<Term> = selected.iter().map(|p| p.statement.clone()).collect();
+    let mut flips = Vec::new();
+    for (i, p) in selected.iter().enumerate() {
+        for var in variants(l, &p.statement).map_err(err)? {
+            if v == Verdict::Proved && var.kind == "converse" {
+                continue;
+            }
+            let mut alt = stated.clone();
+            alt[i] = var.term.clone();
+            let flipped = if v == Verdict::Proved {
+                l.prove(&alt, goal).map_err(|e| format!("{e:?}"))?.is_none()
+                    && matches!(
+                        countermodel(l, &alt, goal, MAX_DOMAIN).map_err(err)?,
+                        Outcome::Model(_)
+                    )
+            } else {
+                l.prove(&alt, goal).map_err(|e| format!("{e:?}"))?.is_some()
+                    && matches!(
+                        consistency(l, &alt, MAX_DOMAIN).map_err(err)?,
+                        Outcome::Model(_)
+                    )
+            };
+            if flipped {
+                flips.push(format!(
+                    "  ~ {}: {}\n      {}",
+                    p.label,
+                    var.description,
+                    l.print(&var.term)
+                ));
+            }
+        }
+    }
+    if !flips.is_empty() {
+        writeln!(
+            out,
+            "AUTO-READINGS: under these alternative readings of one premise the claim {} (certified):\n{}",
+            if v == Verdict::Proved {
+                "does not follow"
+            } else {
+                "follows, and the premises stay consistent"
+            },
+            flips.join("\n")
+        )
+        .ok();
+    }
+    Ok(())
 }
 
 fn check(src: &str, out: &mut String) -> Result<bool, String> {
@@ -391,6 +476,8 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     )
                     .ok();
                     let v = run_goal(&mut l, &selected, &goal, out)
+                        .map_err(|e| format!("line {n}: {e}"))?;
+                    auto_readings(&mut l, &selected, &goal, v, out)
                         .map_err(|e| format!("line {n}: {e}"))?;
                     let expected = if refute {
                         Verdict::Refuted

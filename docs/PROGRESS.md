@@ -312,3 +312,18 @@ Template:
 - **Evidence:** `bash scripts/ci.sh` passes (all tests, clippy, fmt, corpus); X7 tables in `docs/experiments/X7-sat-model-finder.md`; X9 scored by `docs/experiments/x9/score.py`, which was written before the data.
 - **Next:** reading-elicitation protocol and a cross-model-family translator test; structure-preservation checks (loss of logical form); quantifiers under implications.
 - **Blockers / risks:** subagent API rate limits interrupted two X9 translators (disclosed in X9); varisat has no effort limit (X7 open item).
+
+## 2026-12-03: Canon finds hidden assumptions and unnoticed readings itself (X10, X11)
+- **Who:** omp agent (claude-opus-5-5); subagents ReadingGenerator (`readings.rs`), EnthymemeScout (research 10)
+- **Why:** the user asked what valid-seeming arguments formal tools cannot verify, and asked for useful advances. I chose fidelity: hidden premises and silent readings are the most common real defects, and X9 showed redundant translation does not catch them.
+- **Did:**
+  - `crates/audit/src/bridges.rs`: certified bridge premises. Candidates are predicate rules, propositional rules, facts and pairs of facts. A bridge is kept only if the kernel proves the claim with it and the premises plus it have a certified model. Ranking: the number of stated premises the proof uses (complete, don't replace).
+  - `crates/audit/src/readings.rs`: standard alternative readings. `canon check` now prints certified `AUTO-READINGS` flips and up to 3 bridges per failing goal.
+  - Research 10: prior art on enthymeme reconstruction and ambiguity detection. Closest work: Evee (DL 2023), DeepA2 (2022), AWS `TRANSLATION_AMBIGUOUS`. None of the sources opened certify the repair with a kernel and a consistency witness.
+  - Showcase §8b.
+- **Results:**
+  - X10 **supported**: A6 and A7 recovered 6/6 where all X9 translators missed them; spurious flags 4/12, all converse-on-proved. A corpus measurement showed converse flags fire on 23/27 proved claims, so they are now suppressed on proved claims (post hoc, disclosed).
+  - X11 v1 **refuted** (3/9: ranking replaced the argument instead of completing it). X11b v2 **supported** on held-out files (6/9).
+- **Evidence:** `cargo test -p canon-audit --test bridges --test readings` (3 + 7 pass); `bash scripts/ci.sh` passes.
+- **Next:** a fresh test set for X10 precision; bridge relevance (distractor predicates); equivocation; quantifiers under implications.
+- **Blockers / risks:** bridge relevance is not a logical property. Irrelevant certified bridges (`excl ==> ~tall`) rank second in A6.

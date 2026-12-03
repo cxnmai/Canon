@@ -9,12 +9,18 @@ This is the single source of truth for "what next". Milestones run in order unle
 - core notation with declared free variables, the bool library with tracked classical logic, and finite types (M2);
 - **automation**: Gilmore-style `prove` with native search and minimization, an intuitionistic-first G4ip search, and a classical tautology fallback (experiments X3, X4);
 - the **`canon check` CLI** over core-notation `.cn` files, run on `examples/corpus/` in CI;
-- the certified audit (M3): countermodels, consistency of *all* declared premises, and roles needed/replaceable/undecided relative to all declared premises (research 07).
+- the certified audit (M3): countermodels, consistency of *all* declared premises, and roles needed/replaceable/undecided relative to all declared premises (research 07);
+- **hidden-assumption finding** (X11): for a claim that does not follow, certified bridge premises, ranked by how much of the stated argument they complete;
+- **automatic readings** (X10): standard alternative readings (if/iff, modal scope, quantifier order) that flip a certified verdict are reported without being declared.
 
 Next, in order (driven by the experiments in [`experiments/`](experiments/)):
 1. **Fidelity:**
-   - X6, X8, X9 show silent interpretive choices are the main failure, and same-model redundancy does not catch them (X9). Readings do (X8).
-   - Next: a translator protocol and tooling that elicits readings systematically (equivocation, scope, closed-world, implicit premises), and a test with translators from different model families.
+   - X6, X8, X9 show silent interpretive choices are the main failure, and same-model redundancy does not catch them (X9). Declared readings (X8) and Canon's own generated readings (X10) do, for scope and closed-world choices.
+   - Next:
+     - a fresh test set to measure X10's precision (its converse filter was chosen post hoc);
+     - relevance ranking for bridges (distractor predicates, X11b);
+     - equivocation, which structural generators cannot detect (X10/A3);
+     - a test with translators from different model families.
 2. **Loss of logical form** (X8/A4: a reflexive relation flattened into an unrelated predicate): structure-preservation checks between text and formalization. Open problem.
 3. **Automation gaps:** quantifiers below implications and disjunctions; the kernel/logic caching from research 09.
 4. **Model search:** symmetry breaking and a solver-effort limit (X7 open items).

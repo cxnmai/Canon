@@ -24,3 +24,5 @@ Rules:
 | X7 | SAT-backed model search finds what brute force missed and stays under 1 s | **supported** (12/12 missed countermodels found; 103/103 under 1 s; 0 cap hits in 213 cases) |
 | X8 | Declaring readings recovers the interpretive misses of X6 | **supported** (A6, A7 recovered; A2's hidden premise surfaced; A3 flagged for a different ambiguity; 1 regression) |
 | X9 | Verdict disagreement among independent blind translations signals fidelity failures | **refuted** (3 same-model translations agree everywhere, incl. 3 unanimous misses: correlated interpretive bias) |
+| X10 | Canon generates the standard alternative readings itself and flags verdict changes | **supported** (A6, A7 recovered 6/6 where all X9 translators missed them; spurious 4/12, all converse-on-proved, now suppressed post hoc) |
+| X11 | Certified bridge premises recover hidden assumptions | v1 **refuted** (3/9: ranking); X11b v2 **supported** on held-out files (6/9) |

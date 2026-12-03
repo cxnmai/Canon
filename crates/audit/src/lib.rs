@@ -26,6 +26,9 @@
 //! countermodel found" is bounded evidence, not a proof that a premise is
 //! unnecessary, and is reported with the domain size searched.
 
+pub mod bridges;
+pub mod readings;
+
 use canon_kernel::{Term, Thm, Type, View};
 use canon_logic::{Logic, LogicError};
 use std::collections::{BTreeSet, VecDeque};
