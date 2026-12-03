@@ -197,7 +197,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Scheme library with *sourced* critical questions (`docs/experiments/x14/schemes.md`, from research 11); X14 refuted, since open questions default in the argument's favour
 - [x] X15: an objector role answers critical questions as `objection`s. Supported with caveats: first discrimination (sound 5/5 accepted, others 76% down); likely recall bias
 - [x] X16: objector on unfamiliar (freshly written) arguments. Supported: sound 8/8, flawed 14/16 down; X15 not mainly recall
-- [ ] Objection vocabulary: free glossed objections, plus sourced statistical critical questions (base rate, transposed conditional, equivocation), per X16
+- [~] Objection vocabulary: `objection L against R: E` (undercutting objections with their own glossed atoms) works. Still to do: sourced statistical critical questions (base rate, transposed conditional, equivocation), per X16
 - [ ] Defender role (replies to objections) and preferences, so that undermining a premise can reject, not only leave undecided
 - [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
 - [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas

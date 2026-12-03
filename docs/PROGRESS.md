@@ -448,3 +448,9 @@ Template:
   - Objection vocabulary: free glossed objections, plus sourced statistical critical questions.
   - Defender replies and preferences.
   - A messy real-argument test with an objector from a different model family.
+
+## 2026-12-04: Undercutting objections (`objection L against R: E`)
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:** `canon check` accepts `objection L against R: E`, sugar for `objection L: E` plus `unless R: E`, so an objector can undercut a rule with its own vocabulary (X16 lesson). The undercut stands or falls with `L`. ADR 0015 amendment. CLI test `undercutting_objections_and_replies`: the objection rejects; a background fact undermines the objection and reinstates the rule; an unknown rule is an error.
+- **Evidence:** CLI tests 9/9; `bash scripts/ci.sh` passes.
+- **Next (resume here):** sourced statistical critical questions; preferences (so undermining a premise can reject); a messy real-argument test with a defender role and, if possible, a non-Anthropic objector.

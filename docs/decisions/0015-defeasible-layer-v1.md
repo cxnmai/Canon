@@ -47,3 +47,8 @@ ADR 0004 reserved a defeasible layer (L3) outside the kernel. Research 04 recomm
   - argument search is complete only relative to the prover and a call budget;
   - the grounded labelling is not separately certified (research 04 §12: a checker can come later).
 - A scheme library with sourced critical questions (Walton, Reed & Macagno 2008) is the next step, and its test (X14) must use critical-question lists taken from the literature, not tuned on X12.
+
+## Amendment (2026-12-04, X16)
+- **Undercutting objections.** `objection L against R: E` adds `L` as an attackable objection with statement `E`, and `E` as an exception to `R`. Since `E` is gated by `ok(L)`, the undercut stands or falls with the objection: the ASPIC+ undercutter as an attackable argument. X16 showed that objectors need vocabulary beyond the translator's critical-question slots. This sugar needs no engine change.
+- **Argument search** passes only the exception clauses that can matter (none for claims; the attacked rule's own for attacks). Passing all of them exceeded `Logic::prove`'s atom cap (X16/U10).
+

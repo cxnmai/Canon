@@ -31,7 +31,9 @@
 //!
 //! Defeasible layer (ADR 0015): `rule L: φ` is a presumptive rule, `unless L: E`
 //! an exception to it (a critical question answered against the rule defeats
-//! it), `objection L: φ` an attackable counter-premise. `defend L: φ` expects
+//! it), `objection L: φ` an attackable counter-premise, and
+//! `objection L against R: E` an undercutter: `E` defeats rule `R`, and the
+//! attack stands or falls with `L` (X16). `defend L: φ` expects
 //! the claim to be accepted under grounded semantics; `assess L: φ` just
 //! reports. Ordinary premises are attackable there, `background` is not.
 //! Deductive goals (`claim`, `refute`, `question`) ignore rules, exceptions and
@@ -90,11 +92,13 @@ enum Stmt {
         body: String,
     },
     /// `rule L: φ` or `objection L: φ` (ADR 0015): attackable, used only by
-    /// `defend`/`assess` goals.
+    /// `defend`/`assess` goals. `objection L against R: E` also makes `E` an
+    /// exception to rule `R` (an undercutter that stands or falls with `L`).
     Defeasible {
         kind: Kind,
         label: String,
         body: String,
+        against: Option<String>,
     },
     /// `unless R: E`: an exception (undercutter) to rule `R`.
     Unless {
@@ -229,8 +233,14 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                     }
                 }
                 "rule" | "objection" => {
-                    let (label, body) = labelled(rest)?;
-                    let (label, reading) = split_reading(&label, n)?;
+                    let (head, body) = labelled(rest)?;
+                    let (head, against) = match head.split_once(" against ") {
+                        Some((h, r)) if kw == "objection" => {
+                            (h.to_string(), Some(r.trim().to_string()))
+                        }
+                        _ => (head, None),
+                    };
+                    let (label, reading) = split_reading(&head, n)?;
                     if reading.is_some() {
                         return Err(format!(
                             "line {n}: `{kw}` cannot belong to a reading (ADR 0015 v1)"
@@ -244,6 +254,7 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                         },
                         label,
                         body,
+                        against,
                     }
                 }
                 "unless" => {
@@ -707,7 +718,12 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     .ok();
                 }
             }
-            Stmt::Defeasible { kind, label, body } => {
+            Stmt::Defeasible {
+                kind,
+                label,
+                body,
+                against,
+            } => {
                 if defeasible.iter().any(|d| d.label == label)
                     || premises.iter().any(|p| p.label == label)
                 {
@@ -718,6 +734,23 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     return Err(format!(
                         "line {n}: `{label}` is not a statement (type bool)"
                     ));
+                }
+                // `objection L against R: E` = `objection L: E` + `unless R: E`.
+                if let Some(rule) = against {
+                    if !defeasible
+                        .iter()
+                        .any(|d| d.label == rule && matches!(d.kind, Kind::Rule))
+                    {
+                        return Err(format!(
+                            "line {n}: `objection {label} against {rule}`: no rule `{rule}` declared before this line"
+                        ));
+                    }
+                    let k = exceptions.iter().filter(|e| e.rule == rule).count() + 1;
+                    exceptions.push(Exception {
+                        label: format!("{rule}#{k}"),
+                        rule,
+                        statement: statement.clone(),
+                    });
                 }
                 defeasible.push(Item {
                     label,
@@ -1007,6 +1040,30 @@ mod tests {
         assert!(check(&src, &mut out).unwrap(), "{out}");
         assert!(out.contains("WARNING: declared after every goal"), "{out}");
         assert!(out.contains("Late (line 7)"), "{out}");
+    }
+
+    /// An undercutting objection defeats its rule, and is itself defeated
+    /// (reinstating the rule) when a reply refutes it.
+    #[test]
+    fn undercutting_objections_and_replies() {
+        let base = "var tested : bool\nvar works approved : bool\npremise Tested: tested\n\
+            rule Approve: tested ==> approved\nobjection Fake against Approve: ~ works\n";
+        let mut out = String::new();
+        assert!(
+            check(&format!("{base}assess A: approved\n"), &mut out).unwrap(),
+            "{out}"
+        );
+        assert!(out.contains("Rejected"), "{out}");
+        let mut out = String::new();
+        let src = format!("{base}background Works: works\ndefend A: approved\n");
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("Accepted"), "{out}");
+        let err = check(
+            "var a : bool\nobjection O against Nope: a\n",
+            &mut String::new(),
+        )
+        .unwrap_err();
+        assert!(err.contains("no rule `Nope`"), "{err}");
     }
 
     #[test]
