@@ -1,0 +1,16 @@
+-- X16 U06: scheme D (Deductive)
+var stall14 : 'stall
+var prepared valid_permit complies : 'stall -> bool
+var expired : bool
+gloss stall14: Stall 14
+gloss prepared: sells prepared food
+gloss valid_permit: holds a valid county food permit on market night
+gloss complies: satisfies Ordinance 14-C
+gloss expired: stall 14's county food permit expired in March and has not been renewed
+
+premise Ordinance: ! x : 'stall. prepared x ==> (complies x ==> valid_permit x)
+premise Stall14Food: prepared stall14
+premise PermitExpired: expired
+background Expired: expired ==> ~ valid_permit stall14
+rule Apply: prepared stall14 /\ expired ==> ~ complies stall14
+assess Conclusion: ~ complies stall14

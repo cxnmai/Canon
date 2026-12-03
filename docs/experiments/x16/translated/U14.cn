@@ -1,0 +1,26 @@
+-- X16 U14: scheme S6 (Policy)
+var survey40 revenue cost covers approve_lane cq_problem cq_goal cq_impl cq_def cq_side cq_altplan : bool
+gloss survey40: a member survey found 40 of 150 member families would sign up for the new $90 summer lane-pass tier
+gloss revenue: at $90 each that is $3,600
+gloss cost: the tier requires extra lifeguard hours costing $2,400
+gloss covers: the revenue more than covers the cost
+gloss approve_lane: the board should approve the lane-pass tier
+gloss cq_problem: this is not really a problem, or the problem is not well defined
+gloss cq_goal: the goal is not desirable, or it conflicts with a goal we do not wish to sacrifice
+gloss cq_impl: the plan cannot practically be carried out
+gloss cq_def: the plan is not well defined
+gloss cq_side: the plan has negative side effects that outweigh its benefit
+gloss cq_altplan: a better alternative plan achieves the goal
+
+premise Survey40: survey40
+premise Revenue: revenue
+premise Cost: cost
+premise Covers: covers
+rule Infer: survey40 /\ revenue /\ cost /\ covers ==> approve_lane
+unless Infer: cq_problem
+unless Infer: cq_goal
+unless Infer: cq_impl
+unless Infer: cq_def
+unless Infer: cq_side
+unless Infer: cq_altplan
+assess Conclusion: approve_lane

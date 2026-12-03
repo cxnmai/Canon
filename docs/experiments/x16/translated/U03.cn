@@ -1,0 +1,18 @@
+-- X16 U03: scheme S5 (Causal)
+var reports metallic contaminated cq_alt cq_weak cq_notapply cq_interv : bool
+gloss reports: at least seven Cable Road households report that their tap water has tasted metallic since the spring
+gloss contaminated: the tannery's runoff has contaminated the well
+gloss metallic: the tap water of Cable Road households tastes metallic
+gloss cq_alt: the link between the tannery's runoff in the well and the metallic taste of tap water is coincidental, or some other factor explains the metallic taste of tap water
+gloss cq_weak: the causal mechanism is too weak to produce the metallic taste of tap water
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise Reports: reports
+premise Cond: contaminated ==> metallic
+rule Infer: reports ==> contaminated
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: contaminated

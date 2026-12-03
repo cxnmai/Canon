@@ -1,0 +1,24 @@
+-- X16 U02: scheme S5 (Causal)
+var beds_random same_conditions treated_more lowest_beat_highest compost_raised cq_alt cq_weak cq_notapply cq_interv : bool
+gloss beds_random: six of twelve beds were chosen by drawing numbers from a hat to receive the compost, two treated from each row
+gloss same_conditions: all twelve beds used the same seed lot, planting day and watering timer
+gloss treated_more: the treated beds averaged 31% more fruit by weight
+gloss lowest_beat_highest: the lowest treated bed beat the highest untreated bed
+gloss compost_raised: the compost raised the tomato yield
+gloss cq_alt: the link between the compost and the higher yield is coincidental, or some other factor explains the higher yield
+gloss cq_weak: the causal mechanism is too weak to produce the higher yield
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise BedsRandom: beds_random
+premise SameConditions: same_conditions
+premise TreatedMore: treated_more
+premise LowestBeatHighest: lowest_beat_highest
+premise AnsAlt: ~ cq_alt
+premise AnsWeak: ~ cq_weak
+rule Infer: beds_random /\ same_conditions /\ treated_more /\ lowest_beat_highest ==> compost_raised
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: compost_raised

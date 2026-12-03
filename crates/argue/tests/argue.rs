@@ -309,3 +309,67 @@ fn premise_answers_exception() {
     );
     assert!(explain(&l, &a).contains("Exceptions answered: Comparison#1 by Comparable, Mixing."));
 }
+
+/// X16 U10: a four-antecedent rule, six exceptions, five answered by premises.
+#[test]
+fn many_exceptions_many_answers() {
+    let mut l = Logic::new_classical().unwrap();
+    let b = |n: &str| format!("({n} : bool)");
+    let mut items = vec![item(
+        &l,
+        "Infer",
+        Kind::Rule,
+        &format!(
+            "{} /\\ {} /\\ {} /\\ {} ==> {}",
+            b("sample400"),
+            b("underread"),
+            b("spread_similar"),
+            b("rates_cover"),
+            b("billed_up")
+        ),
+    )];
+    for (lab, n) in [
+        ("Sample400", "sample400"),
+        ("Underread", "underread"),
+        ("SpreadSimilar", "spread_similar"),
+        ("RatesCover", "rates_cover"),
+    ] {
+        items.push(item(&l, lab, Kind::Premise, &b(n)));
+    }
+    let cqs = ["signif", "repr", "stab", "size", "valid", "ext"];
+    let mut exceptions = Vec::new();
+    for (i, c) in cqs.iter().enumerate() {
+        exceptions.push(exc(
+            &l,
+            &format!("Infer#{}", i + 1),
+            "Infer",
+            &b(&format!("cq_{c}")),
+        ));
+        if *c != "ext" {
+            items.push(item(
+                &l,
+                &format!("Ans{c}"),
+                Kind::Premise,
+                &format!("~ {}", b(&format!("cq_{c}"))),
+            ));
+        }
+    }
+    let th = Theory {
+        background: vec![],
+        items,
+        exceptions,
+    };
+    let claim = l.parse(&b("billed_up")).unwrap();
+    let a = assess(&mut l, &th, &claim, 3).unwrap();
+    assert_eq!(a.status, Status::In, "{}", explain(&l, &a));
+    assert_eq!(a.standing_exceptions, vec!["Infer#6".to_string()]);
+    let answered: Vec<&str> = a
+        .answered_exceptions
+        .iter()
+        .map(|(e, _)| e.as_str())
+        .collect();
+    assert_eq!(
+        answered,
+        ["Infer#1", "Infer#2", "Infer#3", "Infer#4", "Infer#5"]
+    );
+}

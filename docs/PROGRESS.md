@@ -430,3 +430,21 @@ Template:
   - Supported with caveats: likely recall bias on famous arguments, the same data as X12–X14, and the same model family.
 - **Evidence:** `x15/score.py` output in `docs/experiments/X15-objector.md`; CLI tests 8/8; `bash scripts/ci.sh` passes.
 - **Next (resume here):** X16, the objector on arguments that cannot be in training data, to test recall bias; then defender replies and preferences.
+
+## 2026-12-04: X16 supported: the objector pipeline works on unfamiliar arguments; engine atom-cap bug fixed
+- **Who:** omp agent (claude-opus-5-5); subagents X16Generator, X16Translator, X16Objector, X16Judge (all blind to the key except the generator); ArgueEngine (fix)
+- **Did:**
+  - Pre-registered X16. 24 freshly written arguments: 8 sound, 16 with one planted flaw (key held back).
+  - Ran the X14 translator protocol and the X15 objector protocol, with objections now placed before the goal.
+  - Built the harness (`x16/packets.py`: snapshot, insert-only check) and scoring.
+  - **Engine fix:** every argument search received all exception clauses, which exceeded `Logic::prove`'s 20-atom cap ("No argument for the claim" on U10/U18). Now only relevant clauses are passed; regression test `many_exceptions_many_answers`.
+- **Result:**
+  - Sound 8/8 accepted; flawed 14/16 rejected or undecided.
+  - The planted weakness was named in 10/16 (judge) or 14/16 (main). The difference comes from scheme-library slots: base rate, transposed conditional and equivocation have no sourced critical question.
+  - Recall test: X15's match rate was not mainly recall.
+  - Caveats: synthetic flaws, same model family.
+- **Evidence:** `x16/score.py` output in `docs/experiments/X16-unfamiliar-arguments.md`; `bash scripts/ci.sh` passes.
+- **Next (resume here):**
+  - Objection vocabulary: free glossed objections, plus sourced statistical critical questions.
+  - Defender replies and preferences.
+  - A messy real-argument test with an objector from a different model family.

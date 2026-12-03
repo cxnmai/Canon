@@ -1,0 +1,22 @@
+-- X16 U23: scheme S4 (Sample)
+var nine_five deliveries340 customers_satisfied cq_signif cq_repr cq_stab cq_size cq_valid cq_ext : bool
+gloss nine_five: all nine customers who left an online review of the delivery service gave it five stars
+gloss deliveries340: 340 deliveries have been made to date
+gloss customers_satisfied: customers are satisfied with the delivery service
+gloss cq_signif: the pattern in the sample is not clear-cut enough, or not in the right direction, to support the inference
+gloss cq_repr: the sample is not representative of the group about which we wish to infer
+gloss cq_stab: the pattern will not be stable across all the circumstances the inference covers
+gloss cq_size: the sample is not large and reliable enough to support the inference
+gloss cq_valid: the sample is not measured in a way that gives valid information on the group
+gloss cq_ext: external considerations invalidate the claim
+
+premise NineFive: nine_five
+premise Deliveries340: deliveries340
+rule Infer: nine_five /\ deliveries340 ==> customers_satisfied
+unless Infer: cq_signif
+unless Infer: cq_repr
+unless Infer: cq_stab
+unless Infer: cq_size
+unless Infer: cq_valid
+unless Infer: cq_ext
+assess Conclusion: customers_satisfied

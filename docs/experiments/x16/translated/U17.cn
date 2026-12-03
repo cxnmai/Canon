@@ -1,0 +1,22 @@
+-- X16 U17: scheme S5 (Causal)
+var card_april sales_up no_promos card_users_grow card_drove cq_alt cq_weak cq_notapply cq_interv : bool
+gloss card_april: the loyalty card was introduced in April
+gloss sales_up: sales for April through June were up 22% on January through March
+gloss no_promos: no other promotions were run in that period
+gloss card_users_grow: the number of customers using the card has grown every week
+gloss card_drove: the loyalty card has driven the sales growth
+gloss cq_alt: the link between the loyalty card and the sales growth is coincidental, or some other factor explains the sales growth
+gloss cq_weak: the causal mechanism is too weak to produce the sales growth
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise CardApril: card_april
+premise SalesUp: sales_up
+premise NoPromos: no_promos
+premise CardUsersGrow: card_users_grow
+rule Infer: card_april /\ sales_up /\ no_promos /\ card_users_grow ==> card_drove
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: card_drove

@@ -1,0 +1,24 @@
+-- X16 U12: scheme S4 (Sample)
+var door3_test within04 seal_holds cq_signif cq_repr cq_stab cq_size cq_valid cq_ext : bool
+gloss door3_test: the new seal was installed on Door 3 and the interior temperature monitored overnight
+gloss within04: the temperature stayed within 0.4 degrees F of the setpoint all night
+gloss seal_holds: the seal will keep the loading bay within tolerance through the summer, on all doors
+gloss cq_signif: the pattern in the sample is not clear-cut enough, or not in the right direction, to support the inference
+gloss cq_repr: the sample is not representative of the group about which we wish to infer
+gloss cq_stab: the pattern will not be stable across all the circumstances the inference covers
+gloss cq_size: the sample is not large and reliable enough to support the inference
+gloss cq_valid: the sample is not measured in a way that gives valid information on the group
+gloss cq_ext: external considerations invalidate the claim
+
+premise Door3Test: door3_test
+premise Within04: within04
+rule Infer: door3_test /\ within04 ==> seal_holds
+unless Infer: cq_signif
+unless Infer: cq_repr
+unless Infer: cq_stab
+unless Infer: cq_size
+unless Infer: cq_valid
+unless Infer: cq_ext
+objection Ok: cq_stab
+objection Ok2: cq_size
+assess Conclusion: seal_holds

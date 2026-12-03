@@ -1,0 +1,22 @@
+-- X16 U05: scheme S4 (Sample)
+var asked15 twelve_yes club_wants_sunday cq_signif cq_repr cq_stab cq_size cq_valid cq_ext : bool
+gloss asked15: the first fifteen people to arrive at Tuesday's meeting were asked whether to move the weekly ride to Sunday
+gloss twelve_yes: twelve of the fifteen said yes (80%)
+gloss club_wants_sunday: the club wants Sunday rides
+gloss cq_signif: the pattern in the sample is not clear-cut enough, or not in the right direction, to support the inference
+gloss cq_repr: the sample is not representative of the group about which we wish to infer
+gloss cq_stab: the pattern will not be stable across all the circumstances the inference covers
+gloss cq_size: the sample is not large and reliable enough to support the inference
+gloss cq_valid: the sample is not measured in a way that gives valid information on the group
+gloss cq_ext: external considerations invalidate the claim
+
+premise Asked15: asked15
+premise TwelveYes: twelve_yes
+rule Infer: asked15 /\ twelve_yes ==> club_wants_sunday
+unless Infer: cq_signif
+unless Infer: cq_repr
+unless Infer: cq_stab
+unless Infer: cq_size
+unless Infer: cq_valid
+unless Infer: cq_ext
+assess Conclusion: club_wants_sunday

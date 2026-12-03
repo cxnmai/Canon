@@ -1,0 +1,26 @@
+-- X16 U20: scheme S5 (Causal)
+var wt_band ko_none same_gel others_same principle lot5_specific cq_alt cq_weak cq_notapply cq_interv : bool
+gloss wt_band: a strong band at 52 kDa appeared in every wild-type lane
+gloss ko_none: no band at 52 kDa appeared in any knockout lane
+gloss same_gel: wild-type and knockout lysates were run on the same gel, in three independent replicates and at two antibody dilutions
+gloss others_same: no other band changed between the two cell lines
+gloss principle: a band that vanishes when the gene is deleted comes from the gene's product
+gloss lot5_specific: antibody lot 5 binds the target specifically at 52 kDa
+gloss cq_alt: the link between the target gene's product and the 52 kDa band is coincidental, or some other factor explains the 52 kDa band
+gloss cq_weak: the causal mechanism is too weak to produce the 52 kDa band
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise WtBand: wt_band
+premise KoNone: ko_none
+premise SameGel: same_gel
+premise OthersSame: others_same
+premise Principle: principle
+premise AnsAlt: ~ cq_alt
+premise AnsWeak: ~ cq_weak
+rule Infer: wt_band /\ ko_none /\ same_gel /\ others_same /\ principle ==> lot5_specific
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: lot5_specific

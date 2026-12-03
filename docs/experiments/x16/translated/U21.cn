@@ -1,0 +1,16 @@
+-- X16 U21: scheme S3 (Analogy)
+var pell_rose same_training scores_rise cq_diff cq_wrong cq_other : bool
+gloss pell_rose: third-grade reading scores in Pell district rose by an average of 9 points after teachers were trained in the Lumen method
+gloss same_training: Tarn Harbor teachers can complete the same two-day Lumen training at $210 each, within budget
+gloss scores_rise: our third-grade reading scores will rise in a similar way after training
+gloss cq_diff: there are respects in which the two cases differ that undermine the similarity
+gloss cq_wrong: the conclusion drawn is not the right conclusion in the new case
+gloss cq_other: another case similar to the new case calls for a different conclusion
+
+premise PellRose: pell_rose
+premise SameTraining: same_training
+rule Infer: pell_rose /\ same_training ==> scores_rise
+unless Infer: cq_diff
+unless Infer: cq_wrong
+unless Infer: cq_other
+assess Conclusion: scores_rise

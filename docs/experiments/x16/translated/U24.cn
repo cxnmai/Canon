@@ -1,0 +1,25 @@
+-- X16 U24: scheme S5 (Causal)
+var thirty_runs belt2_chain7 same_carpet large_consistent belt_better cq_alt cq_weak cq_notapply cq_interv : bool
+gloss thirty_runs: belt and chain drives were compared in 30 runs each, alternating, with the same load and battery charge
+gloss belt2_chain7: the belt drive stayed within 2 mm of the target line on average, the chain drive wandered 7 mm
+gloss same_carpet: the rig's carpet comes from the same supplier as the competition field, and pile height was confirmed with the organizers
+gloss large_consistent: the difference is large and consistent across runs
+gloss belt_better: the belt drive will track the target line better than the chain drive on the competition robot
+gloss cq_alt: the link between the belt drive and the better tracking is coincidental, or some other factor explains the better tracking
+gloss cq_weak: the causal mechanism is too weak to produce the better tracking
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise ThirtyRuns: thirty_runs
+premise Belt2Chain7: belt2_chain7
+premise SameCarpet: same_carpet
+premise LargeConsistent: large_consistent
+premise AnsAlt: ~ cq_alt
+premise AnsWeak: ~ cq_weak
+premise AnsNotapply: ~ cq_notapply
+rule Infer: thirty_runs /\ belt2_chain7 /\ same_carpet /\ large_consistent ==> belt_better
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: belt_better

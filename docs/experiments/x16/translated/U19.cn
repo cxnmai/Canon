@@ -1,0 +1,22 @@
+-- X16 U19: scheme S5 (Causal)
+var slow_liquid windows_1890s thicker_bottom expected_130 panes_weaken cq_alt cq_weak cq_notapply cq_interv : bool
+gloss slow_liquid: glass is really a very slow-moving liquid
+gloss windows_1890s: the windows date from the 1890s
+gloss thicker_bottom: the panes are visibly thicker at the bottom than at the top
+gloss expected_130: that is what we would expect after 130 years of flow
+gloss panes_weaken: as the glass continues to flow the lower edges will keep thickening and the upper edges thinning until the panes weaken
+gloss cq_alt: the link between the flow of the glass and the thickening of the lower edges and the weakening of the panes is coincidental, or some other factor explains the thickening of the lower edges and the weakening of the panes
+gloss cq_weak: the causal mechanism is too weak to produce the thickening of the lower edges and the weakening of the panes
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise SlowLiquid: slow_liquid
+premise Windows1890s: windows_1890s
+premise ThickerBottom: thicker_bottom
+premise Expected130: expected_130
+rule Infer: slow_liquid /\ windows_1890s /\ thicker_bottom /\ expected_130 ==> panes_weaken
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: panes_weaken

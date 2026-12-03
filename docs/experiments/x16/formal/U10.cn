@@ -1,0 +1,31 @@
+-- X16 U10: scheme S4 (Sample)
+var sample400 underread spread_similar rates_cover billed_up cq_signif cq_repr cq_stab cq_size cq_valid cq_ext : bool
+gloss sample400: 400 of about 9,200 old meters were pulled at random, stratified by neighborhood, and run on a calibrated bench at three flow rates
+gloss underread: the old meters under-read by 4.1% on average, 95% confidence interval 3.7% to 4.5%
+gloss spread_similar: the spread was similar across neighborhoods and across installation years
+gloss rates_cover: the bench rates cover the flows normally seen in homes
+gloss billed_up: replacing the old meters will raise district-wide billed volume by roughly 3.5% to 4.5%
+gloss cq_signif: the pattern in the sample is not clear-cut enough, or not in the right direction, to support the inference
+gloss cq_repr: the sample is not representative of the group about which we wish to infer
+gloss cq_stab: the pattern will not be stable across all the circumstances the inference covers
+gloss cq_size: the sample is not large and reliable enough to support the inference
+gloss cq_valid: the sample is not measured in a way that gives valid information on the group
+gloss cq_ext: external considerations invalidate the claim
+
+premise Sample400: sample400
+premise Underread: underread
+premise SpreadSimilar: spread_similar
+premise RatesCover: rates_cover
+premise AnsSignif: ~ cq_signif
+premise AnsRepr: ~ cq_repr
+premise AnsStab: ~ cq_stab
+premise AnsSize: ~ cq_size
+premise AnsValid: ~ cq_valid
+rule Infer: sample400 /\ underread /\ spread_similar /\ rates_cover ==> billed_up
+unless Infer: cq_signif
+unless Infer: cq_repr
+unless Infer: cq_stab
+unless Infer: cq_size
+unless Infer: cq_valid
+unless Infer: cq_ext
+assess Conclusion: billed_up

@@ -19,7 +19,7 @@ Next, in order (driven by the experiments in [`experiments/`](experiments/)):
    - X12 (30 real arguments): Canon locates the critic's weak point in about half of the logical-gap cases. It cannot tell harmless enthymemes from contested ones, and structural readings fired on 0/30.
    - Next:
      - ~~rank certified bridges by contestedness~~: tried in X13/X13b and refuted. Good real arguments are defeasible, so a deductive step is rightly contested. Kept from it: the CLI prints *the step the argument takes*, and `background` lets the author grant it explicitly;
-     - **a defeasible/strength layer** (M10 argumentation, probability coherence): the way to tell a strong inductive step (Snow) from a weak one (Inhofe), per X13b. v1 engine works (ADR 0015). X14 (sourced critical questions) accepted everything: no one answered the questions. X15 (an explicit objector) is the first configuration that discriminates. Next is X16 on unfamiliar arguments, to test recall bias, plus defender replies and preferences;
+     - **a defeasible/strength layer** (M10 argumentation, probability coherence): the way to tell a strong inductive step (Snow) from a weak one (Inhofe), per X13b. v1 engine works (ADR 0015). X14 (sourced critical questions) accepted everything: no one answered the questions. X15 and X16 (an explicit objector) discriminate: X16, on unfamiliar arguments, accepted sound 8/8 and brought down flawed 14/16. Next: objection vocabulary, defender replies and preferences, then a messy real-argument test with a non-Anthropic objector;
      - **ambiguity elicitation at translation time** for lexical and referential ambiguity (X8 worked, X12 readings 0/30);
      - a fresh test set to measure X10's precision (its converse filter was chosen post hoc);
      - relevance ranking for bridges (distractor predicates, X11b);
@@ -28,7 +28,8 @@ Next, in order (driven by the experiments in [`experiments/`](experiments/)):
 2. **Loss of logical form** (X8/A4: a reflexive relation flattened into an unrelated predicate): structure-preservation checks between text and formalization. Open problem.
 3. **Automation gaps:**
    - quantifiers below implications and disjunctions;
-   - the kernel/logic caching from research 09.
+   - the kernel/logic caching from research 09;
+   - the propositional-atom cap in `Logic::prove` (`MAX_ATOMS = 20`): defeasible theories with many exceptions hit it (X16/U10). The engine now passes only the relevant exception clauses, but larger real arguments will need a better search.
 4. **Model search:** symmetry breaking and a solver-effort limit (X7 open items).
 5. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
 6. **Modal/deontic library (M4)** as `def` files, then the rest of **controlled English (M5)** (v0 works, ADR 0014), then **argumentation (M10)**.
@@ -195,7 +196,9 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] v1 engine `crates/argue` and `canon check` syntax: `rule`, `unless`, `objection`, `defend`, `assess`. Tests: Tweety, Nixon, reinstatement, Snow vs Inhofe (`e11`).
 - [x] Scheme library with *sourced* critical questions (`docs/experiments/x14/schemes.md`, from research 11); X14 refuted, since open questions default in the argument's favour
 - [x] X15: an objector role answers critical questions as `objection`s. Supported with caveats: first discrimination (sound 5/5 accepted, others 76% down); likely recall bias
-- [ ] X16: objector on unfamiliar arguments (recall bias), plus a defender role and preferences
+- [x] X16: objector on unfamiliar (freshly written) arguments. Supported: sound 8/8, flawed 14/16 down; X15 not mainly recall
+- [ ] Objection vocabulary: free glossed objections, plus sourced statistical critical questions (base rate, transposed conditional, equivocation), per X16
+- [ ] Defender role (replies to objections) and preferences, so that undermining a premise can reject, not only leave undecided
 - [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
 - [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas
 - [ ] Grounded certificates (argument-game trees) and explanation output

@@ -1,0 +1,8 @@
+-- X16 U08: scheme D (Deductive)
+var free no_budget : bool
+gloss free: the e-book service is free to all residents; no card holder is charged a fee
+gloss no_budget: next year's plan needs no budget line for e-books
+
+premise Free: free
+rule Infer: free ==> no_budget
+assess Conclusion: no_budget

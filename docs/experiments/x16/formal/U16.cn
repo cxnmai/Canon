@@ -1,0 +1,19 @@
+-- X16 U16: scheme S3 (Analogy)
+var exempt ferment distillery distillery_agri cq_diff cq_wrong cq_other : bool
+gloss exempt: the noise ordinance exempts agricultural operations from the 8 p.m. quiet hours
+gloss ferment: fermentation is a biological process of the kind agriculture relies on
+gloss distillery: the distillery buys grain from three farms and ferments it into spirits
+gloss distillery_agri: the distillery's operations are agricultural
+gloss cq_diff: there are respects in which the two cases differ that undermine the similarity
+gloss cq_wrong: the conclusion drawn is not the right conclusion in the new case
+gloss cq_other: another case similar to the new case calls for a different conclusion
+
+premise Exempt: exempt
+premise Ferment: ferment
+premise Distillery: distillery
+rule Infer: exempt /\ ferment /\ distillery ==> distillery_agri
+unless Infer: cq_diff
+unless Infer: cq_wrong
+unless Infer: cq_other
+objection Ok: cq_diff
+assess Conclusion: distillery_agri

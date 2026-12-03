@@ -1,0 +1,16 @@
+-- X16 U13: scheme D (Deductive)
+var enroll_over_30 ratio_rule only_three cover_30 cannot_cap need_fourth : bool
+gloss enroll_over_30: in each of the last 22 weeks more than 30 children signed up for the Thursday program
+gloss ratio_rule: program rules require one adult for every 10 children
+gloss only_three: the three paid staff are the only adults who can supervise
+gloss cover_30: three adults can cover at most 30 children
+gloss cannot_cap: enrollment cannot be capped under the program's rules
+gloss need_fourth: at least one additional supervisor is needed
+
+premise EnrollOver30: enroll_over_30
+premise RatioRule: ratio_rule
+premise OnlyThree: only_three
+premise Cover30: cover_30
+premise CannotCap: cannot_cap
+rule Infer: enroll_over_30 /\ ratio_rule /\ only_three /\ cover_30 /\ cannot_cap ==> need_fourth
+assess Conclusion: need_fourth

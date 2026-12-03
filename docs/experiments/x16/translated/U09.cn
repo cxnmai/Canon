@@ -1,0 +1,19 @@
+-- X16 U09: scheme S1 (Position to Know)
+var tool_flags_90 flagged base_rate fraud_likely cq_pos cq_honest cq_asserted : bool
+gloss tool_flags_90: the tool flags 90% of fraudulent applications and wrongly flags 5% of legitimate ones
+gloss flagged: Ms. Ostby's application was flagged this morning
+gloss base_rate: roughly one application in 200 is fraudulent
+gloss fraud_likely: the chance that Ms. Ostby's application is fraudulent is about 90%
+gloss cq_pos: the source is not in a position to know whether the claim is true
+gloss cq_honest: the source is not an honest, trustworthy, reliable source
+gloss cq_asserted: the source did not assert the claim
+
+premise ToolFlags90: tool_flags_90
+premise Flagged: flagged
+premise BaseRate: base_rate
+premise AnsAsserted: ~ cq_asserted
+rule Infer: tool_flags_90 /\ flagged /\ base_rate ==> fraud_likely
+unless Infer: cq_pos
+unless Infer: cq_honest
+unless Infer: cq_asserted
+assess Conclusion: fraud_likely

@@ -8,6 +8,8 @@
 //! - exception `unless R: E`: `E ==> ~ ok·R`;
 //! - background statements are axioms.
 //!
+//! Exception clauses join the strict set only when proving `~ ok·R` for their own
+//! rule `R`: elsewhere they cannot help, and they bloat the prover's problem.
 //! An argument is a kernel theorem `strict ∪ S ⊢ φ`, `S` a set of `ok` atoms,
 //! minimal in `S`. The proof's hypotheses are therefore the strict statements it
 //! used (background, gates, exception clauses, verbatim) plus the `ok·` atoms
@@ -287,7 +289,6 @@ pub fn assess(
         let clause = l
             .mk_binop("imp", &ex.statement, &neg(&atoms[r])?)
             .map_err(logic_err)?;
-        strict.push(clause.clone());
         undercutters.push((r, clause.clone()));
         ex_clauses.push(clause);
     }
@@ -315,7 +316,15 @@ pub fn assess(
             continue;
         }
         let goal = neg(&atoms[a])?;
-        for (s, proof) in arguments_for(l, &strict, &atoms, &goal, &undercutters, &mut truncated)? {
+        // Only the attacked rule's own undercutters can help prove `~ ok·a`.
+        let mut with = strict.clone();
+        with.extend(
+            undercutters
+                .iter()
+                .filter(|(r, _)| *r == a)
+                .map(|(_, c)| c.clone()),
+        );
+        for (s, proof) in arguments_for(l, &with, &atoms, &goal, &undercutters, &mut truncated)? {
             todo.extend(s.iter().copied());
             nodes.push(Node {
                 conclusion: goal.clone(),

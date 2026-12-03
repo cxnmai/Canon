@@ -1,0 +1,25 @@
+-- X16 U01: scheme S5 (Causal)
+var hours_added circ_up only_advertised staff_busy rose_at_once hours_drove cq_alt cq_weak cq_notapply cq_interv : bool
+gloss hours_added: Saturday afternoon hours were added in March
+gloss circ_up: circulation rose 18% from January-March to April-June
+gloss only_advertised: the new hours were the only change advertised on the front desk and in the newsletter
+gloss staff_busy: staff report Saturday afternoons were busy from the first week
+gloss rose_at_once: circulation rose as soon as the hours were extended
+gloss hours_drove: the extended Saturday hours drove the increase in circulation
+gloss cq_alt: the link between the extended Saturday hours and the rise in circulation is coincidental, or some other factor explains the rise in circulation
+gloss cq_weak: the causal mechanism is too weak to produce the rise in circulation
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise HoursAdded: hours_added
+premise CircUp: circ_up
+premise OnlyAdvertised: only_advertised
+premise StaffBusy: staff_busy
+premise RoseAtOnce: rose_at_once
+rule Infer: hours_added /\ circ_up /\ only_advertised /\ staff_busy /\ rose_at_once ==> hours_drove
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+objection Ok: cq_alt
+assess Conclusion: hours_drove

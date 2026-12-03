@@ -1,0 +1,20 @@
+-- X16 U07: scheme S5 (Causal)
+var chill_causes indoor_prevents_chill indoor_cheap absence_cut cq_alt cq_weak cq_notapply cq_interv : bool
+gloss chill_causes: colds are caused by being chilled
+gloss indoor_prevents_chill: indoor recess below 40 degrees F keeps students from getting chilled
+gloss indoor_cheap: indoor recess costs almost nothing
+gloss absence_cut: indoor recess when the temperature is below 40 degrees F will cut winter absenteeism noticeably
+gloss cq_alt: the link between indoor recess and the drop in winter absenteeism is coincidental, or some other factor explains the drop in winter absenteeism
+gloss cq_weak: the causal mechanism is too weak to produce the drop in winter absenteeism
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise ChillCauses: chill_causes
+premise IndoorPreventsChill: indoor_prevents_chill
+premise IndoorCheap: indoor_cheap
+rule Infer: chill_causes /\ indoor_prevents_chill /\ indoor_cheap ==> absence_cut
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: absence_cut

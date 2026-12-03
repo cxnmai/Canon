@@ -1,0 +1,23 @@
+-- X16 U11: scheme S5 (Causal)
+var new_incubators drop new_tech old_suspected incubators_reason cq_alt cq_weak cq_notapply cq_interv : bool
+gloss new_incubators: new incubators were installed in January
+gloss drop: contamination fell from 9% of plates to 3% over the following three months
+gloss new_tech: a new technician hired in February has taken over most of the plating
+gloss old_suspected: the old incubators were the same age as the building and had long been suspected
+gloss incubators_reason: the new incubators are the reason for the improvement in contamination
+gloss cq_alt: the link between the new incubators and the drop in contamination is coincidental, or some other factor explains the drop in contamination
+gloss cq_weak: the causal mechanism is too weak to produce the drop in contamination
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise NewIncubators: new_incubators
+premise Drop: drop
+premise NewTech: new_tech
+premise OldSuspected: old_suspected
+rule Infer: new_incubators /\ drop /\ new_tech /\ old_suspected ==> incubators_reason
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+objection Ok: cq_alt
+assess Conclusion: incubators_reason

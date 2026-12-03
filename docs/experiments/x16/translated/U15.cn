@@ -1,0 +1,16 @@
+-- X16 U15: scheme S5 (Causal)
+var twelve_of14 shift_problem cq_alt cq_weak cq_notapply cq_interv : bool
+gloss twelve_of14: of the 14 volunteers who quit last year, 12 (86%) had been on the Saturday early shift, which starts at 6:30 a.m.
+gloss shift_problem: the Saturday early shift is the cause of volunteers quitting
+gloss cq_alt: the link between the Saturday early shift and volunteers quitting is coincidental, or some other factor explains volunteers quitting
+gloss cq_weak: the causal mechanism is too weak to produce volunteers quitting
+gloss cq_notapply: the causal mechanism does not apply in this case
+gloss cq_interv: an intervening factor undermines the causal mechanism
+
+premise TwelveOf14: twelve_of14
+rule Infer: twelve_of14 ==> shift_problem
+unless Infer: cq_alt
+unless Infer: cq_weak
+unless Infer: cq_notapply
+unless Infer: cq_interv
+assess Conclusion: shift_problem
