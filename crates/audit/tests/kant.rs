@@ -131,3 +131,35 @@ fn relations_and_bool_quantifiers() {
     let f = l.parse("(f : 'm -> 'm) (a : 'm) = (a : 'm)").unwrap();
     assert!(countermodel(&mut l, &[], &f, 2).is_err());
 }
+
+#[test]
+fn premise_report_finds_the_minimal_set_and_flags_undeclared_assumptions() {
+    use canon_audit::{Premise, report};
+    let (mut l, premises, _) = setup();
+    let declared: Vec<Premise> = ["Hi", "Trust", "Unused"]
+        .iter()
+        .zip(&premises)
+        .map(|(label, s)| Premise {
+            label: label.to_string(),
+            statement: s.clone(),
+        })
+        .collect();
+    let fp = l.parse("(fp : 'maxim)").unwrap();
+    let step = l.spec(&fp, &l.thy.assume(&premises[0]).unwrap()).unwrap();
+    let th = l.mp(&step, &l.thy.assume(&premises[1]).unwrap()).unwrap();
+    let r = report(&mut l, &th, &declared, 3).unwrap();
+    assert_eq!(r.used, ["Hi", "Trust"]);
+    assert!(r.undeclared.is_empty() && r.postulates.is_empty());
+    assert!(matches!(r.consistency, Outcome::Model(_)));
+    assert!(r.minimal());
+    let text = r.to_string();
+    assert!(text.contains("Rests on: Hi, Trust."), "{text}");
+    assert!(
+        text.ends_with("Minimal: yes, every premise is needed."),
+        "{text}"
+    );
+    // Declaring only Hi: Trust becomes an undeclared assumption, and the report says so.
+    let r = report(&mut l, &th, &declared[..1], 3).unwrap();
+    assert_eq!(r.used, ["Hi"]);
+    assert_eq!(r.undeclared, [l.print(&premises[1])]);
+}

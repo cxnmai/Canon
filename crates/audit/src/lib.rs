@@ -520,3 +520,115 @@ impl Model<'_> {
         })
     }
 }
+
+// ---- premise report (ADR 0006): what a theorem rests on, and whether all of it is needed ----
+
+/// A declared premise: a label and its statement.
+#[derive(Clone, Debug)]
+pub struct Premise {
+    pub label: String,
+    pub statement: Term,
+}
+
+/// What a theorem rests on, audited.
+#[derive(Clone, Debug)]
+pub struct Report {
+    pub claim: String,
+    /// Labels of the declared premises the proof used, in declaration order.
+    pub used: Vec<String>,
+    /// Hypotheses of the theorem that match no declared premise. A sound report
+    /// needs this to be empty: the proof assumed something nobody declared.
+    pub undeclared: Vec<String>,
+    /// Postulates the proof used (e.g. `EXCLUDED_MIDDLE`).
+    pub postulates: Vec<String>,
+    /// A certified model of the used premises, or the bound searched.
+    pub consistency: Outcome,
+    /// For each used premise, whether the claim needs it.
+    pub necessity: Vec<(String, Necessity)>,
+}
+
+impl Report {
+    /// Every used premise has a certified countermodel. Because entailment is
+    /// monotone, the used set is then minimal: no proper subset proves the claim.
+    pub fn minimal(&self) -> bool {
+        self.necessity
+            .iter()
+            .all(|(_, n)| matches!(n, Necessity::Needed(_)))
+    }
+}
+
+/// Audit theorem `th` against the declared `premises`.
+pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) -> R<Report> {
+    let used: Vec<&Premise> = premises
+        .iter()
+        .filter(|p| th.hyps().contains(&p.statement))
+        .collect();
+    let undeclared = th
+        .hyps()
+        .iter()
+        .filter(|h| !premises.iter().any(|p| &p.statement == *h))
+        .map(|h| l.print(h))
+        .collect();
+    let statements: Vec<Term> = used.iter().map(|p| p.statement.clone()).collect();
+    let consistency = consistency(l, &statements, max_domain)?;
+    let verdicts = necessity(l, &statements, th.concl(), max_domain)?;
+    Ok(Report {
+        claim: l.print(th.concl()),
+        used: used.iter().map(|p| p.label.clone()).collect(),
+        undeclared,
+        postulates: th.postulates().iter().map(|p| p.to_string()).collect(),
+        consistency,
+        necessity: used.iter().map(|p| p.label.clone()).zip(verdicts).collect(),
+    })
+}
+
+fn list(items: &[String]) -> String {
+    if items.is_empty() {
+        "none".into()
+    } else {
+        items.join(", ")
+    }
+}
+
+fn model(c: &Certificate) -> String {
+    let parts: Vec<String> = c
+        .assignment
+        .iter()
+        .map(|(p, v)| format!("{p} := {v}"))
+        .collect();
+    format!("{} element(s): {}", c.domain_size, parts.join("; "))
+}
+
+impl std::fmt::Display for Report {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "Claim: {}", self.claim)?;
+        writeln!(f, "Rests on: {}.", list(&self.used))?;
+        writeln!(f, "Undeclared assumptions: {}.", list(&self.undeclared))?;
+        writeln!(f, "Postulates: {}.", list(&self.postulates))?;
+        match &self.consistency {
+            Outcome::Model(c) => writeln!(f, "Consistent: certified model with {}.", model(c))?,
+            Outcome::NoModel { searched_up_to } => writeln!(
+                f,
+                "Consistency not shown: no model with at most {searched_up_to} element(s)."
+            )?,
+        }
+        for (label, n) in &self.necessity {
+            match n {
+                Necessity::Needed(c) => writeln!(
+                    f,
+                    "{label}: needed; certified countermodel with {}.",
+                    model(c)
+                )?,
+                Necessity::NotShownNecessary { searched_up_to } => writeln!(
+                    f,
+                    "{label}: not shown necessary (no countermodel with at most {searched_up_to} element(s))."
+                )?,
+            }
+        }
+        if self.minimal() {
+            write!(f, "Minimal: yes, every premise is needed.")
+        } else {
+            write!(f, "Minimal: not shown.")
+        }
+    }
+}

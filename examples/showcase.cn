@@ -74,14 +74,15 @@ This proves the claim.
 --    sentences. The engine works today on core notation: the kernel reports a theorem's exact premises
 --    and postulates (canon-logic test `premises_are_reported_exactly`), and canon-audit certifies
 --    consistency witnesses, per-premise countermodels and negative controls over finite domains of
---    1, 2, 3, … maxims (canon-audit test `kant.rs`). Full minimization: planned M3.]
-Report premises of T1.
-⟦ T1 rests on: Hi (interpretive, reading practical), Trust (empirical). Stipulations: none. Postulates: none. ⟧
+--    1, 2, 3, … maxims, and the premise report with minimality (canon-audit test `kant.rs`).]
+Report premises of T1.                                                          [works, core notation]
+⟦ T1 rests on: Hi (interpretive, reading practical), Trust (empirical). Undeclared assumptions: none.
+  Postulates: none. Minimal: yes, every premise is needed. ⟧
 Check consistency of Hi, Trust, Happy, Someone.      -- needs a model, proved by the kernel   [works, core notation]
 Show that Trust is needed for T1.                    -- a countermodel where Hi holds and T1 fails   [works, core notation]
 ⟦ Trust is needed. Countermodel with 1 maxim (dom1_0): fp := dom1_0, passes := \x0. x0 = dom1_0,
   forbidden := \x0. F. Kernel certificates: ⊢ Hi, ⊢ ~ T1 (postulates: none). ⟧
-Minimize premises of T1.                                                                     -- [planned M3]
+Minimize premises of T1.     -- the used set, each premise with a certified countermodel   [works, core notation]
 Show that T1 does not follow from definitions alone.  -- negative control (ADR 0008)   [works, core notation]
 
 -- 8. Ambiguity is an error, never a guess. Uncommenting the claim below fails,  [planned M5]

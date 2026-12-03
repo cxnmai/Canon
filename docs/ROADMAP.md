@@ -87,7 +87,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 
 ## M3. Assumption audit, consistency witnesses & countermodels: ADR 0006
 
-- [ ] Premise report per claim (labels + statements); `definitions_used` reported separately
+- [x] Premise report per claim (`canon_audit::report`): used premises by label, undeclared assumptions, postulates, certified consistency witness, per-premise necessity, and minimality (every used premise needed ⇒ the used set is minimal, by monotonicity)
+- [ ] Report `definitions_used` separately (needs the CLI and a definition registry)
 - [x] Decision procedure for closed boolean formulas (`Logic::eval`: `⊢ φ = T` or `⊢ φ = F` for T, F, ~, /\, \/, ==>, boolean =, quantifiers over bool, beta-redexes); 300 random formulas checked against direct evaluation
 - [x] Evaluator over enumerated types: `=` and `!`/`?` over any finite type; quantifiers over enums need no postulate
 - [x] Countermodel certification (`crates/audit`, `canon-audit`): sorts are instantiated with enumerated domains `dom1`, `dom2`, … (smallest first), parameters with closed truth-table terms. The kernel proves every premise instance and the negated conclusion, with no hypotheses (`EXCLUDED_MIDDLE` only if a formula quantifies over bool). Search is brute force, capped at 2^22 assignments per size. Not yet: functions into a sort.
