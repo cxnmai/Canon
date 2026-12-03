@@ -1,0 +1,13 @@
+-- Failed in X5 (2026-12-03) as "Undecided": the prover had no existential elimination. Passes since existential
+-- premises are opened with fresh witnesses and discharged by `choose`; the report now certifies the inconsistency
+-- (kernel proof of F from Barber) and flags the claim as vacuous.
+-- Corpus 4: inconsistent premises "prove" anything (the barber).
+var shaves : 'v -> 'v -> bool
+var villager man : 'v -> bool
+var god_exists : bool
+
+premise Barber: ? b : 'v. ! x : 'v. (shaves b x) = (~ shaves x x)
+premise Men: ! x : 'v. villager x ==> man x
+premise Some: ? x : 'v. villager x
+
+claim Vacuous: god_exists

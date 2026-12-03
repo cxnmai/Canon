@@ -1,0 +1,9 @@
+-- Corpus 1, blame test: the same observation licenses blaming a1 instead.
+var n a1 a2 o : bool
+
+premise Law: n /\ a1 /\ a2 ==> o
+premise NotObserved: ~ o
+premise Theory: n
+premise Aux2: a2
+
+claim BlameAux1: ~ a1

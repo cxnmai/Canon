@@ -184,10 +184,26 @@ impl Logic {
     /// procedure: no single premise can be dropped), or `None` if the procedure
     /// finds no proof. `None` does not mean the goal does not follow.
     pub fn prove(&self, premises: &[Term], goal: &Term) -> R<Option<Thm>> {
-        let Some(plan) = self.plan(premises, goal)? else {
+        let thy = &self.thy;
+        // Unfold user definitions; prove the expanded problem; map back.
+        let pe: Vec<Thm> = premises.iter().map(|p| self.expand(p)).collect::<R<_>>()?;
+        let ge = self.expand(goal)?;
+        let rhs = |th: &Thm| th.concl().dest_eq().expect("equation").1.clone();
+        let expanded: Vec<Term> = pe.iter().map(rhs).collect();
+        let Some(plan) = self.plan(&expanded, &rhs(&ge))? else {
             return Ok(None);
         };
-        self.execute(premises, &plan).map(Some)
+        let mut th = self.execute(&plan)?;
+        for (p, e) in premises.iter().zip(&pe) {
+            let (_, x) = e.concl().dest_eq().expect("equation");
+            if x != p && th.hyps().contains(x) {
+                th = self.prove_hyp(&thy.eq_mp(e, &thy.assume(p)?)?, &th)?;
+            }
+        }
+        if th.concl() != goal {
+            th = thy.eq_mp(&self.sym(&ge)?, &th)?;
+        }
+        Ok(Some(th))
     }
 
     /// Search natively for a proof plan.
@@ -202,34 +218,68 @@ impl Logic {
         if let Some(p) = self.try_plan(premises, level0, goal, Vec::new(), None)? {
             return Ok(Some(p));
         }
-        // Level 1: strip the goal's universals, instantiate premise universals.
-        let mut avoid: Vec<&Term> = premises.iter().collect();
-        avoid.push(goal);
+        // Level 1: strip the goal's universals, open the premises' leading
+        // existentials with fresh witnesses (discharged by `choose`), then
+        // instantiate the premises' universals with the ground terms.
+        let mut avoid: Vec<Term> = premises.to_vec();
+        avoid.push(goal.clone());
         let mut stripped = Vec::new();
         let mut g = goal.clone();
-        while let Some((v, body)) = self.open_forall(&g, &avoid)? {
+        loop {
+            let refs: Vec<&Term> = avoid.iter().collect();
+            let Some((v, body)) = self.open_forall(&g, &refs)? else {
+                break;
+            };
             stripped.push(v);
             g = body;
+            avoid.push(g.clone());
         }
-        let mut problem_terms: Vec<&Term> = premises.iter().collect();
+        let mut bases = Vec::with_capacity(premises.len());
+        let mut chains = Vec::with_capacity(premises.len());
+        for p in premises {
+            let mut t = p.clone();
+            let mut chain = Vec::new();
+            while let Some((ty, lam)) = self.dest_exists(&t) {
+                let refs: Vec<&Term> = avoid.iter().collect();
+                let View::Abs(name, _) = lam.view() else {
+                    unreachable!()
+                };
+                let v = self.fresh(name, &ty, &refs)?;
+                let body = self.instance(&lam, &v)?;
+                chain.push((v, t.clone()));
+                avoid.push(body.clone());
+                t = body;
+            }
+            bases.push(t);
+            chains.push(chain);
+        }
+        let mut problem_terms: Vec<&Term> = bases.iter().collect();
         problem_terms.push(&g);
         let ground = ground_terms(&problem_terms);
-        let items = self.instances(premises, &ground)?;
+        let items = self.instances(&bases, &ground)?;
+        let with_chains = |p: Option<Plan>| {
+            p.map(|mut p| {
+                p.chains = chains.clone();
+                p
+            })
+        };
         if self.dest_exists(&g).is_none() {
-            return self.try_plan(premises, items, &g, stripped, None);
+            return Ok(with_chains(
+                self.try_plan(&bases, items, &g, stripped, None)?,
+            ));
         }
         // `?`-goal: try each ground term of the right type as the witness.
         let (lam_ty, _) = self.dest_exists(&g).expect("checked");
         for w in ground.iter().filter(|w| w.ty() == &lam_ty) {
             let body = self.exists_instance(&g, w)?;
             if let Some(p) = self.try_plan(
-                premises,
+                &bases,
                 items.clone(),
                 &body,
                 stripped.clone(),
                 Some((g.clone(), w.clone())),
             )? {
-                return Ok(Some(p));
+                return Ok(with_chains(Some(p)));
             }
         }
         Ok(None)
@@ -289,16 +339,19 @@ impl Logic {
             .map(|(it, _)| it)
             .collect();
         Ok(Some(Plan {
+            premises: premises.to_vec(),
             items,
             goal: goal.clone(),
             stripped,
             witness,
+            chains: Vec::new(),
         }))
     }
 
     /// Build the kernel proof for a plan.
-    fn execute(&self, premises: &[Term], plan: &Plan) -> R<Thm> {
+    fn execute(&self, plan: &Plan) -> R<Thm> {
         let thy = &self.thy;
+        let premises = &plan.premises;
         let mut ths = Vec::with_capacity(plan.items.len());
         for it in &plan.items {
             let mut th = thy.assume(&premises[it.premise])?;
@@ -325,6 +378,16 @@ impl Logic {
         };
         if let Some((ex, w)) = &plan.witness {
             th = self.exists(ex, w, &th)?;
+        }
+        // Discharge opened existentials, innermost first: {φ[v]} becomes {? x. φ}.
+        // Only for premises the plan uses: discharging an unused one would add it as a hypothesis.
+        for (i, chain) in plan.chains.iter().enumerate() {
+            if !plan.items.iter().any(|it| it.premise == i) {
+                continue;
+            }
+            for (v, ex) in chain.iter().rev() {
+                th = self.choose(v, &thy.assume(ex)?, &th)?;
+            }
         }
         for v in plan.stripped.iter().rev() {
             th = self.generalize(v, &th)?;
@@ -441,10 +504,15 @@ struct Item {
 
 #[derive(Clone, Debug)]
 struct Plan {
+    /// The premise terms the items refer to (premises with their leading
+    /// existentials opened, at level 1).
+    premises: Vec<Term>,
     items: Vec<Item>,
     goal: Term,
     stripped: Vec<Term>,
     witness: Option<(Term, Term)>,
+    /// Per premise: (witness variable, existential it opens), outermost first.
+    chains: Vec<Vec<(Term, Term)>>,
 }
 
 /// Free variables and constants of first-order type (not bool, not functions).

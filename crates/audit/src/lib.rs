@@ -23,7 +23,7 @@
 
 use canon_kernel::{Term, Thm, Type, View};
 use canon_logic::{Logic, LogicError};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AuditError {
@@ -65,8 +65,12 @@ pub struct Certificate {
 pub enum Outcome {
     Model(Certificate),
     /// No model with at most `searched_up_to` elements. Bounded evidence only.
+    /// `capped_at`: the domain size at which the search stopped because the
+    /// number of assignments exceeded `MAX_ASSIGNMENTS` (larger sizes were not
+    /// tried either), if that is why it stopped.
     NoModel {
         searched_up_to: usize,
+        capped_at: Option<usize>,
     },
 }
 
@@ -125,7 +129,7 @@ pub fn necessity(
                 .collect();
             Ok(match countermodel(l, &rest, conclusion, max_domain)? {
                 Outcome::Model(c) => Necessity::Needed(c),
-                Outcome::NoModel { searched_up_to } => {
+                Outcome::NoModel { searched_up_to, .. } => {
                     Necessity::NotShownNecessary { searched_up_to }
                 }
             })
@@ -150,10 +154,18 @@ fn find(l: &mut Logic, holds: &[Term], fails: Option<&Term>, max_domain: usize) 
         match m.search(holds, fails)? {
             Search::Found(c) => return Ok(Outcome::Model(c)),
             Search::Exhausted => searched_up_to = d,
-            Search::TooLarge => break,
+            Search::TooLarge => {
+                return Ok(Outcome::NoModel {
+                    searched_up_to,
+                    capped_at: Some(d),
+                });
+            }
         }
     }
-    Ok(Outcome::NoModel { searched_up_to })
+    Ok(Outcome::NoModel {
+        searched_up_to,
+        capped_at: None,
+    })
 }
 
 /// The enumerated type `domN` and its constructors, defined on first use.
@@ -345,6 +357,13 @@ impl Model<'_> {
             .map(|t| self.instantiate(t))
             .collect::<R<_>>()?;
         let fails = fails.map(|t| self.instantiate(t)).transpose()?;
+        // The native evaluator does not know user definitions: give it expanded
+        // copies. Certification uses the originals (`eval` unfolds definitions).
+        let expanded = |t: &Term| -> R<Term> {
+            Ok(l.expand(t)?.concl().dest_eq().expect("equation").1.clone())
+        };
+        let native_holds: Vec<Term> = holds.iter().map(expanded).collect::<R<_>>()?;
+        let native_fails = fails.as_ref().map(expanded).transpose()?;
         let mut vs = BTreeSet::new();
         for t in holds.iter().chain(&fails) {
             t.free_vars(&mut vs);
@@ -383,13 +402,13 @@ impl Model<'_> {
                 .map(|((p, &i), d)| (p.clone(), d[i].clone()))
                 .collect();
             let mut ok = true;
-            for h in &holds {
+            for h in &native_holds {
                 if !truth(h, &mut env)? {
                     ok = false;
                     break;
                 }
             }
-            if ok && let Some(c) = &fails {
+            if ok && let Some(c) = &native_fails {
                 ok = !truth(c, &mut env)?;
             }
             if ok {
@@ -543,6 +562,18 @@ pub enum Role {
     Undecided { searched_up_to: usize },
 }
 
+/// Whether the declared premises can all hold together.
+#[derive(Clone, Debug)]
+pub enum Consistency {
+    /// A kernel-certified model of all declared premises.
+    Model(Certificate),
+    /// A kernel proof of `F` whose hypotheses are the premises in `core`
+    /// (minimal for the prover: no single one can be dropped).
+    Inconsistent { core: Vec<String>, proof: Thm },
+    /// No model up to the bound and no derivation of `F` found.
+    Unknown { searched_up_to: usize },
+}
+
 /// What a theorem rests on, audited.
 #[derive(Clone, Debug)]
 pub struct Report {
@@ -556,10 +587,69 @@ pub struct Report {
     pub undeclared: Vec<String>,
     /// Postulates the proof used (e.g. `EXCLUDED_MIDDLE`).
     pub postulates: Vec<String>,
-    /// A certified model of *all* declared premises, or the bound searched.
-    pub consistency: Outcome,
+    /// User definitions the claim and its premises use. Definitions are
+    /// conservative (kernel definitions), so they are reported, not premises.
+    pub definitions: Vec<String>,
+    /// Whether *all* declared premises can hold together.
+    pub consistency: Consistency,
     /// For each used premise, its role given all declared premises.
     pub roles: Vec<(String, Role)>,
+    /// Every minimal support for the claim among the declared premises that
+    /// the prover found (labels, in declaration order). Several supports mean
+    /// the claim does not rest on any single set of premises.
+    pub supports: Vec<Vec<String>>,
+}
+
+/// Prover calls allowed when enumerating supports.
+pub const MAX_SUPPORT_CALLS: usize = 32;
+
+/// Every minimal support for `goal` among `premises` that `Logic::prove`
+/// finds, by Reiter's hitting-set tree: each support the prover returns is
+/// minimal for it; then each of its premises is removed in turn and the
+/// search repeats. Complete relative to the prover within `limit` calls.
+pub fn supports(l: &Logic, premises: &[Premise], goal: &Term, limit: usize) -> R<Vec<Vec<String>>> {
+    let mut found: Vec<BTreeSet<usize>> = Vec::new();
+    let mut queue: VecDeque<BTreeSet<usize>> = VecDeque::from([BTreeSet::new()]);
+    let mut seen: BTreeSet<BTreeSet<usize>> = BTreeSet::new();
+    let mut calls = 0;
+    while let Some(removed) = queue.pop_front() {
+        let support = match found.iter().find(|s| s.is_disjoint(&removed)) {
+            Some(s) => s.clone(),
+            None => {
+                if calls == limit {
+                    break;
+                }
+                calls += 1;
+                let kept: Vec<usize> = (0..premises.len())
+                    .filter(|i| !removed.contains(i))
+                    .collect();
+                let terms: Vec<Term> = kept
+                    .iter()
+                    .map(|&i| premises[i].statement.clone())
+                    .collect();
+                let Some(th) = l.prove(&terms, goal)? else {
+                    continue;
+                };
+                let s: BTreeSet<usize> = kept
+                    .into_iter()
+                    .filter(|&i| th.hyps().contains(&premises[i].statement))
+                    .collect();
+                found.push(s.clone());
+                s
+            }
+        };
+        for &p in &support {
+            let mut next = removed.clone();
+            next.insert(p);
+            if seen.insert(next.clone()) {
+                queue.push_back(next);
+            }
+        }
+    }
+    Ok(found
+        .into_iter()
+        .map(|s| s.into_iter().map(|i| premises[i].label.clone()).collect())
+        .collect())
 }
 
 impl Report {
@@ -569,6 +659,15 @@ impl Report {
     /// no proper subset of it proves the claim).
     pub fn unique_minimal(&self) -> bool {
         self.roles.iter().all(|(_, r)| matches!(r, Role::Needed(_)))
+    }
+
+    /// The claim rests on (a superset of) a provably inconsistent premise set,
+    /// so its proof says nothing about the claim itself.
+    pub fn vacuous(&self) -> bool {
+        match &self.consistency {
+            Consistency::Inconsistent { core, .. } => core.iter().all(|c| self.used.contains(c)),
+            _ => false,
+        }
     }
 }
 
@@ -585,14 +684,30 @@ pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) 
         .map(|h| l.print(h))
         .collect();
     let all: Vec<Term> = premises.iter().map(|p| p.statement.clone()).collect();
-    let consistency = consistency(l, &all, max_domain)?;
+    let consistency = match consistency(l, &all, max_domain)? {
+        Outcome::Model(c) => Consistency::Model(c),
+        Outcome::NoModel { searched_up_to, .. } => {
+            let f = l.parse("F")?;
+            match l.prove(&all, &f)? {
+                Some(th) => Consistency::Inconsistent {
+                    core: premises
+                        .iter()
+                        .filter(|p| th.hyps().contains(&p.statement))
+                        .map(|p| p.label.clone())
+                        .collect(),
+                    proof: th,
+                },
+                None => Consistency::Unknown { searched_up_to },
+            }
+        }
+    };
     let mut roles = Vec::with_capacity(used.len());
     for p in &used {
         let others: Vec<&Premise> = premises.iter().filter(|q| q.label != p.label).collect();
         let rest: Vec<Term> = others.iter().map(|q| q.statement.clone()).collect();
         let role = match countermodel(l, &rest, th.concl(), max_domain)? {
             Outcome::Model(c) => Role::Needed(c),
-            Outcome::NoModel { searched_up_to } => match l.prove(&rest, th.concl())? {
+            Outcome::NoModel { searched_up_to, .. } => match l.prove(&rest, th.concl())? {
                 Some(alt) => Role::Replaceable {
                     by: others
                         .iter()
@@ -615,8 +730,17 @@ pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) 
             .collect(),
         undeclared,
         postulates: th.postulates().iter().map(|p| p.to_string()).collect(),
+        definitions: {
+            let mut defs = BTreeSet::new();
+            l.definitions_in(th.concl(), &mut defs);
+            for p in &used {
+                l.definitions_in(&p.statement, &mut defs);
+            }
+            defs.into_iter().collect()
+        },
         consistency,
         roles,
+        supports: supports(l, premises, th.concl(), MAX_SUPPORT_CALLS)?,
     })
 }
 
@@ -644,15 +768,31 @@ impl std::fmt::Display for Report {
         writeln!(f, "Not used: {}.", list(&self.unused))?;
         writeln!(f, "Undeclared assumptions: {}.", list(&self.undeclared))?;
         writeln!(f, "Postulates: {}.", list(&self.postulates))?;
+        if !self.definitions.is_empty() {
+            writeln!(f, "Definitions used: {}.", list(&self.definitions))?;
+        }
         match &self.consistency {
-            Outcome::Model(c) => writeln!(
+            Consistency::Model(c) => writeln!(
                 f,
                 "Declared premises consistent: certified model with {}.",
                 model(c)
             )?,
-            Outcome::NoModel { searched_up_to } => writeln!(
+            Consistency::Inconsistent { core, .. } => {
+                writeln!(
+                    f,
+                    "WARNING: the declared premises are INCONSISTENT; the kernel derives F from {}.",
+                    list(core)
+                )?;
+                if self.vacuous() {
+                    writeln!(
+                        f,
+                        "WARNING: this claim rests on that inconsistent set, so it holds vacuously: any claim would."
+                    )?;
+                }
+            }
+            Consistency::Unknown { searched_up_to } => writeln!(
                 f,
-                "WARNING: no model of the declared premises with at most {searched_up_to} element(s); they may be inconsistent, which would make every claim follow vacuously."
+                "WARNING: consistency unknown: no model with at most {searched_up_to} element(s), and no derivation of F found."
             )?,
         }
         for (label, role) in &self.roles {
@@ -672,6 +812,18 @@ impl std::fmt::Display for Report {
                     "{label}: undecided (no countermodel with at most {searched_up_to} element(s), no alternative proof found)."
                 )?,
             }
+        }
+        if self.supports.len() > 1 {
+            let all: Vec<String> = self
+                .supports
+                .iter()
+                .map(|s| format!("{{{}}}", s.join(", ")))
+                .collect();
+            writeln!(
+                f,
+                "Alternative minimal supports among the declared premises: {}.",
+                all.join("; ")
+            )?;
         }
         if self.unique_minimal() {
             write!(

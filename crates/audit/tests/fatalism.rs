@@ -22,7 +22,10 @@ fn wide_scope_reading_fails_with_a_two_world_countermodel() {
     // No countermodel with a single world: one world is not enough to separate knowing from sinning.
     assert!(matches!(
         countermodel(&mut l, &premises, &claim, 1).unwrap(),
-        Outcome::NoModel { searched_up_to: 1 }
+        Outcome::NoModel {
+            searched_up_to: 1,
+            capped_at: None
+        }
     ));
     let Outcome::Model(c) = countermodel(&mut l, &premises, &claim, 3).unwrap() else {
         panic!("reading A has a countermodel")
@@ -63,6 +66,6 @@ fn narrow_scope_reading_proves_the_claim_from_exactly_its_contested_premise() {
     assert_eq!(r.used, ["LinkB", "Know"]);
     assert_eq!(r.unused, ["Truth"]);
     assert!(r.undeclared.is_empty() && r.postulates.is_empty());
-    assert!(matches!(r.consistency, Outcome::Model(_)));
+    assert!(matches!(r.consistency, canon_audit::Consistency::Model(_)));
     assert!(r.unique_minimal());
 }

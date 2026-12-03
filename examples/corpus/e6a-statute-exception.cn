@@ -1,0 +1,12 @@
+-- Corpus 6: statute with exception (BNA s.11 shape), exception as an explicit closed-world premise.
+var dana : 'p
+var cuk abode prevented becomes pc qc tall : 'p -> bool
+
+premise R1: ! x : 'p. cuk x /\ abode x /\ ~ prevented x ==> becomes x
+premise R2: ! x : 'p. (prevented x) = (pc x /\ ~ qc x)
+premise F1: cuk dana
+premise F2: abode dana
+premise F3: ~ pc dana
+premise F4: tall dana
+
+claim DanaBecomes: becomes dana

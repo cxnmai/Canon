@@ -12,10 +12,11 @@ This is the single source of truth for "what next". Milestones run in order unle
 - the certified audit (M3): countermodels, consistency of *all* declared premises, and roles needed/replaceable/undecided relative to all declared premises (research 07).
 
 Next, in order:
-1. **Corpus scoring (X5):** encode the class-A entries of [research/08](research/08-argument-corpus.md) as `.cn` files and score Canon against their predictions.
-2. **Report gaps from research 07:** enumerate alternative minimal supports, list minimal inconsistent subsets when the declared premises have no model, and split conjunctive premises.
-3. **Automation gaps:** equality reasoning, existential premises, and the kernel/logic caching from research 09.
-4. **Modal/deontic library (M4)**, then **controlled English (M5)** (prototype findings in X2), then **argumentation (M10)**.
+1. **Model search at scale** (X1): SAT-backed model finder once a vocabulary has 2 relations at size 3; cheaper certification (X1 found certification dominates).
+2. **Automation gaps:** equality reasoning; quantifiers below connectives; the kernel/logic caching from research 09.
+3. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
+4. **Modal/deontic library (M4)** as `def` files (the fatalism file shows the pattern), then **controlled English (M5)** (prototype findings in X2), then **argumentation (M10)**.
+5. Corpus entries still open: C3 Gödel (needs quantification over properties), C4 Chisholm (needs a seriality declaration and a deontic `def` file), class-C entries of research 08.
 
 **Corpus track (C)** drives and regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
 
@@ -38,12 +39,13 @@ flowchart LR
 
 Each entry is a short argument with a known diagnosis. It is done when `canon check` (or, before the CLI, a test) produces a report that matches the diagnosis, with every countermodel kernel-certified.
 
-- [x] C1. Theological fatalism: the two scope readings of "if God knows, you must"; reading A refuted by a 2-world countermodel, reading B rests on exactly the contested premise (`crates/audit/examples/fatalism.rs`, `tests/fatalism.rs`; hand-encoded worlds)
-- [ ] C2. A legal rule application with an exception clause (statute + facts → ruling), showing which provision the ruling depends on and which facts are idle
+- [x] C1. Theological fatalism: the two scope readings of "if God knows, you must"; reading A refuted by a 2-world countermodel, reading B rests on exactly the contested premise (`examples/corpus/c1-fatalism-must.cn` with `must` as a `def`; also `crates/audit/examples/fatalism.rs`)
+- [x] C2. A legal rule application with an exception clause: `examples/corpus/e6*.cn` (research 08 entry 6; X5)
 - [ ] C3. Gödel's ontological argument (original version): premise set inconsistent (known result, Benzmüller & Woltzenlogel Paleo); Scott's variant consistent
-- [ ] C4. Chisholm's paradox in SDL: the four premises are jointly inconsistent or redundant, depending on the formalization
-- [ ] C5. An argument whose premises are *jointly inconsistent* but look fine, showing that the consistency check catches a vacuous proof
+- [ ] C4. Chisholm's paradox in SDL: inconsistent only with seriality declared (research 08 entry 9)
+- [x] C5. Jointly inconsistent premises that "prove" anything: the barber, `examples/corpus/e4a-barber.cn`. The report certifies the inconsistency (kernel proof of F from Barber) and flags the claim as vacuous
 - [ ] C6. Kant's false-promise derivation (from the parked case study, `kant.rs`)
+- [x] Research 08 class-A entries 1–8 encoded and scored (X5: 51/51 after existential elimination; 23 files in `examples/corpus/`, all run in CI)
 
 ## T. Theory track (parked by ADR 0013): [`theory/`](theory/)
 
@@ -103,18 +105,20 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 ## M3. Assumption audit, consistency witnesses & countermodels: ADR 0006
 
 - [x] Premise report per claim (`canon_audit::report`): used premises by label, undeclared assumptions, postulates, certified consistency witness, per-premise necessity, and minimality (every used premise needed ⇒ the used set is minimal, by monotonicity)
-- [ ] Report `definitions_used` separately (needs the CLI and a definition registry)
+- [x] Report the definitions a claim uses, separately from premises ("Definitions used: …"; `def` in `canon check`, `Logic::define`/`expand`)
+- [x] Certified inconsistency: when the declared premises have no model, a kernel proof of F names a minimal inconsistent subset; claims resting on it are flagged as vacuous
+- [x] Alternative minimal supports (Reiter hitting-set tree over the prover, `canon_audit::supports`)
 - [x] Decision procedure for closed boolean formulas (`Logic::eval`: `⊢ φ = T` or `⊢ φ = F` for T, F, ~, /\, \/, ==>, boolean =, quantifiers over bool, beta-redexes); 300 random formulas checked against direct evaluation
 - [x] Evaluator over enumerated types: `=` and `!`/`?` over any finite type; quantifiers over enums need no postulate
 - [x] Countermodel certification (`crates/audit`, `canon-audit`): sorts are instantiated with enumerated domains `dom1`, `dom2`, … (smallest first), parameters with closed truth-table terms. The kernel proves every premise instance and the negated conclusion, with no hypotheses (`EXCLUDED_MIDDLE` only if a formula quantifies over bool). Search is brute force, capped at 2^22 assignments per size. Not yet: functions into a sort.
 - [ ] SAT-backed finite model finder behind a `SatBackend` trait (default `cadical`) that proposes instantiations
 - [x] Consistency witnesses (`canon_audit::consistency`), certified the same way. Making them *mandatory* for named premise sets waits for the CLI (M2 `canon check`).
 - [x] Per-premise necessity (`canon_audit::necessity`): "needed" with a certified countermodel, or "not shown necessary" (bounded evidence)
-- [ ] Minimal-premise-set search (selector literals + MUS) over all subsets, not just one premise at a time
+- [ ] Minimal-premise-set search with selector literals and MUS for problems beyond the prover's reach (current support enumeration is complete relative to `Logic::prove` within 32 calls)
 
 ## M4. Intensional logics (L2): survey 03
 
-- [ ] `Worlds`: lifted connectives and quantifiers (possibilist), validity, optional `exists_at`
+- [~] `Worlds`: possible worlds as a sort, "must" as a user `def` (works: `c1-fatalism-must.cn`); still to do: a library file of lifted connectives and frame conditions
 - [ ] Modal K/KD/T/S4/S5 as frame-class parameters; correspondence theorems in the kernel
 - [ ] SDL (KD) with the paradoxes as checked theorems or non-theorems (Ross, Good Samaritan, Chisholm)
 - [ ] A `DeonticLogic` interface so Kant lemmas can be stated once; then Åqvist E and/or Carmo–Jones DDL

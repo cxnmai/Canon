@@ -1,0 +1,12 @@
+-- Corpus 6: presumption shape (s.1(2)): the burden "contrary not shown" must be declared.
+var f : 'p
+var foundling contrary_shown born_in_uk : 'p -> bool
+
+premise Presumption: ! x : 'p. foundling x /\ ~ contrary_shown x ==> born_in_uk x
+premise Found: foundling f
+
+refute NoBurdenStated: born_in_uk f
+
+premise NotShown: ~ contrary_shown f
+
+claim WithBurden: born_in_uk f

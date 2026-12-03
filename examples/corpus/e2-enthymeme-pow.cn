@@ -1,0 +1,12 @@
+-- Corpus 2: hidden premise (illegal entrant => no POW status).
+-- Without the bridge: no proof. Then the bridge is declared and the claim follows.
+var illegal lawful pow foreign : 'p -> bool
+
+premise P1: ! x : 'p. illegal x ==> ~ lawful x
+premise Idle: ? x : 'p. illegal x /\ foreign x
+
+refute WithoutBridge: ! x : 'p. illegal x ==> ~ pow x
+
+premise Bridge: ! x : 'p. pow x ==> lawful x
+
+claim WithBridge: ! x : 'p. illegal x ==> ~ pow x

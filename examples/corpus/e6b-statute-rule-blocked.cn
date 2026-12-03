@@ -1,0 +1,12 @@
+-- Corpus 6: when the exception applies the rule is blocked, not negated.
+var dana : 'p
+var cuk abode prevented becomes pc qc tall : 'p -> bool
+
+premise R1: ! x : 'p. cuk x /\ abode x /\ ~ prevented x ==> becomes x
+premise R2: ! x : 'p. (prevented x) = (pc x /\ ~ qc x)
+premise F1: cuk dana
+premise F2: abode dana
+premise F3: pc dana /\ ~ qc dana
+premise F4: tall dana
+
+refute NotBecomes: ~ becomes dana

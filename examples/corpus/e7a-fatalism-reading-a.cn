@@ -1,0 +1,10 @@
+-- Corpus 7 (crates/audit/examples/fatalism.rs): reading A, necessity of the consequence.
+var w0 : 'w
+var r : 'w -> 'w -> bool
+var k s : 'w -> bool
+
+premise LinkA: ! v : 'w. r w0 v ==> (k v ==> s v)
+premise Know: k w0
+premise Truth: ! v : 'w. k v ==> s v
+
+refute Claim: ! v : 'w. r w0 v ==> s v

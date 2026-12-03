@@ -49,6 +49,7 @@ version = "0.0.0"
 name = "canon-lab"
 version = "0.0.0"
 dependencies = [
+ "canon-logic",
  "varisat",
 ]
 

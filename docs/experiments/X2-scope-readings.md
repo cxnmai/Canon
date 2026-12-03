@@ -106,3 +106,14 @@ The headline hypothesis ("few readings, at most 4 on typical sentences, includes
 4. Limit bearers per clause in the controlled fragment (e.g. at most 2 among quantifier/not/modal/disjunction, or require an explicit scope marker beyond that). With at most 2 bearers every corpus sentence is within 3 readings; the three 3-bearer sentences (3, 6 and 8 readings) are exactly the ones the rule flags.
 5. Treat `that`-clauses as islands in the fragment and give de re reading a syntax of its own (not tested here).
 6. M5 should parse every emitted reading with `canon-logic`; this prototype only checked the output for balanced parentheses.
+
+## Follow-up (2026-12-03): do the emitted readings parse?
+
+The original run only checked balanced parentheses. Test `every_core_reading_parses_as_a_bool_term` now parses every emitted core-notation reading with `canon_logic::Logic::new_classical()?.parse` (`canon-logic` is a dev-dependency of `canon-lab` only) and asserts the term has type `bool`. It covers all 26 sentences under Free+FC (50 readings) and Surface+FC (28 readings), 78 strings in total.
+
+| | parsed as bool | failed |
+|---|---|---|
+| Before (parentheses check only) | not measured | not measured |
+| After the parse test | 78 / 78 | 0 |
+
+No emitter change was needed: the first run of the test passed. The caveat in Method ("not parsed by `canon-logic`") is closed. This establishes well-formedness only, not that each formula says what the sentence means; that check remains the tests' compact-form assertions.

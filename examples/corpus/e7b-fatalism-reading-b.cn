@@ -1,0 +1,10 @@
+-- Corpus 7: reading B, necessity of the consequent: valid by one modus ponens.
+var w0 : 'w
+var r : 'w -> 'w -> bool
+var k s : 'w -> bool
+
+premise LinkB: k w0 ==> (! v : 'w. r w0 v ==> s v)
+premise Know: k w0
+premise Truth: ! v : 'w. k v ==> s v
+
+claim Claim: ! v : 'w. r w0 v ==> s v

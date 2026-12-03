@@ -1,0 +1,8 @@
+-- Failed in X5 (2026-12-03) as "Undecided" (no existential elimination). Passes since the prover opens existential
+-- premises with fresh witnesses and discharges them with `choose`.
+-- Corpus 8: the converse direction (EA gives AE) is valid.
+var ex : 'b -> 'w -> bool
+
+premise Conv: ? v : 'w. ! x : 'b. ~ ex x v
+
+claim EveryBeingMisses: ! x : 'b. ? v : 'w. ~ ex x v

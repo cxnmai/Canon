@@ -258,3 +258,25 @@ Template:
   - `bash scripts/ci.sh`: all checks passed (including `canon check examples/corpus/entry.cn`, exit 0).
 - **Next:** X5, scoring the corpus; the report gaps (alternative supports, minimal inconsistent subsets); equality and existential premises in automation.
 - **Blockers / risks:** X2's expected readings were chosen by the same agent that built the prototype, and its emitted formulas were not parsed by `canon-logic`. Brute-force model search remains the scaling risk (X1 pending).
+
+## 2026-12-03: Existential premises, definitions, X1 and X5 results, report upgrades
+- **Who:** omp agent (claude-opus-5-5), with subagents X1CountermodelScaling and X5CorpusScoring (experiments) and X2 (follow-up)
+- **Did:**
+  - X5 (subagent): 8 class-A corpus entries were encoded as `.cn` files and scored against research 08's predictions. **47/51 = 92%** matched (registered threshold 80%), and every countermodel size matched. All 4 mismatches had one cause, existential premises.
+  - The prover now handles existential premises. Leading `?` in a premise is opened with a fresh witness and discharged with `choose`, and only premises the plan uses are discharged. After this fix the barber and converse files pass, and X5 is 51/51.
+  - Certified inconsistency: when the declared premises have no model, `l.prove(all, F)` names a minimal inconsistent core, and claims resting on that core are flagged as vacuous (`Consistency::{Model, Inconsistent{core, proof}, Unknown}`).
+  - Alternative minimal supports: a Reiter hitting-set tree over `Logic::prove` (`canon_audit::supports`). The report prints "Alternative minimal supports…" when there are several (research 07: OWL entailments often have many justifications).
+  - Definitions:
+    - `Logic::define` creates a kernel definition.
+    - `Logic::expand` proves `⊢ t = t'` (definitions unfolded, beta-reduced).
+    - `prove` works on the expansion and maps back, and `eval` unfolds definitions, so certificates are about the formulas as written.
+    - The report lists "Definitions used".
+    - The parser infers instances of polymorphic constants from their arguments, so `must r p w0` needs no annotation.
+    - `c1-fatalism-must.cn` reproduces C1 with `must` as a `def`.
+  - CLI: `def name := term`; `claim/refute Label from A, B:` for per-claim premise selection (X5 gap 4); consistency is now reported on undecided claims (X5 gap 2).
+  - Parser: `! x y : 'a. p` abbreviates nested binders (X5 gap 5).
+  - X1 (subagent): **refuted narrowly**. 79/80 target cases ran under 1 s (max 1.16 s); certification dominates, as predicted; the 2^22 cap is hit with 2 relations at size 3, and 12/74 invalid arguments got no countermodel because of it. Follow-up: `Outcome::NoModel` now has `capped_at`, and `canon check` says when the cap stopped the search.
+  - X2 follow-up (subagent): all 78 emitted readings parse with `canon-logic` as boolean terms.
+- **Evidence:** `cargo test -p canon-logic --test auto` (5 tests, including existential elimination); `cargo test -p canon-audit` (kant 9, fatalism 2); `cargo test -p canon-syntax` (4, including multi-binders); `canon check` exits 0 on all 23 corpus files; `bash scripts/ci.sh` passes (see commit).
+- **Next:** SAT-backed model search (X1), equality reasoning, split conjunctive premises, and a modal/deontic `def` library (C4 Chisholm).
+- **Blockers / risks:** support enumeration and "replaceable" are complete only relative to the prover. Certification cost grows quickly with nested quantifiers (X1).

@@ -15,7 +15,8 @@ Rules:
 
 | # | Hypothesis | Status |
 |---|---|---|
-| X1 | Brute-force finite countermodel search plus kernel certification stays practical (under 1 s) for short arguments | running |
-| X2 | A small scope-enumerating grammar yields few readings (≤ 4) per corpus sentence and includes the readings the literature identifies | running |
+| X1 | Brute-force finite countermodel search plus kernel certification stays practical (under 1 s) for short arguments | **refuted narrowly** (79/80 under 1 s, max 1.16 s; certification dominates; cap hit with 2 relations at size 3) |
+| X2 | A small scope-enumerating grammar yields few readings (≤ 4) per corpus sentence and includes the readings the literature identifies | **supported** for ≤ 2 scope bearers (controls 13/13 single reading; 3 bearers give 6–8) |
 | X3 | Ground instantiation + kernel tautology proving finds proofs for most short first-order corpus arguments within 1 s | **supported** (12/12, median 17.8 ms) |
 | X4 | Intuitionistic-first proving removes spurious "needs classical logic" reports | **supported** (V1–V11 postulate-free, V12 classical; median 0.8 ms) |
+| X5 | Canon's reports match the pre-registered predictions of the argument corpus (research 08) | **supported** (47/51 = 92%; after existential elimination 51/51) |

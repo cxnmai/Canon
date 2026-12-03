@@ -1,0 +1,11 @@
+-- Corpus 5, fidelity trap: the universal tolerance premise with a free `adj` relation is
+-- consistent (take adj empty), so Canon does not reproduce the paradox.
+var a1 a4 : 'g
+var nh : 'g -> bool
+var adj : 'g -> 'g -> bool
+
+premise Base: nh a1
+premise Tol: ! x : 'g. ! y : 'g. adj x y /\ nh x ==> nh y
+premise End: ~ nh a4
+
+refute Absurd: F

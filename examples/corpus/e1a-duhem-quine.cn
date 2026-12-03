@@ -1,0 +1,15 @@
+-- Corpus 1 (docs/research/08-argument-corpus.md): Duhem-Quine modus tollens.
+-- Audits (A) {law, nobs} |- ~n, (B) {law, nobs} |- ~(n /\ a1 /\ a2),
+-- (C) all four premises |- ~n. Premises accumulate down the file.
+var n a1 a2 o : bool
+
+premise Law: n /\ a1 /\ a2 ==> o
+premise NotObserved: ~ o
+
+refute A_BlameTheory: ~ n
+claim B_AtLeastOneError: ~ (n /\ a1 /\ a2)
+
+premise Aux1: a1
+premise Aux2: a2
+
+claim C_TheoryFalse: ~ n

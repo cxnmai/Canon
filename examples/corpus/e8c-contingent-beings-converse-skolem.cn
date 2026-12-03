@@ -1,0 +1,5 @@
+-- Corpus 8, Skolemized workaround for x5-failing/e8b-...: the witnessing world is a free constant v0.
+var v0 : 'w
+var ex : 'b -> 'w -> bool
+premise Conv: ! x : 'b. ~ ex x v0
+claim EveryBeingMisses: ! x : 'b. ? v : 'w. ~ ex x v

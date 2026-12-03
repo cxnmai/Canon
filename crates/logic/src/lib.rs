@@ -17,6 +17,7 @@
 
 mod auto;
 mod classical;
+mod defs;
 mod finite;
 mod intuit;
 use canon_kernel::{KernelError, Term, Theory, Thm, Type, TypeKind, View};
@@ -51,6 +52,8 @@ pub struct Logic {
     pub thy: Theory,
     pub nota: Notation,
     defs: BTreeMap<&'static str, Thm>,
+    /// User definitions (`define`), by constant name.
+    user_defs: BTreeMap<String, Thm>,
     truth: Option<Thm>,
     /// Enumerated types defined with `new_enum`, by type name.
     enums: BTreeMap<String, EnumType>,
@@ -129,6 +132,7 @@ impl Logic {
             thy: Theory::new(),
             nota: Notation::default(),
             defs: BTreeMap::new(),
+            user_defs: BTreeMap::new(),
             truth: None,
             lem: None,
             enums: BTreeMap::new(),

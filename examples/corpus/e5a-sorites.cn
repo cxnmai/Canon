@@ -1,0 +1,11 @@
+-- Corpus 5: conditional sorites, 4 steps. The five premises are jointly inconsistent.
+var a1 a2 a3 a4 : 'g
+var nh : 'g -> bool
+
+premise Base: nh a1
+premise T12: nh a1 ==> nh a2
+premise T23: nh a2 ==> nh a3
+premise T34: nh a3 ==> nh a4
+premise End: ~ nh a4
+
+claim Absurd: F

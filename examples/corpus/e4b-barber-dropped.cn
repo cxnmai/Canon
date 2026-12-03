@@ -1,0 +1,9 @@
+-- Corpus 4, vacuity signature: without the barber premise the claim has a countermodel.
+var shaves : 'v -> 'v -> bool
+var villager man : 'v -> bool
+var god_exists : bool
+
+premise Men: ! x : 'v. villager x ==> man x
+premise Some: ? x : 'v. villager x
+
+refute NotVacuous: god_exists

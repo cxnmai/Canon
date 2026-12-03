@@ -41,7 +41,10 @@ fn the_claim_follows_and_has_no_countermodel() {
     // Consistent with that: no model up to 3 maxims makes the premises true and the claim false.
     assert!(matches!(
         countermodel(&mut l, &premises, &claim, 3).unwrap(),
-        Outcome::NoModel { searched_up_to: 3 }
+        Outcome::NoModel {
+            searched_up_to: 3,
+            capped_at: None
+        }
     ));
 }
 
@@ -94,7 +97,10 @@ fn some_countermodels_need_three_elements() {
     let claim = l.parse("! x : 'm. x = (a : 'm) \\/ x = (b : 'm)").unwrap();
     assert!(matches!(
         countermodel(&mut l, &p, &claim, 2).unwrap(),
-        Outcome::NoModel { searched_up_to: 2 }
+        Outcome::NoModel {
+            searched_up_to: 2,
+            capped_at: None
+        }
     ));
     let c = found(countermodel(&mut l, &p, &claim, 3).unwrap());
     assert_eq!(c.domain_size, 3);
@@ -150,8 +156,9 @@ fn premise_report_finds_the_minimal_set_and_flags_undeclared_assumptions() {
     let r = report(&mut l, &th, &declared, 3).unwrap();
     assert_eq!(r.used, ["Hi", "Trust"]);
     assert_eq!(r.unused, ["Unused"]);
+    assert_eq!(r.supports, [vec!["Hi".to_string(), "Trust".to_string()]]);
     assert!(r.undeclared.is_empty() && r.postulates.is_empty());
-    assert!(matches!(r.consistency, Outcome::Model(_)));
+    assert!(matches!(r.consistency, canon_audit::Consistency::Model(_)));
     assert!(r.unique_minimal());
     let text = r.to_string();
     assert!(text.contains("Rests on: Hi, Trust."), "{text}");
@@ -167,7 +174,7 @@ fn premise_report_finds_the_minimal_set_and_flags_undeclared_assumptions() {
 
 #[test]
 fn report_flags_replaceable_premises_and_inconsistent_declarations() {
-    use canon_audit::{Premise, Role, report};
+    use canon_audit::{Consistency, Premise, Role, report};
     let mut l = Logic::new_classical().unwrap();
     let p = |l: &Logic, s: &str| l.parse(s).unwrap();
     // Two independent routes to the claim: whichever the proof uses is replaceable.
@@ -194,6 +201,13 @@ fn report_flags_replaceable_premises_and_inconsistent_declarations() {
     let (_, role) = &r.roles[0];
     assert!(matches!(role, Role::Replaceable { by } if by.len() == 1 && !r.used.contains(&by[0])));
     assert!(!r.unique_minimal());
+    let mut sup = r.supports.clone();
+    sup.sort();
+    assert_eq!(sup, [vec!["A".to_string()], vec!["B".to_string()]]);
+    assert!(
+        r.to_string()
+            .contains("Alternative minimal supports among the declared premises: {")
+    );
     // Declaring a contradiction elsewhere is flagged even though the proof does not use it.
     let bad = vec![
         Premise {
@@ -214,9 +228,37 @@ fn report_flags_replaceable_premises_and_inconsistent_declarations() {
         .unwrap()
         .unwrap();
     let r = report(&mut l, &th, &bad, 3).unwrap();
-    assert!(matches!(r.consistency, Outcome::NoModel { .. }));
+    let Consistency::Inconsistent { core, proof } = &r.consistency else {
+        panic!("expected certified inconsistency")
+    };
+    assert_eq!(core, &["Q", "NotQ"]);
+    assert!(proof.concl() == &l.parse("F").unwrap() && proof.hyps().len() == 2);
+    assert!(!r.vacuous(), "the claim itself rests only on A");
     assert!(
         r.to_string()
-            .contains("WARNING: no model of the declared premises")
+            .contains("INCONSISTENT; the kernel derives F from Q, NotQ")
     );
+    // A claim that rests on the contradiction is flagged as vacuous.
+    let anything = l.parse("(z : bool)").unwrap();
+    let stated: Vec<_> = bad.iter().map(|b| b.statement.clone()).collect();
+    let th = l.prove(&stated, &anything).unwrap().unwrap();
+    let r = report(&mut l, &th, &bad, 3).unwrap();
+    assert!(r.vacuous());
+    assert!(r.to_string().contains("holds vacuously"));
+}
+
+#[test]
+fn no_model_reports_when_the_assignment_cap_stopped_the_search() {
+    let mut l = Logic::new_classical().unwrap();
+    // Two relations and three constants: 2^9 * 2^9 * 3^3 assignments at size 3, above the cap.
+    let claim = l
+        .parse("(r : 'a -> 'a -> bool) (a : 'a) (b : 'a) /\\ (s : 'a -> 'a -> bool) (b : 'a) (c : 'a) ==> (r : 'a -> 'a -> bool) (a : 'a) (b : 'a)")
+        .unwrap();
+    assert!(matches!(
+        countermodel(&mut l, &[], &claim, 3).unwrap(),
+        Outcome::NoModel {
+            searched_up_to: 2,
+            capped_at: Some(3)
+        }
+    ));
 }

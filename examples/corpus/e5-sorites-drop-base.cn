@@ -1,0 +1,10 @@
+-- Corpus 5, drop-one: premise Base removed; the remaining four are consistent.
+var a1 a2 a3 a4 : 'g
+var nh : 'g -> bool
+
+premise T12: nh a1 ==> nh a2
+premise T23: nh a2 ==> nh a3
+premise T34: nh a3 ==> nh a4
+premise End: ~ nh a4
+
+refute Absurd: F

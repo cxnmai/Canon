@@ -30,7 +30,8 @@ End.
 Let A range over agents.
 Let fp be the maxim: when in need, make a false promise in order to get money.
 
--- 3. A definition. A defined term is conservative and is never a premise.  [planned M5]
+-- 3. A definition. A defined term is conservative and is never a premise.  [planned M5 for the English;
+--    works in core notation: `def name := term` in canon check, reported as "Definitions used" (examples/corpus/c1-fatalism-must.cn)]
 Definition D1: A maxim M passes the practical test if and only if
   in the universalization of M, the act of M realizes the end of M.
 

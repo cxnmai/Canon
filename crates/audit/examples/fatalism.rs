@@ -51,7 +51,7 @@ fn main() {
                 c.premises.len()
             );
         }
-        Outcome::NoModel { searched_up_to } => {
+        Outcome::NoModel { searched_up_to, .. } => {
             println!("no countermodel up to {searched_up_to} worlds")
         }
     }

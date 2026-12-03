@@ -187,3 +187,13 @@ fn fun(a: Type, b: Type) -> Type {
 fn tapp(op: &str, args: Vec<Type>) -> Type {
     Type::app(op, args).unwrap()
 }
+
+#[test]
+fn several_names_abbreviate_nested_binders() {
+    let (thy, nota) = setup();
+    let p = |s: &str| parse_term(s, &thy, &nota).unwrap();
+    assert_eq!(p("! x y : bool. x = y"), p("! x : bool. ! y : bool. x = y"));
+    assert_eq!(p("\\x y : bool. x = y"), p("\\x : bool. \\y : bool. x = y"));
+    // Inner names shadow outer ones in order: in `\x x : bool. x` the body is the inner x.
+    assert_eq!(p("\\x x : bool. x"), p("\\y : bool. \\x : bool. x"));
+}

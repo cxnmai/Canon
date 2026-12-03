@@ -255,28 +255,47 @@ impl<'a> Parser<'a> {
         Ok(t)
     }
 
-    fn binder_tail(&mut self) -> R<Term> {
-        let name = self.ident()?;
+    /// `x1 … xn : ty. body`. Several names abbreviate nested binders of one
+    /// type: `! x y : 'a. p` is `! x : 'a. ! y : 'a. p`. Returns the outermost
+    /// abstraction; inner ones are wrapped in `binder` (if any) here.
+    fn binder_tail(&mut self, binder: Option<&str>) -> R<Term> {
+        let mut names = vec![self.ident()?];
+        while matches!(self.peek(), Some(Tok::Ident(_))) {
+            names.push(self.ident()?);
+        }
         self.expect_sym(":")?;
         let ty = self.ty()?;
         self.expect_sym(".")?;
-        self.bound.push((name.clone(), ty.clone()));
+        for name in &names {
+            self.bound.push((name.clone(), ty.clone()));
+        }
         let body = self.expr(0);
-        self.bound.pop();
-        let v = self.kernel(Term::free(&name, ty))?;
-        self.kernel(Term::abs(&v, &body?))
+        for _ in &names {
+            self.bound.pop();
+        }
+        let mut t = body?;
+        for (i, name) in names.iter().enumerate().rev() {
+            let v = self.kernel(Term::free(name, ty.clone()))?;
+            t = self.kernel(Term::abs(&v, &t))?;
+            if i > 0
+                && let Some(c) = binder
+            {
+                t = self.apply_notation(c, &[t])?;
+            }
+        }
+        Ok(t)
     }
 
     fn prefix_expr(&mut self) -> R<Term> {
         if let Some(Tok::Sym(s)) = self.peek().cloned() {
             if s == "\\" || s == "λ" {
                 self.pos += 1;
-                return self.binder_tail();
+                return self.binder_tail(None);
             }
             if let Some(c) = self.nota.binder_of_symbol(&s) {
                 let c = c.to_owned();
                 self.pos += 1;
-                let lam = self.binder_tail()?;
+                let lam = self.binder_tail(Some(&c))?;
                 return self.apply_notation(&c, &[lam]);
             }
             if let Some((c, p)) = self.nota.prefix_of_symbol(&s) {
@@ -285,6 +304,36 @@ impl<'a> Parser<'a> {
                 let arg = self.expr(p)?;
                 return self.apply_notation(&c, &[arg]);
             }
+        }
+        // A bare polymorphic constant applied to arguments: infer its instance
+        // from the argument types (`must r p w`), as notation does.
+        if let Some(Tok::Ident(n)) = self.peek().cloned()
+            && !self.bound.iter().any(|(b, _)| *b == n)
+            && !self.frees.iter().any(|(f, _)| *f == n)
+            && let Some(generic) = self.thy.const_type(&n)
+            && {
+                let mut vars = std::collections::BTreeSet::new();
+                generic.tyvars(&mut vars);
+                !vars.is_empty()
+            }
+        {
+            let generic = generic.clone();
+            self.pos += 1;
+            let mut args = Vec::new();
+            while matches!(self.peek(), Some(Tok::Ident(_))) || self.is_sym("(") {
+                args.push(self.atom()?);
+            }
+            let tys: Vec<&Type> = args.iter().map(Term::ty).collect();
+            let Some(inst) = instance_from_args(&generic, &tys) else {
+                return self.err(format!(
+                    "polymorphic constant {n} needs its type: its arguments do not determine it; write ({n} :: ty)"
+                ));
+            };
+            let mut t = self.kernel(Term::constant(&n, inst))?;
+            for a in &args {
+                t = self.kernel(Term::comb(&t, a))?;
+            }
+            return Ok(t);
         }
         let mut head = self.atom()?;
         while matches!(self.peek(), Some(Tok::Ident(_))) || self.is_sym("(") {

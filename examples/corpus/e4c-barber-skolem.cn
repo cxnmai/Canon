@@ -1,0 +1,10 @@
+-- Corpus 4, Skolemized workaround for x5-failing/e4a-barber.cn: the barber is a free constant b.
+-- Vacuity: the claim rests on Barber alone; Men and Some are unused; WARNING reports no model up to 3.
+var b : 'v
+var shaves : 'v -> 'v -> bool
+var villager man : 'v -> bool
+var god_exists : bool
+premise Barber: ! x : 'v. (shaves b x) = (~ shaves x x)
+premise Men: ! x : 'v. villager x ==> man x
+premise Some: ? x : 'v. villager x
+claim Vacuous: god_exists

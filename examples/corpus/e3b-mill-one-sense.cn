@@ -1,0 +1,9 @@
+-- Corpus 3: Mill's "desirable", one-sense reading: desired => worthy (the contested bridge).
+var hap virt : 'g
+var desired worthy : 'g -> bool
+
+premise D: desired hap
+premise BridgeW: ! x : 'g. desired x ==> worthy x
+premise Idle: desired virt
+
+claim OneSense: worthy hap

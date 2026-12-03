@@ -235,6 +235,11 @@ impl Logic {
             return shape("eval: not a closed term over finite types");
         };
         let rhs = |th: &Thm| th.concl().dest_eq().expect("equation").1.clone();
+        if self.user_definition(name).is_some() {
+            // A user-defined head: unfold (and beta-reduce), then evaluate.
+            let e = self.expand(t)?;
+            return Ok(thy.trans(&e, &self.eval(&rhs(&e))?)?);
+        }
         let truth = |th: &Thm| matches!(rhs(th).view(), View::Const(n, _) if &**n == "T");
         match (&**name, args.as_slice()) {
             ("not", [a]) => {

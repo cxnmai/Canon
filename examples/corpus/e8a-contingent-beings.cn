@@ -1,0 +1,10 @@
+-- Corpus 8: quantifier shift (AE does not give EA): every being misses some world,
+-- yet no world lacks a being.
+var w0 : 'w
+var ex : 'b -> 'w -> bool
+
+premise P1: ! x : 'b. ? v : 'w. ~ ex x v
+premise P2: ? x : 'b. ex x w0
+premise P3: ? x : 'b. ? v : 'w. ex x v
+
+refute SomeWorldEmpty: ? v : 'w. ! x : 'b. ~ ex x v

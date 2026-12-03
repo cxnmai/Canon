@@ -11,5 +11,8 @@ rust-version.workspace = true
 [dependencies]
 varisat = "0.2"
 
+[dev-dependencies]
+canon-logic = { path = "../logic" }
+
 [lints]
 workspace = true

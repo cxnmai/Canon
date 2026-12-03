@@ -347,3 +347,43 @@ fn intuitionistic_search_finds_exactly_the_intuitionistic_laws() {
         assert_eq!(posts, ["EXCLUDED_MIDDLE"], "{s}");
     }
 }
+
+#[test]
+fn existential_premises_are_eliminated_with_exact_hypotheses() {
+    let l = Logic::new_classical().unwrap();
+    let p = |s: &str| l.parse(s).unwrap();
+    // Some p; every p is q; so some q.
+    let ex = p("? x : 'a. (p : 'a -> bool) x");
+    let all = p("! x : 'a. (p : 'a -> bool) x ==> (q : 'a -> bool) x");
+    let idle = p("? y : 'a. (r : 'a -> bool) y");
+    let goal = p("? x : 'a. (q : 'a -> bool) x");
+    let th = l
+        .prove(&[ex.clone(), all.clone(), idle.clone()], &goal)
+        .unwrap()
+        .unwrap();
+    assert_eq!(th.concl(), &goal);
+    let mut hyps: Vec<&Term> = th.hyps().iter().collect();
+    hyps.sort();
+    let mut want = vec![&ex, &all];
+    want.sort();
+    assert_eq!(
+        hyps, want,
+        "the idle existential premise must not become a hypothesis"
+    );
+    // The barber: an existential premise that is inconsistent on its own.
+    let barber = p("? b : 'a. ! x : 'a. (s : 'a -> 'a -> bool) b x = ~ (s : 'a -> 'a -> bool) x x");
+    let f = p("F");
+    let th = l.prove(std::slice::from_ref(&barber), &f).unwrap().unwrap();
+    assert_eq!(th.hyps(), [barber]);
+    // Invalid: some p and some q does not give something both p and q.
+    let inv = l
+        .prove(
+            &[
+                p("? x : 'a. (p : 'a -> bool) x"),
+                p("? x : 'a. (q : 'a -> bool) x"),
+            ],
+            &p("? x : 'a. (p : 'a -> bool) x /\\ (q : 'a -> bool) x"),
+        )
+        .unwrap();
+    assert!(inv.is_none());
+}

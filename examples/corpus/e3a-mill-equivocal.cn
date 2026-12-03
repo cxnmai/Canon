@@ -1,0 +1,9 @@
+-- Corpus 3: Mill's "desirable", equivocal reading: desired => capable, claim is "worthy".
+var hap virt : 'g
+var desired capable worthy : 'g -> bool
+
+premise D: desired hap
+premise BridgeC: ! x : 'g. desired x ==> capable x
+premise Idle: desired virt
+
+refute Equivocal: worthy hap

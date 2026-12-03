@@ -222,3 +222,21 @@ fn out_of_fragment_input_is_rejected() {
         assert!(readings(bad, Config::FREE_FC).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn every_core_reading_parses_as_a_bool_term() {
+    let l = canon_logic::Logic::new_classical().expect("logic");
+    let mut total = 0;
+    for e in CORPUS {
+        for cfg in [Config::FREE_FC, Config::SURFACE_FC] {
+            for g in readings_core(e.text, cfg).unwrap() {
+                let t = l
+                    .parse(&g)
+                    .unwrap_or_else(|err| panic!("{:?}: {err:?}\n{g}", e.text));
+                assert!(t.ty().is_bool(), "{}: {g}", e.text);
+                total += 1;
+            }
+        }
+    }
+    assert_eq!(total, 78);
+}
