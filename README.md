@@ -1,12 +1,12 @@
 # Canon
 
-**Canon** is a programming language for **formalizing argumentative reason**, doing for philosophical argument what Lean does for mathematics. You write arguments in `.cn` files in a readable, controlled form of English. A small trusted kernel checks them. Every conclusion reports exactly which premises it depends on.
+**Canon** is a programming language for **formalizing and auditing arguments**, doing for argument what Lean does for mathematics. You write arguments in `.cn` files in a readable, controlled form of English. A small trusted kernel checks them. Every conclusion reports exactly which premises it depends on.
 
 The name comes from Kant: a *canon* is "the sum total of the a priori principles of the correct use" of a faculty of cognition (A796/B824). Logic, he says, is a canon, not an organon: it judges whether reasoning is correct, but does not by itself produce new knowledge. That is this tool's job: it checks arguments rather than supplying conclusions. See [ADR 0010](docs/decisions/0010-name-canon.md).
 
-**First milestone:** formalize Kant's categorical imperative and machine-check it. That means deriving it from explicit premises, stating which assumptions are required, and producing countermodels that show those assumptions cannot be dropped.
+**What it does:** for each claim, Canon reports what it rests on: the premises used and unused, any assumption nobody declared, the logical axioms used (e.g. classical logic), a consistency witness for the premises, and whether each premise is needed. The kernel certifies every countermodel and witness. Kant's categorical imperative was the original target; it is now one case study among a corpus of short arguments ([ADR 0013](docs/decisions/0013-scope-general-argument-audit.md)). Try `cargo run -p canon-audit --example fatalism`.
 
-> Status: **kernel under construction (M1); first theory results in [`docs/theory/`](docs/theory/).** See [`docs/ROADMAP.md`](docs/ROADMAP.md) for where we are and [`docs/PROGRESS.md`](docs/PROGRESS.md) for the log.
+> Status: **kernel, core library and certified assumption audit work; automation, the `canon check` CLI and controlled English are next.** See [`docs/ROADMAP.md`](docs/ROADMAP.md) for where we are and [`docs/PROGRESS.md`](docs/PROGRESS.md) for the log.
 
 ## Principles
 
@@ -32,4 +32,5 @@ The name comes from Kant: a *canon* is "the sum total of the a priori principles
 | `crates/kernel` | `canon-kernel`: the trusted kernel (the only code that can create theorems) |
 | `crates/syntax` | `canon-syntax`: core notation, an unambiguous, exactly re-parseable notation for kernel terms (untrusted) |
 | `crates/logic` | `canon-logic`: the bool theory defined from equality, plus derived rules (untrusted; produces kernel theorems) |
+| `crates/audit` | `canon-audit`: certified countermodels, consistency witnesses and premise reports (untrusted search, kernel-checked results) |
 | `crates/lab` | `canon-lab`: the untrusted prototype used by the theory track |

@@ -536,6 +536,8 @@ pub struct Report {
     pub claim: String,
     /// Labels of the declared premises the proof used, in declaration order.
     pub used: Vec<String>,
+    /// Labels of declared premises the proof did not use.
+    pub unused: Vec<String>,
     /// Hypotheses of the theorem that match no declared premise. A sound report
     /// needs this to be empty: the proof assumed something nobody declared.
     pub undeclared: Vec<String>,
@@ -575,6 +577,11 @@ pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) 
     Ok(Report {
         claim: l.print(th.concl()),
         used: used.iter().map(|p| p.label.clone()).collect(),
+        unused: premises
+            .iter()
+            .filter(|p| !th.hyps().contains(&p.statement))
+            .map(|p| p.label.clone())
+            .collect(),
         undeclared,
         postulates: th.postulates().iter().map(|p| p.to_string()).collect(),
         consistency,
@@ -603,6 +610,7 @@ impl std::fmt::Display for Report {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         writeln!(f, "Claim: {}", self.claim)?;
         writeln!(f, "Rests on: {}.", list(&self.used))?;
+        writeln!(f, "Not used: {}.", list(&self.unused))?;
         writeln!(f, "Undeclared assumptions: {}.", list(&self.undeclared))?;
         writeln!(f, "Postulates: {}.", list(&self.postulates))?;
         match &self.consistency {

@@ -4,34 +4,41 @@ This is the single source of truth for "what next". Milestones run in order unle
 
 ## Current focus
 
-**M2/M3: core library and assumption audit.** M1 is done (except the OpenTheory trace). Kernel-certified countermodels and consistency witnesses over finite domains of any size work (`canon-audit`). Next tasks: functions into sorts in models (needs a conditional on enumerated types), the premise report, and the `canon check` CLI.
+**Scope (ADR 0013): a general language for auditing arguments.** Kant is one case study and is parked. Done so far: the kernel (M1); core notation, the bool library with tracked classical logic, and finite types (M2); and the certified audit (M3): countermodels, consistency witnesses, and the premise report (used, unused and undeclared premises; postulates; minimality). Next, in order:
+1. **Automation (M2):** a tautology checker and small first-order proof search, so `canon check` can find proofs of short arguments itself.
+2. **`canon check` CLI (M2):** a `.cn` file of labelled premises and claims in core notation → one premise report per claim.
+3. **Modal/deontic library (M4):** worlds as a sort, with "must"/"may" as definitions. The fatalism example already works hand-encoded.
+4. **Controlled English (M5)**, then **argumentation (M10)**.
 
-**Parallel tracks:**
-- **T (theory):** original formal results, prototyped in `crates/lab`. T1 and T2 are done. Next: T2b, then T3.
-- **K0 (docs only, good for a human philosopher):** verify Ak citations and build the premise catalog.
+**Corpus track (C)** drives and regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
 
 ```mermaid
 flowchart LR
-  M1[M1 kernel] --> M2[M2 core notation + library]
-  M2 --> M3[M3 audit + countermodels]
-  M2 --> M4[M4 intensional logics]
+  M1[M1 kernel] --> M2[M2 library + automation + CLI]
+  M2 --> M3[M3 audit]
+  M2 --> M4[M4 modal / deontic]
   M2 --> M5[M5 controlled English]
-  M3 --> M6
-  M4 --> M6[M6 Kant: FUL derivation]
-  M5 --> M6
-  K0[K0 premise catalog] --> M6
-  T[T theory track] --> M6
-  T --> M7
-  T --> M9
-  M6 --> M7[M7 contradiction tests]
-  M7 --> M8[M8 equivalence]
-  M8 --> M9[M9 Groundwork III]
+  M3 --> C[C corpus]
+  M4 --> C
+  M5 --> C
   M3 --> M10[M10 argumentation]
+  C -.-> K[Kant case study, parked: K0, M6–M9, T]
 ```
 
 ---
 
-## T. Theory track (parallel): [`theory/`](theory/)
+## C. Corpus track: short arguments, each audited end to end
+
+Each entry is a short argument with a known diagnosis. It is done when `canon check` (or, before the CLI, a test) produces a report that matches the diagnosis, with every countermodel kernel-certified.
+
+- [x] C1. Theological fatalism: the two scope readings of "if God knows, you must"; reading A refuted by a 2-world countermodel, reading B rests on exactly the contested premise (`crates/audit/examples/fatalism.rs`, `tests/fatalism.rs`; hand-encoded worlds)
+- [ ] C2. A legal rule application with an exception clause (statute + facts → ruling), showing which provision the ruling depends on and which facts are idle
+- [ ] C3. Gödel's ontological argument (original version): premise set inconsistent (known result, Benzmüller & Woltzenlogel Paleo); Scott's variant consistent
+- [ ] C4. Chisholm's paradox in SDL: the four premises are jointly inconsistent or redundant, depending on the formalization
+- [ ] C5. An argument whose premises are *jointly inconsistent* but look fine, showing that the consistency check catches a vacuous proof
+- [ ] C6. Kant's false-promise derivation (from the parked case study, `kant.rs`)
+
+## T. Theory track (parked by ADR 0013): [`theory/`](theory/)
 
 Original results that go beyond the surveys. Every claim is labelled `proof`, `lab` or `kernel` ([theory/README](theory/README.md)). Premise types follow ADR 0009.
 
@@ -41,7 +48,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] T3. Formula of Humanity: "mere means" via possible consent in agent-indexed structures; characterize the class of structures on which FH and the T1/T2 test coincide (the extensional-equivalence claim of 4:436, made exact)
 - [ ] T4. Groundwork III: agents with desire profiles; negative freedom as an invariance property; the reciprocity thesis and the 4:450 circle as a dependency-graph property; the "fact of reason" reversal (5:31) as an alternative axiom base
 - [ ] T5. Will logic: a non-normal willing operator closed only under necessary means (4:417.08), replacing the KD proposal in survey 03; show KD's side-effect consequences by countermodel
-- [ ] T6. Impossibility search: look for axiom sets (e.g. exhaustion + necessary-end bridge + invariance under redescription) that no principle satisfies, using the lab to search the principle space
+- [x] T6 (exploratory). SAT search over *all* principles: 21 minimal impossibilities, all with single-structure base cases (the T1/T2 model is too local for deep results); T2.1 needs only one direction of anti-tailoring; {WeakExh, Compossible} is unsatisfiable → [`theory/T6-axiomatic-landscape.md`](theory/T6-axiomatic-landscape.md)
 
 ## R. Research (done 2026-12-01)
 
@@ -117,7 +124,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] Premise provenance syntax: citation, quoted source, justification type (ADR 0009), reading
 - [ ] CI runs `canon check examples/showcase.cn`. Every block tagged up to M5 must pass.
 
-## K0. Kant premise catalog (parallel track, docs only): ADR 0008
+## K0. Kant premise catalog (docs only, parked): ADR 0008
 
 - [ ] Confirm the Abbott edition we quote (Project Gutenberg #5682) and the citation convention
 - [ ] Verify every Ak citation marked `[m]` in survey 05b against korpora.org (as survey 05 did), and record the verified source
@@ -125,24 +132,24 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] `docs/kant/concordance.md`: Abbott sentence ↔ Ak page for every quoted premise
 - [ ] `docs/kant/interpretations.md`: the named interpretive options and the reasons for each
 
-## M6. Kant I: FUL derivation (4:420–421)
+## M6. Kant I: FUL derivation (4:420–421) (parked, ADR 0013)
 
 - [ ] `Maxim` record, `universalize`, and the background-theory-of-nature parameters
 - [ ] Derive FUL from the Groundwork II premises, making the "exhaustion" and "conformity → universalizability" premises explicit (survey 05 P10–P12 = survey 05b P7–P9)
 - [ ] Four-part verdict: validity, consistency witness, minimality (countermodels), fidelity
 - [ ] Negative control: FUL is not derivable from logic and definitions alone (countermodel)
 
-## M7. Kant II: contradiction tests and the four examples
+## M7. Kant II: contradiction tests and the four examples (parked)
 
 - [ ] Contradiction in conception and in will (4:424) under each named reading (logical, teleological, practical, volitional, causal)
 - [ ] The four examples (4:421–423) under each reading: which readings give Kant's verdicts, and on which premises
 - [ ] Negative controls: tailored maxims and parodies
 
-## M8. Kant III: equivalence of the formulas (4:436)
+## M8. Kant III: equivalence of the formulas (4:436) (parked)
 
 - [ ] FUL ⇔ FH ⇔ FA ⇔ FKE in each of the three modes (meaning, interderivability, extensional), with explicit bridging premises and a countermodel for each bridge
 
-## M9. Kant IV: Groundwork III
+## M9. Kant IV: Groundwork III (parked)
 
 - [ ] The reciprocity thesis (4:446–447) → acting under the idea of freedom → the intelligible world → bindingness, as a dependency graph
 - [ ] Show the alleged circle (4:450) formally, and show the argument goes through only with the two-standpoints premises

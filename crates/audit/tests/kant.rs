@@ -149,6 +149,7 @@ fn premise_report_finds_the_minimal_set_and_flags_undeclared_assumptions() {
     let th = l.mp(&step, &l.thy.assume(&premises[1]).unwrap()).unwrap();
     let r = report(&mut l, &th, &declared, 3).unwrap();
     assert_eq!(r.used, ["Hi", "Trust"]);
+    assert_eq!(r.unused, ["Unused"]);
     assert!(r.undeclared.is_empty() && r.postulates.is_empty());
     assert!(matches!(r.consistency, Outcome::Model(_)));
     assert!(r.minimal());

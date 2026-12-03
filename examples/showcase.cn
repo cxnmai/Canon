@@ -76,7 +76,7 @@ This proves the claim.
 --    consistency witnesses, per-premise countermodels and negative controls over finite domains of
 --    1, 2, 3, … maxims, and the premise report with minimality (canon-audit test `kant.rs`).]
 Report premises of T1.                                                          [works, core notation]
-⟦ T1 rests on: Hi (interpretive, reading practical), Trust (empirical). Undeclared assumptions: none.
+⟦ T1 rests on: Hi (interpretive, reading practical), Trust (empirical). Not used: Happy, Someone. Undeclared assumptions: none.
   Postulates: none. Minimal: yes, every premise is needed. ⟧
 Check consistency of Hi, Trust, Happy, Someone.      -- needs a model, proved by the kernel   [works, core notation]
 Show that Trust is needed for T1.                    -- a countermodel where Hi holds and T1 fails   [works, core notation]

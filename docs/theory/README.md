@@ -13,3 +13,4 @@ Rules for this directory:
 | [T1-results.md](T1-results.md) | Generated lab output for T1 |
 | [T2-tailoring.md](T2-tailoring.md) | Tailoring: Exhaustion + the bridge + redescription invariance is impossible; the canonical-description repair is unique, and its cost |
 | [T2-results.md](T2-results.md) | Generated lab output for T2 |
+| [T6-axiomatic-landscape.md](T6-axiomatic-landscape.md) | Exploratory SAT search over all principles; findings and why the track is parked |
