@@ -1,0 +1,12 @@
+-- R30 Portman: the new tax is small.
+var under5 pct week negligible : bool
+gloss under5: the new tax will bring in less than 5 billion dollars per year
+gloss pct: that is 0.4 percent of annual individual income taxes paid
+gloss week: that is enough to pay one week's interest on the national debt
+gloss negligible: the new tax is negligible against the national debt
+
+premise Revenue: under5
+premise Percent: pct
+premise Interest: week
+
+claim Conclusion: negligible

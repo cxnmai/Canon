@@ -1,0 +1,12 @@
+-- R10 Vote Leave: give the NHS the 350 million.
+var takes stop spend_priorities nhs_gets : bool
+gloss takes: the EU takes 350 million pounds every week
+gloss stop: the UK stops sending 350 million pounds every week to Brussels
+gloss spend_priorities: the UK spends the 350 million pounds every week on its priorities
+gloss nhs_gets: the NHS gets 350 million pounds every week
+
+premise Takes: takes
+premise Stop: stop
+premise Instead: stop ==> spend_priorities
+
+claim Conclusion: nhs_gets

@@ -357,3 +357,20 @@ Template:
 - **Who:** omp agent (claude-opus-5-5)
 - **Did:** `Logic::prove` now proves a conjunctive goal the direct search misses conjunct by conjunct, so each conjunct gets its own universal stripping. It then drops any premise the whole proof does not need. This closes the gap the English round trip found: `!x. P x = Q x ⊢ (!x. P x ==> Q x) /\ (!x. Q x ==> P x)`.
 - **Evidence:** new test `conjunctive_goals_of_universals_are_proved` (exact hypotheses, plus a negative case). The pinned gap test in `crates/english/tests/roundtrip.rs` became `biconditionals_round_trip_up_to_equivalence`. `bash scripts/ci.sh` passes.
+
+## 2026-12-03: X12 real-argument test: supported with qualifications (session end)
+- **Who:** omp agent (claude-opus-5-5); subagents RealArguments (collection), X12Translator (blind), X12Judge (blind)
+- **Did:**
+  - Collected 30 real arguments, each with a published critique; both URLs were fetched and the quotes machine-checked (`x12/arguments.md`).
+  - Extracted the excerpts mechanically for a blind translator (`x12/excerpts.md`, `x12/formal/`).
+  - Built the harness (`x12/packets.py`), scored all 30 myself (`scores-main.tsv`), then had a blind judge score them (`judge.tsv`); `score.py` computes the predictions.
+- **Results:**
+  - Gap categories hit-or-partial: 60% (judge) / 47% (main), against a refutation line of 25%. Equivocation 0/3, as predicted.
+  - Controls were quiet only 25% (P5 failed): all 5 sound controls "do not follow" as formalized.
+  - 80% of bridges are "premise ⇒ conclusion" links.
+  - Automatic readings fired 0/30. Details in `docs/experiments/X12-real-arguments.md`.
+- **Next (resume here):**
+  - Rank certified bridges by contestedness, outside the trusted path (ROADMAP Next 1).
+  - Elicit ambiguity at translation time.
+  - Then the remaining ROADMAP items.
+- **State:** all work committed and pushed; CI green at the time of push; no subagents running.

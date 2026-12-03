@@ -1,0 +1,16 @@
+-- R21 Marquis: killing is wrong because of the loss inflicted.
+var x : 'p
+var a : 'act
+var greatest_loss : bool
+var loses_life deprived : 'p -> bool
+var killing wrong : 'act -> bool
+gloss greatest_loss: the loss of one's life is one of the greatest losses one can suffer
+gloss loses_life: loses his or her life
+gloss deprived: is deprived of all the experiences, activities, projects and enjoyments that would have constituted his or her future
+gloss killing: is a killing of someone
+gloss wrong: is wrong
+
+premise Greatest: greatest_loss
+premise Deprives: ! x : 'p. loses_life x ==> deprived x
+
+claim Conclusion: ! a : 'act. killing a ==> wrong a

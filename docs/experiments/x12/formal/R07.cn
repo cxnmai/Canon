@@ -1,0 +1,10 @@
+-- R07 Dobbs: no right to abortion in "liberty".
+var abortion : 'r
+var protected rooted : 'r -> bool
+gloss abortion: the right to an abortion
+gloss protected: is protected by the Fourteenth Amendment
+gloss rooted: is deeply rooted in history and tradition, an essential component of ordered liberty
+
+premise Test: ! r : 'r. protected r ==> rooted r
+
+claim Conclusion: ~ protected abortion

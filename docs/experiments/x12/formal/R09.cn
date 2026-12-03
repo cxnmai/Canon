@@ -1,0 +1,15 @@
+-- R09 Hardin: freedom in a commons brings ruin to all.
+var h : 'h
+var rational shares adds ruin : 'h -> bool
+var limited : bool
+gloss rational: is rational
+gloss shares: shares a commons
+gloss adds: adds animals to his herd without limit
+gloss ruin: is brought to ruin
+gloss limited: the world is limited
+
+premise Each: ! h : 'h. (rational h /\ shares h) ==> adds h
+premise Limited: limited
+premise Ruin: (limited /\ (! h : 'h. adds h)) ==> (! h : 'h. ruin h)
+
+claim Conclusion: (! h : 'h. rational h /\ shares h) ==> (! h : 'h. ruin h)

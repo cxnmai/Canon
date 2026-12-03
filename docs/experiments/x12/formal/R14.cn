@@ -1,0 +1,8 @@
+-- R14 Ioannidis: most published findings are false.
+var provable most_false : bool
+gloss provable: it can be proven that most claimed research findings are false
+gloss most_false: false findings are the majority of published research claims
+
+premise Proof: provable
+
+claim Conclusion: most_false

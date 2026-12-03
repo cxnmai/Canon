@@ -1,0 +1,14 @@
+-- R16 Gilovich et al: no hot hand.
+var belief s76 celtics cornell hot_hand : bool
+gloss belief: basketball players and fans believe a player's chance of hitting is greater after a hit than after a miss
+gloss s76: analyses of the Philadelphia 76ers' shooting records provide no evidence for a positive correlation between successive shots
+gloss celtics: the Boston Celtics' free-throw records provide no evidence for a positive correlation between successive shots
+gloss cornell: a controlled shooting experiment with Cornell's varsity teams provides no evidence for a positive correlation between successive shots
+gloss hot_hand: a player's chance of hitting a shot is greater after a hit than after a miss
+
+premise Belief: belief
+premise Sixers: s76
+premise Celtics: celtics
+premise Cornell: cornell
+
+claim Conclusion: ~ hot_hand

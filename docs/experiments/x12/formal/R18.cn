@@ -1,0 +1,13 @@
+-- R18 Meadow: two cot deaths by chance about once a century.
+var each joint births century : bool
+gloss each: the chance of one such death in a family like this is 1 in 8,543
+gloss joint: the chance of two such deaths in one family is about 1 in 73 million
+gloss births: there are about 700,000 live births a year in England, Wales and Scotland
+gloss century: two such deaths in one family occur by chance about once every hundred years
+
+premise Single: each
+premise Multiply: each ==> joint
+premise Births: births
+premise So: (joint /\ births) ==> century
+
+claim Conclusion: century

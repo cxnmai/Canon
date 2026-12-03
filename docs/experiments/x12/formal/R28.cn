@@ -1,0 +1,12 @@
+-- R28 Nye: the bet nobody would take.
+var bet_decade hottest_2016 refused sincere : bool
+gloss bet_decade: Nye bets 10,000 dollars that 2010-2020 will be the hottest decade on record
+gloss hottest_2016: 2016 was the hottest year on record
+gloss refused: Carlson's side would not take either bet
+gloss sincere: Carlson's side believes its denial of warming
+
+premise Bet: bet_decade
+premise Year: hottest_2016
+premise Refused: refused
+
+claim Conclusion: ~ sincere

@@ -1,0 +1,14 @@
+-- R11 Obama: keep your doctor and your plan.
+var x : 'p
+var likes_doctor keeps_doctor likes_plan keeps_plan taken_away : 'p -> bool
+gloss likes_doctor: likes his or her doctor
+gloss keeps_doctor: is able to keep his or her doctor
+gloss likes_plan: likes his or her health care plan
+gloss keeps_plan: is able to keep his or her health care plan
+gloss taken_away: has his or her plan taken away
+
+premise Doctor: ! x : 'p. likes_doctor x ==> keeps_doctor x
+premise Plan: ! x : 'p. likes_plan x ==> keeps_plan x
+premise NoOne: ! x : 'p. ~ taken_away x
+
+claim Conclusion: ! x : 'p. (likes_doctor x /\ likes_plan x) ==> (keeps_doctor x /\ keeps_plan x)

@@ -1,0 +1,22 @@
+-- R20 Cornfield: a spurious cause must be more prevalent than the apparent risk ratio.
+var smoke hormone : 'g
+var nine : 'n
+var causal : 'g -> bool
+var apparent : 'g -> 'n -> bool
+var explains : 'g -> 'g -> 'n -> bool
+var prev_gt prev_ge : 'g -> 'g -> 'n -> bool
+gloss smoke: cigarette smoking
+gloss hormone: producing hormone X
+gloss nine: a risk ratio of 9
+gloss causal: is a causal agent of the disease
+gloss apparent: shows an apparent risk ratio of
+gloss explains: accounts for the apparent risk of the first agent at the ratio
+gloss prev_gt: has prevalence among those exposed to the second, relative to those not exposed, greater than the ratio
+gloss prev_ge: has prevalence among those exposed to the second, relative to those not exposed, at least the ratio
+
+premise General: ! a : 'g. ! b : 'g. ! r : 'n. (apparent a r /\ ~ causal a /\ explains b a r) ==> prev_gt b a r
+premise Apparent: apparent smoke nine
+premise NotCausal: ~ causal smoke
+premise OnlyHormone: explains hormone smoke nine
+
+claim Conclusion: prev_ge hormone smoke nine

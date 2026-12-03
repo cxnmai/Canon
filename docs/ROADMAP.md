@@ -16,7 +16,10 @@ This is the single source of truth for "what next". Milestones run in order unle
 Next, in order (driven by the experiments in [`experiments/`](experiments/)):
 1. **Fidelity:**
    - X6, X8, X9 show silent interpretive choices are the main failure, and same-model redundancy does not catch them (X9). Declared readings (X8) and Canon's own generated readings (X10) do, for scope and closed-world choices.
+   - X12 (30 real arguments): Canon locates the critic's weak point in about half of the logical-gap cases. It cannot tell harmless enthymemes from contested ones, and structural readings fired on 0/30.
    - Next:
+     - **rank certified bridges by contestedness** (untrusted: model or user), so terse-but-fine arguments stay quiet (X12 P5);
+     - **ambiguity elicitation at translation time** for lexical and referential ambiguity (X8 worked, X12 readings 0/30);
      - a fresh test set to measure X10's precision (its converse filter was chosen post hoc);
      - relevance ranking for bridges (distractor predicates, X11b);
      - equivocation, which structural generators cannot detect (X10/A3);

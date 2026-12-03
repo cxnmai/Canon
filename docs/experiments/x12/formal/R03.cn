@@ -1,0 +1,11 @@
+-- R03 Citizens United: the PAC exemption does not let corporations speak.
+var corp pac : 'a
+var allows_speech : 'a -> bool
+gloss corp: the corporation
+gloss pac: the PAC created by the corporation
+gloss allows_speech: is allowed to speak under the PAC exemption
+
+premise PacSpeaks: allows_speech pac
+premise Separate: ~ (pac = corp)
+
+claim Conclusion: ~ allows_speech corp

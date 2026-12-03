@@ -1,0 +1,31 @@
+id	match	relevant_items	note
+R01	quiet	-	Canon proved the trivial conditional and printed nothing, so the critic's point (the statute's evident stigmatizing purpose) is not surfaced.
+R02	partly	1,2,3	The suggested bridges from improved conditions to unconstitutionality mark the step the critic attacks, but none notes the improvement is caused by the remedy.
+R03	no	-	The countermodel does not distinguish an absolute ban from a PAC-channel restriction and there are no suggestions.
+R04	partly	1	Assumption that the first-to-mind use does not preclude other qualifying uses isolates the can-be-used vs ordinarily-used step, though not the intended-purpose reason.
+R05	partly	1	The penalizes ==> sex_role bridge isolates the contested reading of "because of sex", though not the 1964 ordinary-meaning ground.
+R06	partly	2	Item 2 concerns whether the unadorned occurrence is the idiom (not followed by "against"), the contested point, but nothing says the unadorned phrase carries the idiom.
+R07	partly	2	The rooted-in-history premise is surfaced as the missing link but not the critic's denial that rights are fixed by 1868 practice; item 1 is implausible.
+R08	quiet	-	Proved with no suggestions; the critic attacks the empirical premise, which the tool takes as given.
+R09	no	-	Undecided with no suggestions, and nothing about communication, rules or open access.
+R10	no	1,2	Items are link assumptions about the NHS getting the money and do not question the gross-vs-net quantity the critic attacks.
+R11	quiet	-	Proved with no suggestions; the falsity of the guarantee given grandfathering is not surfaced.
+R12	no	2	The no-evidence ==> no-effect bridge is a real weak step but the critic attacks data reliability, not that inference.
+R13	no	none	The single link item is trivial and nothing addresses the median-of-all-workers vs same-job mismatch.
+R14	no	none	The only suggestion is the trivial provable ==> true; circular priors in the proof are not surfaced.
+R15	partly	1	The goal ==> adopt bridge marks where lasting natural immunity would be needed, but it is generic and does not mention immunity.
+R16	partly	2,3	The no-evidence ==> no-hot-hand items target the inference the critic says is biased, without the selection-bias reason.
+R17	yes	1,2	Significant results do not entail psi (countermodel) and the suggested significance ==> psi bridge is exactly the transposed-conditional step.
+R18	quiet	-	Proved with the multiplication premise declared, so the independence assumption is not flagged.
+R19	no	1,2,3	The critic raises no gap, but all three bridges to "no other circumstance" (confounding) are what a careful reader could dispute.
+R20	no	-	The critic finds no gap; the countermodel stems from a prev_gt vs prev_ge encoding gap and there are no suggestions.
+R21	partly	-	The countermodel shows killing must deprive of a future, but nothing raises the contraception scope problem.
+R22	quiet	-	Proved with no suggestions; the contested third premise is not surfaced.
+R23	no	-	Undecided with no suggestions; the step-preservation premise Cohen disputes is not identified.
+R24	no	2	The critic finds no gap; item 2 is a crude version of the contested JTB-insufficiency bridge.
+R25	quiet	-	Proved with no suggestions; the per-occasion vs policy ambiguity of "sacrificing" is not surfaced.
+R26	no	-	Countermodel and no suggestions; the referent of "that" is not identified.
+R27	yes	1,2	Items cold ==> ~warming and snowball ==> ~warming directly state the local-to-global link the critic denies.
+R28	partly	2,3	The hottest-year and refusal bridges isolate the step from evidence to conclusion, but the formalization targets sincerity rather than the affirming-the-consequent structure.
+R29	no	1,2	The critic finds no gap; items 1 and 2 are the power/refusal-to-hypocrisy bridge a careful reader could dispute.
+R30	no	1,2,3	The critic confirms the figures; all three items are the small-share-to-negligible step a careful reader could dispute.

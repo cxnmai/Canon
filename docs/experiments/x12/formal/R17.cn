@@ -1,0 +1,12 @@
+-- R17 Bem: evidence for retroactive influence.
+var nine mean_effect most_sig psi : bool
+gloss nine: nine experiments with over 1,000 participants test for retroactive influence
+gloss mean_effect: the mean effect size across all nine experiments was 0.22
+gloss most_sig: all but one of the experiments yielded statistically significant results
+gloss psi: retroactive influence on cognition and affect exists
+
+premise Nine: nine
+premise Effect: mean_effect
+premise Significant: most_sig
+
+claim Conclusion: psi

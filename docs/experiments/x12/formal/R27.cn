@@ -1,0 +1,10 @@
+-- R27 Inhofe: a snowball.
+var snowball cold warming : bool
+gloss snowball: the senator holds a snowball from just outside
+gloss cold: it is very cold and unseasonable outside
+gloss warming: 2014 was the warmest year on record and the climate is warming
+
+premise Snowball: snowball
+premise Cold: cold
+
+claim Conclusion: ~ warming

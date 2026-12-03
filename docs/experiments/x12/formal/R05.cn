@@ -1,0 +1,24 @@
+-- R05 Bostock: firing the transgender employee is sex discrimination.
+var t e : 'p
+var fires male_birth female_birth female_now : 'p -> bool
+var identical : 'p -> 'p -> bool
+var penalizes sex_role : bool
+gloss t: the transgender employee identified as male at birth who now identifies as female
+gloss e: the otherwise identical employee identified as female at birth
+gloss fires: is fired by the employer
+gloss male_birth: was identified as male at birth
+gloss female_birth: was identified as female at birth
+gloss female_now: identifies as female
+gloss identical: is otherwise identical to
+gloss penalizes: the employer intentionally penalizes a person identified as male at birth for traits or actions it tolerates in an employee identified as female at birth
+gloss sex_role: the individual employee's sex plays an unmistakable and impermissible role in the discharge decision
+
+premise Fired: fires t
+premise TBirth: male_birth t
+premise TNow: female_now t
+premise EBirth: female_birth e
+premise Same: identical t e
+premise Retained: ~ fires e
+premise Penalty: (fires t /\ ~ fires e /\ identical t e /\ male_birth t /\ female_birth e) ==> penalizes
+
+claim Conclusion: sex_role

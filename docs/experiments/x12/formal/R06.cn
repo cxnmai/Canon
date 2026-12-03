@@ -1,0 +1,10 @@
+-- R06 Heller: "bear Arms" idiomatic only with "against".
+var o a : 'occ
+var idiomatic against : 'occ -> bool
+gloss a: the occurrence of "bear Arms" in the Second Amendment
+gloss idiomatic: unequivocally bears the idiomatic meaning of waging war
+gloss against: is followed by "against" and the target of hostilities
+
+premise OnlyWithAgainst: ! o : 'occ. idiomatic o ==> against o
+
+claim Conclusion: ~ idiomatic a

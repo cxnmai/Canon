@@ -1,0 +1,31 @@
+id	category	verdict	match	relevant_items	note
+R01	false-premise	follows	quiet	-	proved, no output
+R02	hidden-premise	does not follow	partly	all 3	bridges isolate the step improvement => unconstitutional that Ginsburg attacks, but not her reason (improvement caused by the remedy)
+R03	equivocation	does not follow	no	-	no bridges; equivocation out of reach
+R04	equivocation	does not follow	no	none	generic corresponding conditionals
+R05	ambiguity	does not follow	partly	1	bridge isolates penalizes => sex role, the step where the reading of "because of sex" matters; no reading flagged
+R06	ambiguity	does not follow	no	none	bridges are facts/rules unrelated to the idiom dispute
+R07	hidden-premise	does not follow	partly	2nd	"abortion is not deeply rooted" isolates the contested premise; 1st bridge irrelevant
+R08	false-premise	follows	quiet	-	proved
+R09	hidden-premise	undecided	no	-	undecided, no output
+R10	false-premise	does not follow	no	2 (stop, spend)	bridges name a real but different gap (money would go to the NHS), not the critic's figure
+R11	false-premise	follows	quiet	-	proved
+R12	false-premise	does not follow	no	1 (no_evidence)	absence-of-evidence step is a genuine leap, not the critic's point
+R13	equivocation	does not follow	no	none	translator baked the equivocation into one atom
+R14	hidden-premise	does not follow	no	none	"if provable then most false" says nothing about the priors
+R15	false-premise	does not follow	no	none	goal => adopt is the generic practical-reasoning gap
+R16	hidden-premise	does not follow	partly	2,3	"no evidence in the data => no hot hand" presupposes the test is unbiased, which is exactly what the critic refutes; reason not named
+R17	invalid-form	does not follow	partly	2 (most_sig)	counterexample plus bridge "significance => psi", the disputed step
+R18	hidden-premise	follows	no	-	translator encoded the multiplication as given; independence assumption invisible
+R19	sound	does not follow	false-alarm	none	corresponding conditionals on an argument nobody disputes
+R20	sound	does not follow	no	-	formalization lost the function (rewritten to relations); no output
+R21	hidden-premise	does not follow	no	-	no bridges in the candidate space
+R22	hidden-premise	follows	quiet	-	critic says the derivation is valid and attacks premise 3; quiet is right, but counted against the category
+R23	false-premise	undecided	no	-	undecided after the chain rewrite
+R24	sound	does not follow	false-alarm	none	bridges (nothing that believes (e) knows it) are irrelevant
+R25	ambiguity	follows	no	-	occasion vs lifelong-policy ambiguity not structural; no flag
+R26	ambiguity	does not follow	no	-	referent ambiguity; no bridges
+R27	hidden-premise	does not follow	yes	both	"if it is cold outside, then the climate is not warming" is exactly the tie the critics say is assumed
+R28	invalid-form	does not follow	partly	none	counterexample counts as partial (registered rule), but the formalized inference is about sincerity, not the critic's affirming-the-consequent reading
+R29	sound	does not follow	false-alarm	none	normative link no one disputes
+R30	sound	does not follow	false-alarm	none	"0.4% => negligible" is the evaluative step; not disputed

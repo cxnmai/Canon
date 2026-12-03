@@ -1,0 +1,13 @@
+-- R29 Larson: Republicans can overturn the mask order.
+var r : 'p
+var republican bemoans can_overturn overturns hypocrite : 'p -> bool
+gloss republican: is a Wisconsin Republican
+gloss bemoans: bemoans the Governor's mask mandate
+gloss can_overturn: has the power to overturn the order by joint resolution
+gloss overturns: overturns the order
+gloss hypocrite: is hypocritical about the mask mandate
+
+premise Power: ! r : 'p. republican r ==> can_overturn r
+premise Refuse: ! r : 'p. republican r ==> ~ overturns r
+
+claim Conclusion: ! r : 'p. (republican r /\ bemoans r) ==> hypocrite r

@@ -1,0 +1,19 @@
+-- R24 Gettier: justified true belief is not knowledge.
+var smith : 'p
+var e_true d_false inferred : bool
+var believes justified knows : 'p -> bool
+gloss smith: Smith
+gloss e_true: proposition (e) is true
+gloss d_false: proposition (d) is false
+gloss inferred: Smith inferred (e) from (d)
+gloss believes: believes that (e) is true
+gloss justified: is justified in believing that (e) is true
+gloss knows: knows that (e) is true
+
+premise ETrue: e_true
+premise Believes: believes smith
+premise Justified: justified smith
+premise DFalse: d_false
+premise Inferred: inferred
+
+claim Conclusion: ~ knows smith

@@ -1,0 +1,12 @@
+-- R19 Snow: the two water companies' customers form a natural experiment.
+var pipes_everywhere mixed_houses both_classes only_water : bool
+gloss pipes_everywhere: the pipes of the two water companies pass down all the streets and into nearly all the courts and alleys
+gloss mixed_houses: a single house often has a different supply from the houses on either side
+gloss both_classes: each water company supplies rich and poor alike
+gloss only_water: the 300,000 persons, of various conditions and occupations and intimately mixed, are divided into two groups by no other circumstance than the difference of water supply
+
+premise Pipes: pipes_everywhere
+premise Houses: mixed_houses
+premise Classes: both_classes
+
+claim Conclusion: only_water

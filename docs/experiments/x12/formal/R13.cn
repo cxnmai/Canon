@@ -1,0 +1,8 @@
+-- R13 McAuliffe: the gender wage gap is real.
+var earn77 gap : bool
+gloss earn77: women earn about 77 cents for every dollar a man earns for working the same job
+gloss gap: the gender wage gap is real
+
+premise Earnings: earn77
+
+claim Conclusion: gap

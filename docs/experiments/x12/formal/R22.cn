@@ -1,0 +1,13 @@
+-- R22 Searle: programs are not minds.
+var p : 'x
+var program syntactic mind semantic : 'x -> bool
+gloss program: is a computer program
+gloss syntactic: is formal (syntactic)
+gloss mind: is a human mind
+gloss semantic: has mental contents (semantics)
+
+premise Programs: ! p : 'x. program p ==> syntactic p
+premise Minds: ! p : 'x. mind p ==> semantic p
+premise SyntaxNotSemantics: ! p : 'x. syntactic p ==> ~ semantic p
+
+claim Conclusion: ! p : 'x. program p ==> ~ mind p

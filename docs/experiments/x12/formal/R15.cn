@@ -1,0 +1,13 @@
+-- R15 Great Barrington: focused protection.
+var focused : 'a
+var most_compassionate : 'a -> bool
+var goal adopt : bool
+gloss focused: the approach of letting those at minimal risk live normally while better protecting those at highest risk
+gloss most_compassionate: is the most compassionate approach that balances the risks and benefits of reaching herd immunity
+gloss goal: our goal is to minimize mortality and social harm until we reach herd immunity
+gloss adopt: we should adopt focused protection
+
+premise Goal: goal
+premise Best: most_compassionate focused
+
+claim Conclusion: adopt

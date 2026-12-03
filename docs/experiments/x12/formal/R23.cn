@@ -1,0 +1,18 @@
+-- R23 Nozick: justice is preserved by just steps.
+var s0 s1 s2 s3 : 's
+var just : 's -> bool
+var step : 's -> 's -> bool
+gloss s0: the initial just situation
+gloss s1: the situation after one transition
+gloss s2: the situation after two transitions
+gloss s3: the situation after three transitions
+gloss just: is just
+gloss step: gives rise by a transition in accordance with the principle of justice in transfer to
+
+premise Start: just s0
+premise Preserve: ! s : 's. ! t : 's. (just s /\ step s t) ==> just t
+premise T1: step s0 s1
+premise T2: step s1 s2
+premise T3: step s2 s3
+
+claim Conclusion: just s3

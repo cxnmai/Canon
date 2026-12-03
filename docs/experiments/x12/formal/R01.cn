@@ -1,0 +1,12 @@
+-- R01 Plessy: the badge of inferiority, if any, is not from the act.
+var stamps from_act from_construal : bool
+var reverse_law_relegates : bool
+gloss stamps: enforced separation of the two races stamps the colored race with a badge of inferiority
+gloss from_act: the badge of inferiority is due to something found in the act
+gloss from_construal: the badge of inferiority exists solely because the colored race chooses to put that construction on the act
+gloss reverse_law_relegates: a law in similar terms enacted by a colored-race legislature would relegate the white race to an inferior position
+
+premise IfSo: stamps ==> (~ from_act /\ from_construal)
+premise Assumed: stamps ==> reverse_law_relegates
+
+claim Conclusion: stamps ==> ~ from_act

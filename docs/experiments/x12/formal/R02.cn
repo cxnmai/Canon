@@ -1,0 +1,14 @@
+-- R02 Shelby County: preclearance now unconstitutional.
+var parity evasions_rare office_high tests_banned unconstitutional : bool
+gloss parity: voter turnout and registration rates in the covered jurisdictions now approach parity
+gloss evasions_rare: blatantly discriminatory evasions of federal decrees are rare in the covered jurisdictions
+gloss office_high: minority candidates hold office at unprecedented levels in the covered jurisdictions
+gloss tests_banned: the tests and devices that blocked access to the ballot have been forbidden nationwide for over 40 years
+gloss unconstitutional: the preclearance requirement is now unconstitutional
+
+premise Parity: parity
+premise Evasions: evasions_rare
+premise Office: office_high
+premise Tests: tests_banned
+
+claim Conclusion: unconstitutional

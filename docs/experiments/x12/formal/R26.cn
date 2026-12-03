@@ -1,0 +1,16 @@
+-- R26 Obama Roanoke: you didn't build that.
+var x : 'p
+var successful helped has_business built_alone : 'p -> bool
+var roads internet : bool
+gloss successful: was successful
+gloss helped: was given some help along the line
+gloss has_business: has a business
+gloss built_alone: built it without anyone else making it happen
+gloss roads: somebody invested in roads and bridges
+gloss internet: government research created the Internet so that all companies could make money off it
+
+premise Help: ! x : 'p. successful x ==> helped x
+premise Roads: roads
+premise Internet: internet
+
+claim Conclusion: ! x : 'p. has_business x ==> ~ built_alone x

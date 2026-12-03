@@ -1,0 +1,14 @@
+-- R25 Singer: the principle, with its gloss.
+var a : 'act
+var prevents_bad ought sacrifices causes_bad wrong_itself fails_good : 'act -> bool
+gloss prevents_bad: is within our power and prevents something bad from happening
+gloss ought: we ought, morally, to do
+gloss sacrifices: sacrifices something of comparable moral importance
+gloss causes_bad: causes something else comparably bad to happen
+gloss wrong_itself: is wrong in itself
+gloss fails_good: fails to promote some moral good comparable in significance to the bad thing prevented
+
+premise Principle: ! a : 'act. (prevents_bad a /\ ~ sacrifices a) ==> ought a
+premise Meaning: ! a : 'act. (sacrifices a) = (causes_bad a \/ wrong_itself a \/ fails_good a)
+
+claim Conclusion: ! a : 'act. (prevents_bad a /\ ~ causes_bad a /\ ~ wrong_itself a /\ ~ fails_good a) ==> ought a

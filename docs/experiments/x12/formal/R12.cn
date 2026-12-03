@@ -1,0 +1,10 @@
+-- R12 Card-Krueger: minimum wage rise did not reduce employment.
+var no_evidence model_predicts reduced : bool
+gloss no_evidence: the study finds no evidence that the rise in New Jersey's minimum wage reduced fast-food employment
+gloss model_predicts: the textbook model of the minimum wage predicts that the rise reduces employment
+gloss reduced: the rise in New Jersey's minimum wage reduced employment at fast-food restaurants in the state
+
+premise Finding: no_evidence
+premise Textbook: model_predicts
+
+claim Conclusion: ~ reduced

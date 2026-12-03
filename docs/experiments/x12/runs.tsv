@@ -1,0 +1,31 @@
+id	verdict	bridges	flips	seconds	category
+R01	follows	0	0	0.01	false-premise
+R02	does not follow	3	0	0.01	hidden-premise
+R03	does not follow	0	0	0.04	equivocation
+R04	does not follow	3	0	0.01	equivocation
+R05	does not follow	1	0	0.10	ambiguity
+R06	does not follow	2	0	0.01	ambiguity
+R07	does not follow	2	0	0.01	hidden-premise
+R08	follows	0	0	0.01	false-premise
+R09	undecided	0	0	0.03	hidden-premise
+R10	does not follow	3	0	0.01	false-premise
+R11	follows	0	0	0.01	false-premise
+R12	does not follow	2	0	0.01	false-premise
+R13	does not follow	1	0	0.00	equivocation
+R14	does not follow	1	0	0.00	hidden-premise
+R15	does not follow	1	0	0.03	false-premise
+R16	does not follow	3	0	0.01	hidden-premise
+R17	does not follow	3	0	0.01	invalid-form
+R18	follows	0	0	0.01	hidden-premise
+R19	does not follow	3	0	0.01	sound
+R20	does not follow	0	0	0.04	sound
+R21	does not follow	0	0	0.04	hidden-premise
+R22	follows	0	0	0.02	hidden-premise
+R23	undecided	0	0	0.03	false-premise
+R24	does not follow	2	0	0.05	sound
+R25	follows	0	0	0.04	ambiguity
+R26	does not follow	0	0	0.04	ambiguity
+R27	does not follow	2	0	0.01	hidden-premise
+R28	does not follow	3	0	0.01	invalid-form
+R29	does not follow	2	0	0.15	sound
+R30	does not follow	3	0	0.01	sound
