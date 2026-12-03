@@ -3,7 +3,7 @@
 //! `EXCLUDED_MIDDLE`, so every theorem that relies on it reports it.
 
 use crate::{Logic, LogicError, R, shape};
-use canon_kernel::{Term, Thm, Type, View};
+use canon_kernel::{Term, Thm, View};
 
 impl Logic {
     /// The bool theory plus excluded middle, postulated as `EXCLUDED_MIDDLE`.
@@ -128,87 +128,94 @@ impl Logic {
         }
     }
 
-    /// From `(\x. body)` and a boolean constant, `⊢ (\x. body) V = body[V]`, returning `body[V]`.
-    fn instance(&self, lam: &Term, v: bool) -> R<(Thm, Term)> {
-        let red = self.head_beta(&Term::comb(lam, &self.tf(v)?)?)?;
-        let (_, body) = red.concl().dest_eq().expect("equation");
-        let body = body.clone();
-        Ok((red, body))
+    /// For `lam = \x. body` and a value `v`: `body[v]`.
+    fn instance(&self, lam: &Term, v: &Term) -> R<Term> {
+        let red = self.head_beta(&Term::comb(lam, v)?)?;
+        Ok(red.concl().dest_eq().expect("equation").1.clone())
     }
 
-    /// From `{x = V}`, `⊢ body[x] = body[V]`, for `lam = \y. body[y]`.
-    fn rewrite_case(&self, lam: &Term, x: &Term, v: bool, xv: &Thm) -> R<Thm> {
+    /// From `{x = v}`, `⊢ body[x] = body[v]`, for `lam = \y. body[y]`.
+    fn rewrite_case(&self, lam: &Term, x: &Term, v: &Term, xv: &Thm) -> R<Thm> {
         let thy = &self.thy;
         let at_x = self.head_beta(&Term::comb(lam, x)?)?; // ⊢ lam x = body[x]
-        let (at_v, _) = self.instance(lam, v)?; // ⊢ lam V = body[V]
-        let ap = self.ap_term(lam, xv)?; // {x = V} ⊢ lam x = lam V
+        let at_v = self.head_beta(&Term::comb(lam, v)?)?; // ⊢ lam v = body[v]
+        let ap = self.ap_term(lam, xv)?; // {x = v} ⊢ lam x = lam v
         Ok(thy.trans(&thy.trans(&self.sym(&at_x)?, &ap)?, &at_v)?)
     }
 
-    /// `⊢ (! x:bool. body) = (body[T] /\ body[F])`.
-    fn forall_bool(&self, t: &Term, lam: &Term) -> R<Thm> {
+    /// For `t = (! x. body)` over a finite type with values `v0 … v(n-1)`:
+    /// `⊢ t = body[v0] /\ … /\ body[v(n-1)]`; for `?`, the disjunction.
+    fn quant_conv(&self, t: &Term, lam: &Term, forall: bool) -> R<Thm> {
         let thy = &self.thy;
-        let (_, a) = self.instance(lam, true)?;
-        let (_, b) = self.instance(lam, false)?;
-        let all = thy.assume(t)?;
-        let dir1 = self.conj(
-            &self.spec(&self.tf(true)?, &all)?,
-            &self.spec(&self.tf(false)?, &all)?,
-        )?;
-        let ab = self.mk_binop("and", &a, &b)?;
-        let hab = thy.assume(&ab)?;
-        let x = self.fresh("x", &Type::bool(), &[t])?;
-        let case = |v: bool, part: Thm| -> R<Thm> {
-            let xv = thy.assume(&Term::mk_eq(&x, &self.tf(v)?)?)?;
-            let eq = self.rewrite_case(lam, &x, v, &xv)?; // {x = V} ⊢ body[x] = body[V]
-            Ok(thy.eq_mp(&self.sym(&eq)?, &part)?)
+        let View::Abs(_, ty) = lam.view() else {
+            return shape("quant_conv: not an abstraction");
         };
-        let ct = case(true, self.conjunct1(&hab)?)?;
-        let cf = case(false, self.conjunct2(&hab)?)?;
-        let body_x = self.disj_cases(&self.bool_cases(&x)?, &ct, &cf)?; // {a /\ b} ⊢ body[x]
-        let dir2 = self.generalize(&x, &body_x)?; // {a /\ b} ⊢ ! x. body
-        Ok(thy.deduct_antisym(&dir2, &dir1)?) // ⊢ t = rhs
+        let vals = self.finite_values(ty).ok_or(LogicError::Shape(
+            "eval: quantifier over a type that is not finite",
+        ))?;
+        let n = vals.len();
+        let insts: Vec<Term> = vals
+            .iter()
+            .map(|v| self.instance(lam, v))
+            .collect::<R<_>>()?;
+        let rhs = if forall {
+            self.conj_list(&insts)?
+        } else {
+            self.disj_list(&insts)?
+        };
+        let x = self.fresh("x", ty, &[t, &rhs])?;
+        let items: Vec<Term> = vals
+            .iter()
+            .map(|v| Term::mk_eq(&x, v))
+            .collect::<Result<_, _>>()?;
+        let cases = self.finite_cases(&x)?; // ⊢ x = v0 \/ …
+        let (to_rhs, from_rhs) = if forall {
+            let all = thy.assume(t)?;
+            let to = self.conj_in(
+                &vals
+                    .iter()
+                    .map(|v| self.spec(v, &all))
+                    .collect::<R<Vec<_>>>()?,
+            )?;
+            let h = thy.assume(&rhs)?;
+            let case_ths = (0..n)
+                .map(|i| {
+                    let eq = self.rewrite_case(lam, &x, &vals[i], &thy.assume(&items[i])?)?;
+                    Ok(thy.eq_mp(&self.sym(&eq)?, &self.conj_out(&h, n, i)?)?)
+                })
+                .collect::<R<Vec<_>>>()?;
+            let from = self.generalize(&x, &self.disj_elim(&cases, &items, &case_ths)?)?;
+            (to, from)
+        } else {
+            let hx = thy.assume(&self.instance(lam, &x)?)?;
+            let case_ths = (0..n)
+                .map(|i| {
+                    let eq = self.rewrite_case(lam, &x, &vals[i], &thy.assume(&items[i])?)?;
+                    self.disj_in(&insts, i, &thy.eq_mp(&eq, &hx)?)
+                })
+                .collect::<R<Vec<_>>>()?;
+            let to = self.choose(
+                &x,
+                &thy.assume(t)?,
+                &self.disj_elim(&cases, &items, &case_ths)?,
+            )?;
+            let witnesses = (0..n)
+                .map(|i| self.exists(t, &vals[i], &thy.assume(&insts[i])?))
+                .collect::<R<Vec<_>>>()?;
+            let from = self.disj_elim(&thy.assume(&rhs)?, &insts, &witnesses)?;
+            (to, from)
+        };
+        Ok(thy.deduct_antisym(&from_rhs, &to_rhs)?) // ⊢ t = rhs
     }
 
-    /// `⊢ (? x:bool. body) = (body[T] \/ body[F])`.
-    fn exists_bool(&self, t: &Term, lam: &Term) -> R<Thm> {
-        let thy = &self.thy;
-        let (_, a) = self.instance(lam, true)?;
-        let (_, b) = self.instance(lam, false)?;
-        let ab = self.mk_binop("or", &a, &b)?;
-        let v = self.fresh("v", &Type::bool(), &[t, &ab])?;
-        let (_, body_v) = self
-            .head_beta(&Term::comb(lam, &v)?)?
-            .concl()
-            .dest_eq()
-            .map(|(l, r)| (l.clone(), r.clone()))
-            .expect("equation");
-        let hv = thy.assume(&body_v)?;
-        let case = |val: bool| -> R<Thm> {
-            let xv = thy.assume(&Term::mk_eq(&v, &self.tf(val)?)?)?;
-            let eq = self.rewrite_case(lam, &v, val, &xv)?; // {v = V} ⊢ body[v] = body[V]
-            let got = thy.eq_mp(&eq, &hv)?; // {v = V, body[v]} ⊢ body[V]
-            if val {
-                self.disj1(&got, &b)
-            } else {
-                self.disj2(&a, &got)
-            }
-        };
-        let inner = self.disj_cases(&self.bool_cases(&v)?, &case(true)?, &case(false)?)?;
-        let dir1 = self.choose(&v, &thy.assume(t)?, &inner)?; // {t} ⊢ a \/ b
-        let from_a = self.exists(t, &self.tf(true)?, &thy.assume(&a)?)?;
-        let from_b = self.exists(t, &self.tf(false)?, &thy.assume(&b)?)?;
-        let dir2 = self.disj_cases(&thy.assume(&ab)?, &from_a, &from_b)?; // {a \/ b} ⊢ t
-        Ok(thy.deduct_antisym(&dir2, &dir1)?) // ⊢ t = rhs
-    }
-
-    /// Evaluate a closed formula built from T, F, ~, /\, \/, ==>, = (on booleans),
-    /// quantifiers over bool and beta-redexes: returns `⊢ t = T` or `⊢ t = F`.
+    /// Evaluate a closed term over finite types to a canonical value: returns
+    /// `⊢ t = v` with `v` one of `T`, `F` or a constructor of an enumerated type.
+    /// Handles `~`, `/\`, `\/`, `==>`, `=` (on bool and enumerated types),
+    /// `!`/`?` over finite types, and beta-redexes. Quantifiers over bool use
+    /// `EXCLUDED_MIDDLE`; everything else uses no postulate.
     pub fn eval(&self, t: &Term) -> R<Thm> {
         let thy = &self.thy;
-        if let View::Const(n, _) = t.view()
-            && (&**n == "T" || &**n == "F")
-        {
+        if crate::finite::is_value(self, t) {
             return Ok(thy.refl(t)?);
         }
         let hb = self.head_beta(t)?;
@@ -225,35 +232,38 @@ impl Logic {
         }
         args.reverse();
         let View::Const(name, _) = head.view() else {
-            return shape("eval: not a closed formula over the booleans");
+            return shape("eval: not a closed term over finite types");
         };
-        let value = |th: &Thm| -> bool {
-            matches!(th.concl().dest_eq().map(|(_, v)| v.view()), Some(View::Const(n, _)) if &**n == "T")
-        };
+        let rhs = |th: &Thm| th.concl().dest_eq().expect("equation").1.clone();
+        let truth = |th: &Thm| matches!(rhs(th).view(), View::Const(n, _) if &**n == "T");
         match (&**name, args.as_slice()) {
             ("not", [a]) => {
                 let ta = self.eval(a)?;
                 let step = self.ap_term(head, &ta)?;
-                Ok(thy.trans(&step, &self.not_table(value(&ta))?)?)
+                Ok(thy.trans(&step, &self.not_table(truth(&ta))?)?)
             }
             (op @ ("and" | "or" | "imp" | "="), [a, b]) if a.ty().is_bool() => {
                 let (ta, tb) = (self.eval(a)?, self.eval(b)?);
                 let step = thy.mk_comb(&self.ap_term(head, &ta)?, &tb)?;
-                Ok(thy.trans(&step, &self.bin_table(op, value(&ta), value(&tb))?)?)
+                Ok(thy.trans(&step, &self.bin_table(op, truth(&ta), truth(&tb))?)?)
             }
-            (q @ ("forall" | "exists"), [lam]) if matches!(lam.view(), View::Abs(_, ty) if ty.is_bool()) =>
-            {
-                let conv = if q == "forall" {
-                    self.forall_bool(t, lam)?
+            ("=", [a, b]) if self.enum_type(a.ty()).is_some() => {
+                let (ta, tb) = (self.eval(a)?, self.eval(b)?);
+                let step = thy.mk_comb(&self.ap_term(head, &ta)?, &tb)?; // (a = b) = (ci = cj)
+                let (ci, cj) = (rhs(&ta), rhs(&tb));
+                let table = if ci == cj {
+                    self.eqt_intro(&thy.refl(&ci)?)?
                 } else {
-                    self.exists_bool(t, lam)?
+                    self.eqf_intro(&self.distinct(&ci, &cj)?)?
                 };
-                let (_, r) = conv.concl().dest_eq().expect("equation");
-                let r = r.clone();
-                Ok(thy.trans(&conv, &self.eval(&r)?)?)
+                Ok(thy.trans(&step, &table)?)
+            }
+            (q @ ("forall" | "exists"), [lam]) if matches!(lam.view(), View::Abs(..)) => {
+                let conv = self.quant_conv(t, lam, q == "forall")?;
+                Ok(thy.trans(&conv, &self.eval(&rhs(&conv))?)?)
             }
             _ => shape(
-                "eval: unsupported construct (only T, F, ~, /\\, \\/, ==>, boolean =, and quantifiers over bool)",
+                "eval: unsupported construct (only T, F, ~, /\\, \\/, ==>, = on finite types, quantifiers over finite types)",
             ),
         }
     }

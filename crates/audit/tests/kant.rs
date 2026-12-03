@@ -1,7 +1,7 @@
 //! The assumption audit on a Kant-shaped argument, end to end through the kernel.
 //! Premises are over the sort *variable* `'maxim`, so models may instantiate it.
 
-use canon_audit::{Necessity, consistency, countermodel, necessity};
+use canon_audit::{Certificate, Necessity, Outcome, consistency, countermodel, necessity};
 use canon_kernel::{Term, Thm};
 use canon_logic::Logic;
 
@@ -20,60 +20,114 @@ fn setup() -> (Logic, Vec<Term>, Term) {
     (l, premises, claim)
 }
 
+/// Hypothesis-free, and (no bool quantifier here) free of every postulate.
 fn certified(th: &Thm) -> bool {
-    th.hyps().is_empty() && th.postulates().iter().all(|p| &**p == "EXCLUDED_MIDDLE")
+    th.hyps().is_empty() && th.postulates().is_empty()
+}
+
+fn found(o: Outcome) -> Certificate {
+    o.model().expect("a model")
 }
 
 #[test]
 fn the_claim_follows_and_has_no_countermodel() {
-    let (l, premises, claim) = setup();
+    let (mut l, premises, claim) = setup();
     // Derivation in the kernel from exactly {Hi, Trust}.
     let fp = l.parse("(fp : 'maxim)").unwrap();
     let step = l.spec(&fp, &l.thy.assume(&premises[0]).unwrap()).unwrap();
     let th = l.mp(&step, &l.thy.assume(&premises[1]).unwrap()).unwrap();
     assert_eq!(th.concl(), &claim);
     assert_eq!(th.hyps().len(), 2);
-    // Consistent with that: no model makes all premises true and the claim false.
-    assert!(countermodel(&l, &premises, &claim).unwrap().is_none());
+    // Consistent with that: no model up to 3 maxims makes the premises true and the claim false.
+    assert!(matches!(
+        countermodel(&mut l, &premises, &claim, 3).unwrap(),
+        Outcome::NoModel { searched_up_to: 3 }
+    ));
 }
 
 #[test]
 fn necessity_is_certified_by_the_kernel() {
-    let (l, premises, claim) = setup();
-    let verdicts = necessity(&l, &premises, &claim).unwrap();
+    let (mut l, premises, claim) = setup();
+    let verdicts = necessity(&mut l, &premises, &claim, 3).unwrap();
     for (i, v) in verdicts.iter().enumerate().take(2) {
         let Necessity::Needed(c) = v else {
             panic!("premise {i} should be needed")
         };
         // Every remaining premise is proved true under the model, the claim false.
+        assert_eq!(c.domain_size, 1, "the smallest countermodel is found first");
         assert_eq!(c.premises.len(), 2);
         assert!(c.premises.iter().all(certified));
         let neg = c.negated_conclusion.as_ref().unwrap();
         assert!(certified(neg));
         assert!(l.print(neg.concl()).starts_with("~ "));
     }
-    // The unused premise is not shown necessary.
-    assert!(matches!(verdicts[2], Necessity::NotShownNecessary));
+    // The unused premise is not shown necessary, and the report says how far we looked.
+    assert!(matches!(
+        verdicts[2],
+        Necessity::NotShownNecessary { searched_up_to: 3 }
+    ));
 }
 
 #[test]
 fn consistency_witness_is_certified() {
-    let (l, premises, _) = setup();
-    let c = consistency(&l, &premises)
-        .unwrap()
-        .expect("the premises have a model");
+    let (mut l, premises, _) = setup();
+    let c = found(consistency(&mut l, &premises, 3).unwrap());
     assert_eq!(c.premises.len(), 3);
     assert!(c.premises.iter().all(certified));
     assert!(c.negated_conclusion.is_none());
-    assert!(!c.assignment.is_empty());
+    assert_eq!(c.assignment.len(), 4);
 }
 
 #[test]
 fn negative_control_claim_does_not_follow_from_nothing() {
-    let (l, _, claim) = setup();
+    let (mut l, _, claim) = setup();
     // With no premises the claim has a certified countermodel (ADR 0008 negative control).
-    let c = countermodel(&l, &[], &claim)
-        .unwrap()
-        .expect("countermodel");
+    let c = found(countermodel(&mut l, &[], &claim, 3).unwrap());
     assert!(certified(c.negated_conclusion.as_ref().unwrap()));
+}
+
+#[test]
+fn some_countermodels_need_three_elements() {
+    let mut l = Logic::new_classical().unwrap();
+    // Two distinct named maxims; claim: there are no others.
+    let p = [l.parse("~ ((a : 'm) = (b : 'm))").unwrap()];
+    let claim = l.parse("! x : 'm. x = (a : 'm) \\/ x = (b : 'm)").unwrap();
+    assert!(matches!(
+        countermodel(&mut l, &p, &claim, 2).unwrap(),
+        Outcome::NoModel { searched_up_to: 2 }
+    ));
+    let c = found(countermodel(&mut l, &p, &claim, 3).unwrap());
+    assert_eq!(c.domain_size, 3);
+    assert!(c.premises.iter().all(certified));
+    let neg = c.negated_conclusion.unwrap();
+    assert!(certified(&neg));
+    assert!(l.print(neg.concl()).starts_with("~ (! x : dom3. x = dom3_"));
+}
+
+#[test]
+fn relations_and_bool_quantifiers() {
+    let mut l = Logic::new_classical().unwrap();
+    // A strict order on maxims with a maximal element: needs 2 elements to falsify "R is empty".
+    let p = [
+        l.parse("! x : 'm. ~ (r : 'm -> 'm -> bool) x x").unwrap(),
+        l.parse("! x : 'm. ! y : 'm. (r : 'm -> 'm -> bool) x y ==> ~ (r : 'm -> 'm -> bool) y x")
+            .unwrap(),
+        l.parse("! q : bool. q \\/ ~ q").unwrap(),
+    ];
+    let claim = l
+        .parse("! x : 'm. ! y : 'm. ~ (r : 'm -> 'm -> bool) x y")
+        .unwrap();
+    let c = found(countermodel(&mut l, &p, &claim, 3).unwrap());
+    assert_eq!(c.domain_size, 2);
+    // The bool-quantified premise is certified using excluded middle, and says so.
+    let posts: Vec<String> = c.premises[2]
+        .postulates()
+        .iter()
+        .map(|p| p.to_string())
+        .collect();
+    assert_eq!(posts, ["EXCLUDED_MIDDLE"]);
+    assert!(certified(&c.premises[0]) && certified(&c.premises[1]));
+    // Functions into a sort are refused, not silently mishandled.
+    let f = l.parse("(f : 'm -> 'm) (a : 'm) = (a : 'm)").unwrap();
+    assert!(countermodel(&mut l, &[], &f, 2).is_err());
 }

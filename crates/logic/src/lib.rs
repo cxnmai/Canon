@@ -16,8 +16,10 @@
 //! ```
 
 mod classical;
+mod finite;
 use canon_kernel::{KernelError, Term, Theory, Thm, Type, TypeKind, View};
 use canon_syntax::{Assoc, Notation, ParseError, parse_term, print_term};
+pub use finite::EnumType;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -48,6 +50,8 @@ pub struct Logic {
     pub nota: Notation,
     defs: BTreeMap<&'static str, Thm>,
     truth: Option<Thm>,
+    /// Enumerated types defined with `new_enum`, by type name.
+    enums: BTreeMap<String, EnumType>,
     /// `⊢ ! p. p \/ ~ p`, tracked as the postulate `EXCLUDED_MIDDLE` (ADR 0012).
     lem: Option<Thm>,
 }
@@ -125,6 +129,7 @@ impl Logic {
             defs: BTreeMap::new(),
             truth: None,
             lem: None,
+            enums: BTreeMap::new(),
         };
         for (name, rhs, op) in DEFS {
             let rhs = parse_term(rhs, &l.thy, &l.nota)?;

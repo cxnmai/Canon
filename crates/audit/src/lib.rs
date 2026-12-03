@@ -2,20 +2,24 @@
 //! countermodels **certified by the kernel**.
 //!
 //! Premises are formulas over *parameters*: free variables, with sorts given
-//! as type variables. A model instantiates every sort with `bool` (a
-//! two-element domain) and every parameter with a closed value. The search is
-//! untrusted and fast. The certificate is not: the kernel proves `⊢ qθ` for
-//! every premise `q` the model must satisfy, and `⊢ ~Cθ` for a conclusion it
-//! must falsify. Those theorems are hypothesis-free and depend only on the
-//! postulate `EXCLUDED_MIDDLE` (ADR 0012).
+//! as type variables. A model instantiates every sort with a finite
+//! enumerated type `domN` (constructors `domN_0 … domN_(N-1)`, defined
+//! conservatively by `Logic::new_enum`) and every parameter with a closed
+//! value. The search is untrusted brute force over domain sizes `1 ..= max`.
+//! The certificate is not: the kernel proves `⊢ qθ` for every premise `q` the
+//! model must satisfy, and `⊢ ~Cθ` for a conclusion it must falsify. These
+//! theorems have no hypotheses. Their only possible postulate is
+//! `EXCLUDED_MIDDLE` (ADR 0012), used when a formula quantifies over `bool`.
 //!
 //! Why a certificate shows necessity: if `Γ ∖ {P} ⊢ C` were derivable, then
 //! instantiating it with θ and discharging every premise with its certificate
 //! would give `⊢ Cθ`, contradicting `⊢ ~Cθ` in a consistent logic.
 //!
-//! Limits: domain size 2 only, and parameters must have types built from
-//! sorts and `bool` with `->`. "No countermodel found" is bounded evidence, not
-//! a proof that a premise is unnecessary.
+//! Limits: every sort gets the same domain size. Parameters are individuals of
+//! a sort or `bool`, or predicates/relations (curried functions from sorts and
+//! `bool` to `bool`). Functions *into* a sort are not supported yet. "No
+//! countermodel found" is bounded evidence, not a proof that a premise is
+//! unnecessary, and is reported with the domain size searched.
 
 use canon_kernel::{Term, Thm, Type, View};
 use canon_logic::{Logic, LogicError};
@@ -45,6 +49,9 @@ type R<T> = Result<T, AuditError>;
 /// A model, certified by the kernel.
 #[derive(Clone, Debug)]
 pub struct Certificate {
+    /// Number of elements of the domain that every sort was instantiated with
+    /// (0 when the formulas have no sorts).
+    pub domain_size: usize,
     /// Each parameter and its value, in core notation.
     pub assignment: Vec<(String, String)>,
     /// `⊢ qθ` for every premise the model satisfies, in input order.
@@ -53,306 +60,61 @@ pub struct Certificate {
     pub negated_conclusion: Option<Thm>,
 }
 
+/// The result of a model search.
+#[derive(Clone, Debug)]
+pub enum Outcome {
+    Model(Certificate),
+    /// No model with at most `searched_up_to` elements. Bounded evidence only.
+    NoModel {
+        searched_up_to: usize,
+    },
+}
+
+impl Outcome {
+    pub fn model(self) -> Option<Certificate> {
+        match self {
+            Outcome::Model(c) => Some(c),
+            Outcome::NoModel { .. } => None,
+        }
+    }
+}
+
 /// The audit verdict for one premise of a claim.
 #[derive(Clone, Debug)]
 pub enum Necessity {
     /// A kernel-certified countermodel: the other premises hold and the claim fails.
     Needed(Certificate),
-    /// No countermodel with a two-element domain. Bounded evidence only.
-    NotShownNecessary,
+    /// No countermodel with at most `searched_up_to` elements. Bounded evidence only.
+    NotShownNecessary { searched_up_to: usize },
 }
 
-/// Search cap on the number of assignments tried.
+/// Search cap on the number of assignments tried per domain size.
 pub const MAX_ASSIGNMENTS: u64 = 1 << 22;
 
-// ---- untrusted fast evaluation over the two-element domain ----
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-enum Val {
-    B(bool),
-    /// A function on the domain: [value at F, value at T].
-    F(Box<[Val; 2]>),
+/// A certified model of all premises (a consistency witness), if one exists
+/// with at most `max_domain` elements.
+pub fn consistency(l: &mut Logic, premises: &[Term], max_domain: usize) -> R<Outcome> {
+    find(l, premises, None, max_domain)
 }
 
-fn values_of(ty: &Type) -> Option<Vec<Val>> {
-    if ty.is_bool() {
-        return Some(vec![Val::B(false), Val::B(true)]);
-    }
-    let (dom, cod) = ty.dest_fun()?;
-    if !dom.is_bool() {
-        return None;
-    }
-    let cs = values_of(cod)?;
-    let mut out = Vec::new();
-    for a in &cs {
-        for b in &cs {
-            out.push(Val::F(Box::new([a.clone(), b.clone()])));
-        }
-    }
-    Some(out)
-}
-
-fn apply(f: &Val, x: &Val) -> Option<Val> {
-    match (f, x) {
-        (Val::F(arr), Val::B(b)) => Some(arr[usize::from(*b)].clone()),
-        _ => None,
-    }
-}
-
-fn value(t: &Term, env: &mut Vec<(Term, Val)>) -> Option<Val> {
-    match t.view() {
-        View::Free(..) => env
-            .iter()
-            .rev()
-            .find(|(v, _)| v == t)
-            .map(|(_, x)| x.clone()),
-        View::Const(n, _) => match &**n {
-            "T" => Some(Val::B(true)),
-            "F" => Some(Val::B(false)),
-            _ => None,
-        },
-        View::Abs(_, ty) => {
-            if !ty.is_bool() {
-                return None;
-            }
-            let name = format!("#{}", env.len());
-            let (v, body) = t.dest_abs(&name)?.ok()?;
-            let mut at = |b: bool| {
-                env.push((v.clone(), Val::B(b)));
-                let r = value(&body, env);
-                env.pop();
-                r
-            };
-            Some(Val::F(Box::new([at(false)?, at(true)?])))
-        }
-        View::Comb(..) => {
-            let mut args = Vec::new();
-            let mut head = t;
-            while let Some((f, x)) = head.dest_comb() {
-                args.push(x);
-                head = f;
-            }
-            args.reverse();
-            if let View::Const(n, _) = head.view() {
-                let b = |x: &Term, env: &mut Vec<(Term, Val)>| match value(x, env)? {
-                    Val::B(b) => Some(b),
-                    Val::F(_) => None,
-                };
-                return match (&**n, args.as_slice()) {
-                    ("not", [a]) => Some(Val::B(!b(a, env)?)),
-                    ("and", [a, c]) => Some(Val::B(b(a, env)? && b(c, env)?)),
-                    ("or", [a, c]) => Some(Val::B(b(a, env)? || b(c, env)?)),
-                    ("imp", [a, c]) => Some(Val::B(!b(a, env)? || b(c, env)?)),
-                    ("=", [a, c]) => Some(Val::B(value(a, env)? == value(c, env)?)),
-                    (q @ ("forall" | "exists"), [p]) => match value(p, env)? {
-                        Val::F(arr) => {
-                            let (x, y) = (arr[0] == Val::B(true), arr[1] == Val::B(true));
-                            Some(Val::B(if q == "forall" { x && y } else { x || y }))
-                        }
-                        Val::B(_) => None,
-                    },
-                    _ => None,
-                };
-            }
-            let mut f = value(head, env)?;
-            for a in args {
-                f = apply(&f, &value(a, env)?)?;
-            }
-            Some(f)
-        }
-    }
-}
-
-// ---- building and certifying models ----
-
-/// Instantiate every type variable of `t` with `bool`.
-fn at_bool(l: &Logic, t: &Term) -> R<Term> {
-    let mut vars = BTreeSet::new();
-    t.tyvars(&mut vars);
-    let theta: Vec<(&str, Type)> = vars.iter().map(|v| (&**v, Type::bool())).collect();
-    let th = l.thy.inst_type(&theta, &l.thy.refl(t)?)?;
-    Ok(th.concl().dest_eq().expect("refl").0.clone())
-}
-
-/// A closed term denoting `v`: a function of `n` boolean arguments becomes
-/// `\x0 … x(n-1). ⋁ rows` in disjunctive normal form, with no redexes.
-fn term_of(l: &Logic, v: &Val) -> R<Term> {
-    fn rows(v: &Val, bits: &mut Vec<bool>, out: &mut Vec<Vec<bool>>, arity: &mut usize) {
-        match v {
-            Val::B(b) => {
-                *arity = bits.len();
-                if *b {
-                    out.push(bits.clone());
-                }
-            }
-            Val::F(arr) => {
-                for (bit, sub) in [(false, &arr[0]), (true, &arr[1])] {
-                    bits.push(bit);
-                    rows(sub, bits, out, arity);
-                    bits.pop();
-                }
-            }
-        }
-    }
-    let (mut table, mut arity) = (Vec::new(), 0);
-    rows(v, &mut Vec::new(), &mut table, &mut arity);
-    let xs: Vec<Term> = (0..arity)
-        .map(|i| Term::free(&format!("x{i}"), Type::bool()))
-        .collect::<Result<_, _>>()?;
-    let not = l.konst("not")?;
-    let mut body: Option<Term> = None;
-    for row in &table {
-        let mut conj: Option<Term> = None;
-        for (x, &bit) in xs.iter().zip(row) {
-            let lit = if bit { x.clone() } else { Term::comb(&not, x)? };
-            conj = Some(match conj {
-                None => lit,
-                Some(c) => l.mk_binop("and", &c, &lit)?,
-            });
-        }
-        let conj = match conj {
-            Some(c) => c,
-            None => l.konst("T")?,
-        };
-        body = Some(match body {
-            None => conj,
-            Some(b) => l.mk_binop("or", &b, &conj)?,
-        });
-    }
-    let mut t = match body {
-        Some(b) => b,
-        None => l.konst("F")?,
-    };
-    for x in xs.iter().rev() {
-        t = Term::abs(x, &t)?;
-    }
-    Ok(t)
-}
-
-/// Parameters (free variables) of the formulas, in a stable order.
-fn parameters(ts: &[Term]) -> R<Vec<Term>> {
-    let mut vs = BTreeSet::new();
-    for t in ts {
-        t.free_vars(&mut vs);
-    }
-    vs.into_iter()
-        .map(|(n, ty)| Ok(Term::free(&n, ty)?))
-        .collect()
-}
-
-/// Find an assignment satisfying `holds` and falsifying `fails`, then certify it.
-fn find(l: &Logic, holds: &[Term], fails: Option<&Term>) -> R<Option<Certificate>> {
-    let holds: Vec<Term> = holds.iter().map(|t| at_bool(l, t)).collect::<R<_>>()?;
-    let fails = fails.map(|t| at_bool(l, t)).transpose()?;
-    let mut all = holds.clone();
-    all.extend(fails.iter().cloned());
-    let params = parameters(&all)?;
-    let domains: Vec<Vec<Val>> = params
-        .iter()
-        .map(|p| {
-            values_of(p.ty()).ok_or_else(|| {
-                AuditError::Unsupported(format!(
-                    "parameter type {:?} is outside the finite audit",
-                    p.ty()
-                ))
-            })
-        })
-        .collect::<R<_>>()?;
-    let total: u64 = domains.iter().map(|d| d.len() as u64).product();
-    if total > MAX_ASSIGNMENTS {
-        return Err(AuditError::Unsupported(format!(
-            "{total} assignments exceed the search cap"
-        )));
-    }
-    let mut idx = vec![0usize; params.len()];
-    for _ in 0..total {
-        let mut env: Vec<(Term, Val)> = params
-            .iter()
-            .zip(&idx)
-            .zip(&domains)
-            .map(|((p, &i), d)| (p.clone(), d[i].clone()))
-            .collect();
-        let truth = |t: &Term, env: &mut Vec<(Term, Val)>| match value(t, env) {
-            Some(Val::B(b)) => Ok(b),
-            _ => Err(AuditError::Unsupported(format!(
-                "cannot evaluate {}",
-                l.print(t)
-            ))),
-        };
-        let mut ok = true;
-        for h in &holds {
-            if !truth(h, &mut env)? {
-                ok = false;
-                break;
-            }
-        }
-        if ok && let Some(c) = &fails {
-            ok = !truth(c, &mut env)?;
-        }
-        if ok {
-            return certify(l, &holds, fails.as_ref(), &params, &env).map(Some);
-        }
-        // Next assignment (odometer).
-        for (i, d) in idx.iter_mut().zip(&domains) {
-            *i += 1;
-            if *i < d.len() {
-                break;
-            }
-            *i = 0;
-        }
-    }
-    Ok(None)
-}
-
-fn certify(
-    l: &Logic,
-    holds: &[Term],
-    fails: Option<&Term>,
-    params: &[Term],
-    env: &[(Term, Val)],
-) -> R<Certificate> {
-    let theta: Vec<(Term, Term)> = params
-        .iter()
-        .zip(env)
-        .map(|(p, (_, v))| Ok((p.clone(), term_of(l, v)?)))
-        .collect::<R<_>>()?;
-    let inst = |t: &Term| -> R<Term> {
-        let th = l.thy.inst(&theta, &l.thy.refl(t)?)?;
-        Ok(th.concl().dest_eq().expect("refl").0.clone())
-    };
-    let premises = holds
-        .iter()
-        .map(|q| Ok(l.eqt_elim(&l.eval(&inst(q)?)?)?))
-        .collect::<R<Vec<Thm>>>()?;
-    let negated_conclusion = fails
-        .map(|c| Ok::<_, AuditError>(l.eqf_elim(&l.eval(&inst(c)?)?)?))
-        .transpose()?;
-    for th in premises.iter().chain(negated_conclusion.iter()) {
-        assert!(th.hyps().is_empty(), "certificates are hypothesis-free");
-    }
-    let assignment = theta
-        .iter()
-        .map(|(p, v)| (l.print(p), l.print(v)))
-        .collect();
-    Ok(Certificate {
-        assignment,
-        premises,
-        negated_conclusion,
-    })
-}
-
-/// A certified model of all premises (a consistency witness), if one exists over two elements.
-pub fn consistency(l: &Logic, premises: &[Term]) -> R<Option<Certificate>> {
-    find(l, premises, None)
-}
-
-/// A certified model of the premises where `conclusion` is false, if one exists over two elements.
-pub fn countermodel(l: &Logic, premises: &[Term], conclusion: &Term) -> R<Option<Certificate>> {
-    find(l, premises, Some(conclusion))
+/// A certified model of the premises where `conclusion` is false, if one
+/// exists with at most `max_domain` elements.
+pub fn countermodel(
+    l: &mut Logic,
+    premises: &[Term],
+    conclusion: &Term,
+    max_domain: usize,
+) -> R<Outcome> {
+    find(l, premises, Some(conclusion), max_domain)
 }
 
 /// For each premise, whether the claim needs it (a certified countermodel without it).
-pub fn necessity(l: &Logic, premises: &[Term], conclusion: &Term) -> R<Vec<Necessity>> {
+pub fn necessity(
+    l: &mut Logic,
+    premises: &[Term],
+    conclusion: &Term,
+    max_domain: usize,
+) -> R<Vec<Necessity>> {
     (0..premises.len())
         .map(|i| {
             let rest: Vec<Term> = premises
@@ -361,10 +123,400 @@ pub fn necessity(l: &Logic, premises: &[Term], conclusion: &Term) -> R<Vec<Neces
                 .filter(|(j, _)| *j != i)
                 .map(|(_, p)| p.clone())
                 .collect();
-            Ok(match countermodel(l, &rest, conclusion)? {
-                Some(c) => Necessity::Needed(c),
-                None => Necessity::NotShownNecessary,
+            Ok(match countermodel(l, &rest, conclusion, max_domain)? {
+                Outcome::Model(c) => Necessity::Needed(c),
+                Outcome::NoModel { searched_up_to } => {
+                    Necessity::NotShownNecessary { searched_up_to }
+                }
             })
         })
         .collect()
+}
+
+fn find(l: &mut Logic, holds: &[Term], fails: Option<&Term>, max_domain: usize) -> R<Outcome> {
+    let mut sorts = BTreeSet::new();
+    for t in holds.iter().chain(fails) {
+        t.tyvars(&mut sorts);
+    }
+    let sizes: Vec<usize> = if sorts.is_empty() {
+        vec![0]
+    } else {
+        (1..=max_domain).collect()
+    };
+    let mut searched_up_to = 0;
+    for d in sizes {
+        let dom = if d == 0 { None } else { Some(domain(l, d)?) };
+        let m = Model { l, dom };
+        match m.search(holds, fails)? {
+            Search::Found(c) => return Ok(Outcome::Model(c)),
+            Search::Exhausted => searched_up_to = d,
+            Search::TooLarge => break,
+        }
+    }
+    Ok(Outcome::NoModel { searched_up_to })
+}
+
+/// The enumerated type `domN` and its constructors, defined on first use.
+fn domain(l: &mut Logic, n: usize) -> R<(Type, Vec<Term>)> {
+    let name = format!("dom{n}");
+    let ty = Type::app(&name, Vec::new())?;
+    if l.enum_type(&ty).is_none() {
+        let ctors: Vec<String> = (0..n).map(|i| format!("{name}_{i}")).collect();
+        let refs: Vec<&str> = ctors.iter().map(String::as_str).collect();
+        l.new_enum(&name, &refs)?;
+    }
+    let ctors = l.enum_type(&ty).expect("just defined").ctors.clone();
+    Ok((ty, ctors))
+}
+
+// ---- untrusted fast evaluation ----
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Val {
+    B(bool),
+    /// The `i`-th element of the domain.
+    E(usize),
+    /// A function, by argument index (`F` = 0, `T` = 1; domain elements in order).
+    F(Vec<Val>),
+}
+
+impl Val {
+    fn index(&self) -> Option<usize> {
+        match self {
+            Val::B(b) => Some(usize::from(*b)),
+            Val::E(i) => Some(*i),
+            Val::F(_) => None,
+        }
+    }
+}
+
+enum Search {
+    Found(Certificate),
+    Exhausted,
+    TooLarge,
+}
+
+struct Model<'a> {
+    l: &'a Logic,
+    /// The domain type and its elements; `None` when there are no sorts.
+    dom: Option<(Type, Vec<Term>)>,
+}
+
+impl Model<'_> {
+    fn is_dom(&self, ty: &Type) -> bool {
+        self.dom.as_ref().is_some_and(|(d, _)| d == ty)
+    }
+
+    /// Values of a type that can be a function argument: `bool` or the domain.
+    fn arg_values(&self, ty: &Type) -> Option<Vec<Val>> {
+        if ty.is_bool() {
+            return Some(vec![Val::B(false), Val::B(true)]);
+        }
+        let (_, elems) = self.dom.as_ref().filter(|(d, _)| d == ty)?;
+        Some((0..elems.len()).map(Val::E).collect())
+    }
+
+    /// Number of values of a parameter type, saturating; `None` if unsupported.
+    fn count(&self, ty: &Type) -> Option<u64> {
+        if let Some(v) = self.arg_values(ty) {
+            return Some(v.len() as u64);
+        }
+        let (a, c) = ty.dest_fun()?;
+        if self.is_dom(c) {
+            return None; // functions into a sort: not yet certifiable
+        }
+        let n = self.arg_values(a)?.len() as u32;
+        Some(self.count(c)?.saturating_pow(n))
+    }
+
+    /// All values of a parameter type (call only after `count` is within the cap).
+    fn values_of(&self, ty: &Type) -> Vec<Val> {
+        if let Some(v) = self.arg_values(ty) {
+            return v;
+        }
+        let (a, c) = ty.dest_fun().expect("checked by count");
+        let n = self.arg_values(a).expect("checked by count").len();
+        let cs = self.values_of(c);
+        let mut tables: Vec<Vec<Val>> = vec![Vec::new()];
+        for _ in 0..n {
+            tables = tables
+                .into_iter()
+                .flat_map(|prefix| {
+                    cs.iter().map(move |v| {
+                        let mut row = prefix.clone();
+                        row.push(v.clone());
+                        row
+                    })
+                })
+                .collect();
+        }
+        tables.into_iter().map(Val::F).collect()
+    }
+
+    fn value(&self, t: &Term, env: &mut Vec<(Term, Val)>) -> Option<Val> {
+        match t.view() {
+            View::Free(..) => env
+                .iter()
+                .rev()
+                .find(|(v, _)| v == t)
+                .map(|(_, x)| x.clone()),
+            View::Const(n, _) => match &**n {
+                "T" => Some(Val::B(true)),
+                "F" => Some(Val::B(false)),
+                _ => {
+                    let (_, elems) = self.dom.as_ref()?;
+                    elems.iter().position(|c| c == t).map(Val::E)
+                }
+            },
+            View::Abs(_, ty) => {
+                let args = self.arg_values(ty)?;
+                let (v, body) = t.dest_abs(&format!("#{}", env.len()))?.ok()?;
+                let mut out = Vec::with_capacity(args.len());
+                for x in args {
+                    env.push((v.clone(), x));
+                    let r = self.value(&body, env);
+                    env.pop();
+                    out.push(r?);
+                }
+                Some(Val::F(out))
+            }
+            View::Comb(..) => {
+                let mut args = Vec::new();
+                let mut head = t;
+                while let Some((f, x)) = head.dest_comb() {
+                    args.push(x);
+                    head = f;
+                }
+                args.reverse();
+                if let View::Const(n, _) = head.view() {
+                    let b = |x: &Term, env: &mut Vec<(Term, Val)>| match self.value(x, env)? {
+                        Val::B(b) => Some(b),
+                        _ => None,
+                    };
+                    return match (&**n, args.as_slice()) {
+                        ("not", [a]) => Some(Val::B(!b(a, env)?)),
+                        ("and", [a, c]) => Some(Val::B(b(a, env)? && b(c, env)?)),
+                        ("or", [a, c]) => Some(Val::B(b(a, env)? || b(c, env)?)),
+                        ("imp", [a, c]) => Some(Val::B(!b(a, env)? || b(c, env)?)),
+                        ("=", [a, c]) => Some(Val::B(self.value(a, env)? == self.value(c, env)?)),
+                        (q @ ("forall" | "exists"), [p]) => match self.value(p, env)? {
+                            Val::F(vs) => {
+                                let mut hits = vs.iter().map(|v| *v == Val::B(true));
+                                Some(Val::B(if q == "forall" {
+                                    hits.all(|h| h)
+                                } else {
+                                    hits.any(|h| h)
+                                }))
+                            }
+                            _ => None,
+                        },
+                        _ => None,
+                    };
+                }
+                let mut f = self.value(head, env)?;
+                for a in args {
+                    let i = self.value(a, env)?.index()?;
+                    f = match f {
+                        Val::F(vs) => vs.get(i)?.clone(),
+                        _ => return None,
+                    };
+                }
+                Some(f)
+            }
+        }
+    }
+
+    /// Instantiate every type variable of `t` with the domain type.
+    fn instantiate(&self, t: &Term) -> R<Term> {
+        let Some((dom, _)) = &self.dom else {
+            return Ok(t.clone());
+        };
+        let mut vars = BTreeSet::new();
+        t.tyvars(&mut vars);
+        let theta: Vec<(&str, Type)> = vars.iter().map(|v| (&**v, dom.clone())).collect();
+        let th = self.l.thy.inst_type(&theta, &self.l.thy.refl(t)?)?;
+        Ok(th.concl().dest_eq().expect("refl").0.clone())
+    }
+
+    fn search(&self, holds: &[Term], fails: Option<&Term>) -> R<Search> {
+        let l = self.l;
+        let holds: Vec<Term> = holds
+            .iter()
+            .map(|t| self.instantiate(t))
+            .collect::<R<_>>()?;
+        let fails = fails.map(|t| self.instantiate(t)).transpose()?;
+        let mut vs = BTreeSet::new();
+        for t in holds.iter().chain(&fails) {
+            t.free_vars(&mut vs);
+        }
+        let params: Vec<Term> = vs
+            .into_iter()
+            .map(|(n, ty)| Term::free(&n, ty))
+            .collect::<Result<_, _>>()?;
+        let mut total: u64 = 1;
+        for p in &params {
+            let n = self.count(p.ty()).ok_or_else(|| {
+                AuditError::Unsupported(format!(
+                    "parameter {} has a type outside the finite audit",
+                    l.print(p)
+                ))
+            })?;
+            total = total.saturating_mul(n);
+        }
+        if total > MAX_ASSIGNMENTS {
+            return Ok(Search::TooLarge);
+        }
+        let domains: Vec<Vec<Val>> = params.iter().map(|p| self.values_of(p.ty())).collect();
+        let mut idx = vec![0usize; params.len()];
+        let truth = |t: &Term, env: &mut Vec<(Term, Val)>| match self.value(t, env) {
+            Some(Val::B(b)) => Ok(b),
+            _ => Err(AuditError::Unsupported(format!(
+                "cannot evaluate {}",
+                l.print(t)
+            ))),
+        };
+        for _ in 0..total {
+            let mut env: Vec<(Term, Val)> = params
+                .iter()
+                .zip(&idx)
+                .zip(&domains)
+                .map(|((p, &i), d)| (p.clone(), d[i].clone()))
+                .collect();
+            let mut ok = true;
+            for h in &holds {
+                if !truth(h, &mut env)? {
+                    ok = false;
+                    break;
+                }
+            }
+            if ok && let Some(c) = &fails {
+                ok = !truth(c, &mut env)?;
+            }
+            if ok {
+                return Ok(Search::Found(self.certify(
+                    &holds,
+                    fails.as_ref(),
+                    &params,
+                    &env,
+                )?));
+            }
+            // Next assignment (odometer).
+            for (i, d) in idx.iter_mut().zip(&domains) {
+                *i += 1;
+                if *i < d.len() {
+                    break;
+                }
+                *i = 0;
+            }
+        }
+        Ok(Search::Exhausted)
+    }
+
+    /// A closed term denoting `v` at type `ty`. A predicate becomes
+    /// `\x0 … x(n-1). ⋁ rows` (its truth table in disjunctive normal form), with no redexes.
+    fn term_of(&self, v: &Val, ty: &Type) -> R<Term> {
+        let l = self.l;
+        let elems = || &self.dom.as_ref().expect("domain values need a domain").1;
+        match v {
+            Val::B(b) => return Ok(l.konst(if *b { "T" } else { "F" })?),
+            Val::E(i) => return Ok(elems()[*i].clone()),
+            Val::F(_) => {}
+        }
+        fn rows(v: &Val, path: &mut Vec<usize>, out: &mut Vec<Vec<usize>>) {
+            match v {
+                Val::B(true) => out.push(path.clone()),
+                Val::B(false) | Val::E(_) => {}
+                Val::F(vs) => {
+                    for (i, sub) in vs.iter().enumerate() {
+                        path.push(i);
+                        rows(sub, path, out);
+                        path.pop();
+                    }
+                }
+            }
+        }
+        let mut table = Vec::new();
+        rows(v, &mut Vec::new(), &mut table);
+        let mut xs = Vec::new();
+        let mut cur = ty;
+        while let Some((a, c)) = cur.dest_fun() {
+            xs.push(Term::free(&format!("x{}", xs.len()), a.clone())?);
+            cur = c;
+        }
+        let not = l.konst("not")?;
+        let literal = |x: &Term, i: usize| -> R<Term> {
+            Ok(if x.ty().is_bool() {
+                if i == 1 {
+                    x.clone()
+                } else {
+                    Term::comb(&not, x)?
+                }
+            } else {
+                Term::mk_eq(x, &elems()[i])?
+            })
+        };
+        let mut body: Option<Term> = None;
+        for row in &table {
+            let mut conj: Option<Term> = None;
+            for (x, &i) in xs.iter().zip(row) {
+                let lit = literal(x, i)?;
+                conj = Some(match conj {
+                    None => lit,
+                    Some(c) => l.mk_binop("and", &c, &lit)?,
+                });
+            }
+            let conj = conj.expect("a function has at least one argument");
+            body = Some(match body {
+                None => conj,
+                Some(b) => l.mk_binop("or", &b, &conj)?,
+            });
+        }
+        let mut t = match body {
+            Some(b) => b,
+            None => l.konst("F")?,
+        };
+        for x in xs.iter().rev() {
+            t = Term::abs(x, &t)?;
+        }
+        Ok(t)
+    }
+
+    fn certify(
+        &self,
+        holds: &[Term],
+        fails: Option<&Term>,
+        params: &[Term],
+        env: &[(Term, Val)],
+    ) -> R<Certificate> {
+        let l = self.l;
+        let theta: Vec<(Term, Term)> = params
+            .iter()
+            .zip(env)
+            .map(|(p, (_, v))| Ok((p.clone(), self.term_of(v, p.ty())?)))
+            .collect::<R<_>>()?;
+        let inst = |t: &Term| -> R<Term> {
+            let th = l.thy.inst(&theta, &l.thy.refl(t)?)?;
+            Ok(th.concl().dest_eq().expect("refl").0.clone())
+        };
+        let premises = holds
+            .iter()
+            .map(|q| Ok(l.eqt_elim(&l.eval(&inst(q)?)?)?))
+            .collect::<R<Vec<Thm>>>()?;
+        let negated_conclusion = fails
+            .map(|c| Ok::<_, AuditError>(l.eqf_elim(&l.eval(&inst(c)?)?)?))
+            .transpose()?;
+        for th in premises.iter().chain(negated_conclusion.iter()) {
+            assert!(th.hyps().is_empty(), "certificates are hypothesis-free");
+        }
+        let assignment = theta
+            .iter()
+            .map(|(p, v)| (l.print(p), l.print(v)))
+            .collect();
+        Ok(Certificate {
+            domain_size: self.dom.as_ref().map_or(0, |(_, e)| e.len()),
+            assignment,
+            premises,
+            negated_conclusion,
+        })
+    }
 }

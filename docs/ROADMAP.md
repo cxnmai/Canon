@@ -4,7 +4,7 @@ This is the single source of truth for "what next". Milestones run in order unle
 
 ## Current focus
 
-**M2/M3: core library and assumption audit.** M1 is done (except the OpenTheory trace). Kernel-certified countermodels and consistency witnesses over two-element domains work (`canon-audit`). Next tasks: finite enumerated types (M2 definitional packages), so that domains can be larger than 2; then the premise report and `canon check` CLI.
+**M2/M3: core library and assumption audit.** M1 is done (except the OpenTheory trace). Kernel-certified countermodels and consistency witnesses over finite domains of any size work (`canon-audit`). Next tasks: functions into sorts in models (needs a conditional on enumerated types), the premise report, and the `canon check` CLI.
 
 **Parallel tracks:**
 - **T (theory):** original formal results, prototyped in `crates/lab`. T1 and T2 are done. Next: T2b, then T3.
@@ -81,15 +81,16 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Classical logic as the tracked postulate `EXCLUDED_MIDDLE` (ADR 0012, `Logic::new_classical`): `excluded_middle`, `ccontr`, `bool_cases`, `eqf_intro`/`eqf_elim`. Every result that needs classical logic reports it; intuitionistic results report nothing.
 - [ ] `ETA_AX`, `SELECT_AX` (with the `@` constant) and `INFINITY_AX`, each added only when a proof first needs it (ADR 0012)
 - [ ] Untrusted automation that produces kernel proofs: rewriting, a tautology checker, a first-order search for small goals
-- [ ] Definitional packages: finite enumerated types and records (needed for `Maxim`); naturals only if needed
+- [x] Finite enumerated types (`Logic::new_enum`): defined through `new_basic_type_definition` (no postulate); exhaustiveness `cases`, distinctness `distinct`, quantifiers and `=` over them in `eval`
+- [ ] Definitional packages: records (needed for `Maxim`); naturals only if needed
 - [ ] `crates/cli`: `canon check <file>.cn` prints each theorem with its premises
 
 ## M3. Assumption audit, consistency witnesses & countermodels: ADR 0006
 
 - [ ] Premise report per claim (labels + statements); `definitions_used` reported separately
 - [x] Decision procedure for closed boolean formulas (`Logic::eval`: `⊢ φ = T` or `⊢ φ = F` for T, F, ~, /\, \/, ==>, boolean =, quantifiers over bool, beta-redexes); 300 random formulas checked against direct evaluation
-- [ ] Extend the evaluator to enumerated types once the definitional package exists (domains larger than 2)
-- [x] Countermodel certification (`crates/audit`, `canon-audit`): sorts are instantiated with `bool` (domain size 2), parameters with closed truth-table terms. The kernel proves every premise instance and the negated conclusion, with no hypotheses and only `EXCLUDED_MIDDLE`. Search is brute force, capped at 2^22 assignments.
+- [x] Evaluator over enumerated types: `=` and `!`/`?` over any finite type; quantifiers over enums need no postulate
+- [x] Countermodel certification (`crates/audit`, `canon-audit`): sorts are instantiated with enumerated domains `dom1`, `dom2`, … (smallest first), parameters with closed truth-table terms. The kernel proves every premise instance and the negated conclusion, with no hypotheses (`EXCLUDED_MIDDLE` only if a formula quantifies over bool). Search is brute force, capped at 2^22 assignments per size. Not yet: functions into a sort.
 - [ ] SAT-backed finite model finder behind a `SatBackend` trait (default `cadical`) that proposes instantiations
 - [x] Consistency witnesses (`canon_audit::consistency`), certified the same way. Making them *mandatory* for named premise sets waits for the CLI (M2 `canon check`).
 - [x] Per-premise necessity (`canon_audit::necessity`): "needed" with a certified countermodel, or "not shown necessary" (bounded evidence)
