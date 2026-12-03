@@ -1,0 +1,600 @@
+//! Defeasible layer v1 (ADR 0015): flat ABA over kernel theorems, grounded semantics.
+//!
+//! Every attackable item `a` gets a fresh boolean assumption atom, the free
+//! variable `ok·<label>`. Gates (strict clauses):
+//! - premise or objection `P`: `ok·a ==> P`;
+//! - rule `φ`: `ok·a ==> φ` (leading `!x.` floated out: `!x. ok·a ==> φ'`,
+//!   equivalent, and the shape the prover instantiates);
+//! - exception `unless R: E`: `E ==> ~ ok·R`;
+//! - background statements are axioms.
+//!
+//! An argument is a kernel theorem `strict ∪ S ⊢ φ`, `S` a set of `ok` atoms,
+//! minimal in `S`. The proof's hypotheses are therefore the strict statements it
+//! used (background, gates, exception clauses, verbatim) plus the `ok·` atoms
+//! of `S`; gates are not discharged. Only the labelling is untrusted.
+
+use canon_audit::Outcome;
+use canon_kernel::{Term, Thm, Type, View};
+use canon_logic::Logic;
+use std::collections::{BTreeSet, VecDeque};
+use std::fmt::Write as _;
+
+/// Prover calls allowed per target when enumerating arguments.
+pub const MAX_ARGUMENT_CALLS: usize = 32;
+
+/// Prefix of the assumption atom of an item.
+pub const ATOM_PREFIX: &str = "ok·";
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Kind {
+    Premise,
+    Objection,
+    Rule,
+}
+
+impl Kind {
+    fn name(self) -> &'static str {
+        match self {
+            Kind::Premise => "premise",
+            Kind::Objection => "objection",
+            Kind::Rule => "rule",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Item {
+    pub label: String,
+    pub kind: Kind,
+    pub statement: Term,
+}
+
+#[derive(Clone, Debug)]
+pub struct Exception {
+    pub label: String,
+    /// Label of a `Kind::Rule` item.
+    pub rule: String,
+    pub statement: Term,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Theory {
+    pub background: Vec<(String, Term)>,
+    pub items: Vec<Item>,
+    pub exceptions: Vec<Exception>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Status {
+    In,
+    Out,
+    Undec,
+}
+
+impl Status {
+    fn name(self) -> &'static str {
+        match self {
+            Status::In => "IN",
+            Status::Out => "OUT",
+            Status::Undec => "UNDEC",
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct Argument {
+    /// For a claim argument, the claim. For an attack (`against` is `Some`),
+    /// the proved formula `~ ok·<against>`; renderers should use `against`.
+    pub conclusion: Term,
+    /// Label of the attacked item, for an attack.
+    pub against: Option<String>,
+    /// Labels of attackable items it rests on, in declaration order.
+    pub uses: Vec<String>,
+    /// Background labels the proof used.
+    pub background: Vec<String>,
+    /// Exception labels the proof used (undercutters).
+    pub exceptions: Vec<String>,
+    /// `strict ∪ {ok· atoms of uses} ⊢ conclusion`. Hypotheses: the strict
+    /// statements used (background, gates `ok·a ==> P`, exception clauses
+    /// `E ==> ~ ok·R`) and the `ok·` atoms of `uses`; gates are not discharged.
+    pub proof: Thm,
+    pub status: Status,
+}
+
+#[derive(Clone, Debug)]
+pub struct Assessment {
+    pub status: Status,
+    pub arguments: Vec<Argument>,
+    pub for_claim: Vec<usize>,
+    /// `(attacker, attacked)`, sorted.
+    pub attacks: Vec<(usize, usize)>,
+    pub standing_exceptions: Vec<String>,
+    /// Exceptions of rules used by IN claim arguments that the accepted
+    /// material refutes, with the item and background labels the refutation uses.
+    pub answered_exceptions: Vec<(String, Vec<String>)>,
+    pub truncated: bool,
+    /// Every item label with its kind, in declaration order (for reports).
+    pub kinds: Vec<(String, Kind)>,
+    /// Every exception label with its rule label, in declaration order.
+    pub exception_rules: Vec<(String, String)>,
+}
+
+#[derive(Debug)]
+pub enum ArgueError {
+    InconsistentBackground(Vec<String>),
+    UnknownRule { exception: String, rule: String },
+    Audit(String),
+    Logic(String),
+}
+
+fn logic_err<E: std::fmt::Debug>(e: E) -> ArgueError {
+    ArgueError::Logic(format!("{e:?}"))
+}
+
+/// `ok ==> φ`, with leading universal quantifiers floated out
+/// (`!x. ok ==> φ'`), which is equivalent and is the shape the prover
+/// instantiates (it does not look under connectives).
+fn gate(l: &Logic, ok: &Term, stmt: &Term) -> Result<Term, ArgueError> {
+    if let Some((f, lam)) = stmt.dest_comb()
+        && matches!(f.view(), View::Const(n, _) if &**n == "forall")
+        && let View::Abs(hint, _) = lam.view()
+    {
+        let (v, body) = lam
+            .dest_abs(&format!("{hint}·"))
+            .expect("abstraction")
+            .map_err(logic_err)?;
+        let inner = gate(l, ok, &body)?;
+        let lam = Term::abs(&v, &inner).map_err(logic_err)?;
+        return Term::comb(f, &lam).map_err(logic_err);
+    }
+    l.mk_binop("imp", ok, stmt).map_err(logic_err)
+}
+
+struct Node {
+    conclusion: Term,
+    against: Option<usize>,
+    s: BTreeSet<usize>,
+    proof: Thm,
+}
+
+/// Minimal-in-`S` arguments for `goal`: Reiter's hitting-set tree over the
+/// `ok` atoms, `strict` always included. Complete relative to the prover
+/// within `MAX_ARGUMENT_CALLS` calls (`truncated` is set if that stops it).
+fn arguments_for(
+    l: &Logic,
+    strict: &[Term],
+    atoms: &[Term],
+    goal: &Term,
+    undercutters: &[(usize, Term)],
+    truncated: &mut bool,
+) -> Result<Vec<(BTreeSet<usize>, Thm)>, ArgueError> {
+    let mut found: Vec<(BTreeSet<usize>, Thm)> = Vec::new();
+    let mut queue: VecDeque<BTreeSet<usize>> = VecDeque::from([BTreeSet::new()]);
+    let mut seen: BTreeSet<BTreeSet<usize>> = BTreeSet::new();
+    let mut calls = 0;
+    while let Some(removed) = queue.pop_front() {
+        let support = match found.iter().find(|(s, _)| s.is_disjoint(&removed)) {
+            Some((s, _)) => s.clone(),
+            None => {
+                if calls == MAX_ARGUMENT_CALLS {
+                    *truncated = true;
+                    break;
+                }
+                calls += 1;
+                let kept: Vec<usize> = (0..atoms.len()).filter(|i| !removed.contains(i)).collect();
+                let mut premises = strict.to_vec();
+                premises.extend(kept.iter().map(|&i| atoms[i].clone()));
+                let Some(th) = l.prove(&premises, goal).map_err(logic_err)? else {
+                    continue;
+                };
+                let s: BTreeSet<usize> = kept
+                    .into_iter()
+                    .filter(|&i| th.hyps().contains(&atoms[i]))
+                    .collect();
+                found.push((s.clone(), th));
+                s
+            }
+        };
+        for &p in &support {
+            let mut next = removed.clone();
+            next.insert(p);
+            if seen.insert(next.clone()) {
+                queue.push_back(next);
+            }
+        }
+    }
+    // An exception is a one-way undercutter: an argument that assumes `ok·R`
+    // and also uses a clause `E ==> ~ ok·R` has contraposed it (`ok·R ⊢ ~E`,
+    // or is inconsistent). Such arguments are tree-search scaffolding only.
+    found.retain(|(s, th)| {
+        !undercutters
+            .iter()
+            .any(|(r, clause)| s.contains(r) && th.hyps().contains(clause))
+    });
+    Ok(found)
+}
+
+/// Assess `claim` against the theory under grounded semantics (ADR 0015).
+pub fn assess(
+    l: &mut Logic,
+    th: &Theory,
+    claim: &Term,
+    max_domain: usize,
+) -> Result<Assessment, ArgueError> {
+    for ex in &th.exceptions {
+        if !th
+            .items
+            .iter()
+            .any(|i| i.kind == Kind::Rule && i.label == ex.rule)
+        {
+            return Err(ArgueError::UnknownRule {
+                exception: ex.label.clone(),
+                rule: ex.rule.clone(),
+            });
+        }
+    }
+    let mut labels = BTreeSet::new();
+    for it in &th.items {
+        if !labels.insert(&it.label) {
+            return Err(ArgueError::Logic(format!("duplicate label {}", it.label)));
+        }
+    }
+
+    // Background must be consistent.
+    let bg: Vec<Term> = th.background.iter().map(|(_, t)| t.clone()).collect();
+    if !bg.is_empty() {
+        match canon_audit::consistency(l, &bg, max_domain)
+            .map_err(|e| ArgueError::Audit(format!("{e:?}")))?
+        {
+            Outcome::Model(_) => {}
+            Outcome::NoModel { .. } => {
+                let f = l.parse("F").map_err(logic_err)?;
+                let core = match l.prove(&bg, &f).map_err(logic_err)? {
+                    Some(p) => th
+                        .background
+                        .iter()
+                        .filter(|(_, t)| p.hyps().contains(t))
+                        .map(|(n, _)| n.clone())
+                        .collect(),
+                    None => th.background.iter().map(|(n, _)| n.clone()).collect(),
+                };
+                return Err(ArgueError::InconsistentBackground(core));
+            }
+        }
+    }
+
+    // Encoding.
+    let l: &Logic = l;
+    let not = l.konst("not").map_err(logic_err)?;
+    let neg = |t: &Term| Term::comb(&not, t).map_err(logic_err);
+    let atoms: Vec<Term> = th
+        .items
+        .iter()
+        .map(|i| Term::free(&format!("{ATOM_PREFIX}{}", i.label), Type::bool()).map_err(logic_err))
+        .collect::<Result<_, _>>()?;
+    let mut strict = bg.clone();
+    for (i, it) in th.items.iter().enumerate() {
+        strict.push(gate(l, &atoms[i], &it.statement)?);
+    }
+    let mut ex_clauses = Vec::new();
+    let mut undercutters = Vec::new();
+    for ex in &th.exceptions {
+        let r = th
+            .items
+            .iter()
+            .position(|i| i.label == ex.rule)
+            .expect("checked");
+        let clause = l
+            .mk_binop("imp", &ex.statement, &neg(&atoms[r])?)
+            .map_err(logic_err)?;
+        strict.push(clause.clone());
+        undercutters.push((r, clause.clone()));
+        ex_clauses.push(clause);
+    }
+
+    let mut truncated = false;
+    let mut nodes: Vec<Node> = Vec::new();
+    for (s, proof) in arguments_for(l, &strict, &atoms, claim, &undercutters, &mut truncated)? {
+        nodes.push(Node {
+            conclusion: claim.clone(),
+            against: None,
+            s,
+            proof,
+        });
+    }
+    let n_claim = nodes.len();
+    let mut todo: VecDeque<usize> = VecDeque::new();
+    for n in &nodes {
+        todo.extend(n.s.iter().copied());
+    }
+    // Every item gets its attackers, so "undefeated" is known for all of them.
+    todo.extend(0..th.items.len());
+    let mut processed = BTreeSet::new();
+    while let Some(a) = todo.pop_front() {
+        if !processed.insert(a) {
+            continue;
+        }
+        let goal = neg(&atoms[a])?;
+        for (s, proof) in arguments_for(l, &strict, &atoms, &goal, &undercutters, &mut truncated)? {
+            todo.extend(s.iter().copied());
+            nodes.push(Node {
+                conclusion: goal.clone(),
+                against: Some(a),
+                s,
+                proof,
+            });
+        }
+    }
+
+    // Attacks and grounded labelling.
+    let mut attacks = Vec::new();
+    for (x, nx) in nodes.iter().enumerate() {
+        if let Some(a) = nx.against {
+            for (y, ny) in nodes.iter().enumerate() {
+                if ny.s.contains(&a) {
+                    attacks.push((x, y));
+                }
+            }
+        }
+    }
+    let mut status = vec![Status::Undec; nodes.len()];
+    loop {
+        let mut changed = false;
+        for y in 0..nodes.len() {
+            if status[y] != Status::Undec {
+                continue;
+            }
+            let atk = attacks.iter().filter(|e| e.1 == y).map(|e| status[e.0]);
+            let (mut any_in, mut all_out) = (false, true);
+            for s in atk {
+                any_in |= s == Status::In;
+                all_out &= s == Status::Out;
+            }
+            let new = if any_in {
+                Status::Out
+            } else if all_out {
+                Status::In
+            } else {
+                continue;
+            };
+            status[y] = new;
+            changed = true;
+        }
+        if !changed {
+            break;
+        }
+    }
+    let claim_status = if (0..n_claim).any(|i| status[i] == Status::In) {
+        Status::In
+    } else if (0..n_claim).all(|i| status[i] == Status::Out) {
+        Status::Out
+    } else {
+        Status::Undec
+    };
+
+    // Standing exceptions: for rules used by IN claim arguments.
+    let in_claim: Vec<usize> = (0..n_claim).filter(|&i| status[i] == Status::In).collect();
+    // Items no IN or UNDEC argument attacks are accepted (grounded).
+    let accepted: Vec<usize> = (0..th.items.len())
+        .filter(|&r| {
+            nodes
+                .iter()
+                .zip(&status)
+                .all(|(n, &st)| n.against != Some(r) || st == Status::Out)
+        })
+        .collect();
+    let mut standing = Vec::new();
+    let mut answered = Vec::new();
+    for (r, it) in th.items.iter().enumerate() {
+        if it.kind != Kind::Rule || !in_claim.iter().any(|&i| nodes[i].s.contains(&r)) {
+            continue;
+        }
+        let mut premises = strict.clone();
+        premises.extend(
+            accepted
+                .iter()
+                .filter(|&&a| a != r)
+                .map(|&a| atoms[a].clone()),
+        );
+        for ex in th.exceptions.iter().filter(|e| e.rule == it.label) {
+            if l.prove(&premises, &ex.statement)
+                .map_err(logic_err)?
+                .is_some()
+            {
+                continue;
+            }
+            match l
+                .prove(&premises, &neg(&ex.statement)?)
+                .map_err(logic_err)?
+            {
+                Some(p) => {
+                    let mut used: Vec<String> = th
+                        .items
+                        .iter()
+                        .zip(&atoms)
+                        .filter(|(_, at)| p.hyps().contains(at))
+                        .map(|(i, _)| i.label.clone())
+                        .collect();
+                    used.extend(
+                        th.background
+                            .iter()
+                            .filter(|(_, t)| p.hyps().contains(t))
+                            .map(|(n, _)| n.clone()),
+                    );
+                    answered.push((ex.label.clone(), used));
+                }
+                None => standing.push(ex.label.clone()),
+            }
+        }
+    }
+
+    let label_of = |s: &BTreeSet<usize>| -> Vec<String> {
+        s.iter().map(|&i| th.items[i].label.clone()).collect()
+    };
+    let arguments = nodes
+        .iter()
+        .zip(&status)
+        .map(|(n, &status)| Argument {
+            conclusion: n.conclusion.clone(),
+            against: n.against.map(|a| th.items[a].label.clone()),
+            uses: label_of(&n.s),
+            background: th
+                .background
+                .iter()
+                .filter(|(_, t)| n.proof.hyps().contains(t))
+                .map(|(b, _)| b.clone())
+                .collect(),
+            exceptions: th
+                .exceptions
+                .iter()
+                .zip(&ex_clauses)
+                .filter(|(_, c)| n.proof.hyps().contains(c))
+                .map(|(e, _)| e.label.clone())
+                .collect(),
+            proof: n.proof.clone(),
+            status,
+        })
+        .collect();
+    Ok(Assessment {
+        status: claim_status,
+        arguments,
+        for_claim: (0..n_claim).collect(),
+        attacks,
+        standing_exceptions: standing,
+        answered_exceptions: answered,
+        truncated,
+        kinds: th.items.iter().map(|i| (i.label.clone(), i.kind)).collect(),
+        exception_rules: th
+            .exceptions
+            .iter()
+            .map(|e| (e.label.clone(), e.rule.clone()))
+            .collect(),
+    })
+}
+
+/// Plain-text, deterministic report of an assessment.
+pub fn explain(l: &Logic, a: &Assessment) -> String {
+    let _ = l;
+    let kind = |label: &str| {
+        a.kinds
+            .iter()
+            .find(|(n, _)| n == label)
+            .map_or("item", |(_, k)| k.name())
+    };
+    let uses = |arg: &Argument| {
+        if arg.uses.is_empty() {
+            "uses nothing attackable".to_string()
+        } else {
+            let v: Vec<String> = arg
+                .uses
+                .iter()
+                .map(|u| format!("{u} ({})", kind(u)))
+                .collect();
+            format!("uses {}", v.join(", "))
+        }
+    };
+    let bg = |arg: &Argument| {
+        if arg.background.is_empty() {
+            "none".to_string()
+        } else {
+            arg.background.join(", ")
+        }
+    };
+    let verdict = match a.status {
+        Status::In => "Accepted",
+        Status::Out => "Rejected",
+        Status::Undec => "Undecided",
+    };
+    let mut out = format!(
+        "{verdict} (grounded semantics; no preferences; strict steps kernel-checked, defeasible rules and premises are declared data).\n"
+    );
+    if a.for_claim.is_empty() {
+        out.push_str("No argument for the claim was found.\n");
+    }
+    let mut shown = BTreeSet::new();
+    for &i in &a.for_claim {
+        let arg = &a.arguments[i];
+        let _ = write!(
+            out,
+            "Argument A{} for the claim [{}]: {}; background: {}",
+            i + 1,
+            arg.status.name(),
+            uses(arg),
+            bg(arg)
+        );
+        out.push_str(".\n");
+        shown.insert(i);
+        attackers(a, i, 1, &mut shown, &mut out, &kind, &uses, &bg);
+    }
+    if !a.standing_exceptions.is_empty() {
+        let v: Vec<String> = a
+            .standing_exceptions
+            .iter()
+            .map(|e| match a.exception_rules.iter().find(|(n, _)| n == e) {
+                Some((_, r)) => format!("{r}: {e}"),
+                None => e.clone(),
+            })
+            .collect();
+        let _ = writeln!(
+            out,
+            "Standing exceptions (not ruled out by anything stated; presumed absent): {}.",
+            v.join("; ")
+        );
+    }
+    if !a.answered_exceptions.is_empty() {
+        let v: Vec<String> = a
+            .answered_exceptions
+            .iter()
+            .map(|(e, by)| {
+                if by.is_empty() {
+                    format!("{e} by background alone")
+                } else {
+                    format!("{e} by {}", by.join(", "))
+                }
+            })
+            .collect();
+        let _ = writeln!(out, "Exceptions answered: {}.", v.join("; "));
+    }
+    if a.truncated {
+        out.push_str(
+            "The argument search hit its budget; the list of arguments may be incomplete.\n",
+        );
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+fn attackers(
+    a: &Assessment,
+    target: usize,
+    depth: usize,
+    shown: &mut BTreeSet<usize>,
+    out: &mut String,
+    kind: &dyn Fn(&str) -> &'static str,
+    uses: &dyn Fn(&Argument) -> String,
+    bg: &dyn Fn(&Argument) -> String,
+) {
+    let indent = "  ".repeat(depth);
+    for &(x, _) in a.attacks.iter().filter(|e| e.1 == target) {
+        let arg = &a.arguments[x];
+        let against = arg.against.as_deref().unwrap_or("");
+        let _ = write!(
+            out,
+            "{indent}Attacked by A{} [{}]: {}; background: {}",
+            x + 1,
+            arg.status.name(),
+            uses(arg),
+            bg(arg)
+        );
+        if !arg.exceptions.is_empty() {
+            let _ = write!(out, "; exceptions: {}", arg.exceptions.join(", "));
+        }
+        let _ = write!(out, "; against {} {against}", kind(against));
+        if shown.insert(x) {
+            out.push_str(".\n");
+            attackers(a, x, depth + 1, shown, out, kind, uses, bg);
+        } else {
+            out.push_str(" (shown above).\n");
+        }
+    }
+}

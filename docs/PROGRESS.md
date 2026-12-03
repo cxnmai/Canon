@@ -386,3 +386,19 @@ Template:
     - CLI test `background_premises_are_granted_and_marked`, corpus `e10-snow-background.cn`, showcase §8c.
 - **Evidence:** `x13/score.py` output in `docs/experiments/X13-contested-bridges.md`. The X13 packets reproduce exactly after the CLI change (`bridges.tsv` diff empty). `bash scripts/ci.sh` passes.
 - **Next (resume here):** a defeasible/strength layer, ROADMAP M10 (argumentation) and probability coherence. This is how Canon could distinguish Snow's strong inductive step from Inhofe's weak one. Before building, survey existing structured-argumentation tooling (ASPIC+, Carneades) for a certified strict core.
+
+## 2026-12-04: Defeasible layer v1 (ADR 0015): rules, exceptions, objections, grounded semantics
+- **Who:** omp agent (claude-opus-5-5); subagents ArgueEngine (`crates/argue`), SchemeScout (research 11)
+- **Why:** X13b showed that good real arguments are defeasible. A deductive checker cannot tell Snow's strong inductive step from Inhofe's weak one; critical questions can.
+- **Did:**
+  - **ADR 0015.** Flat ABA over kernel theorems:
+    - every attackable item is gated by an assumption atom `ok(a)`;
+    - exceptions are strict undercutters `E ==> ~ok(R)`;
+    - rebuttal and undermining come from classical contraposition;
+    - every argument and every attack edge is a kernel theorem;
+    - semantics are grounded, with no preferences yet.
+  - **`crates/argue`** (untrusted): `assess`, `explain`, standing exceptions and exceptions answered by stated material. 9 tests: Tweety, Nixon (undecided), reinstatement, strict entailment, inconsistent background, unknown rule, Snow vs Inhofe, premise answers exception.
+  - **`canon check`:** `rule`, `unless`, `objection`, `defend` (expects accepted), `assess`. Deductive goals ignore defeasible material; a test checks this isolation. Corpus `e11-snow-inhofe-defeasible.cn`: Snow accepted ("Exceptions answered: Comparison#1 by Comparable, Mixing"), Inhofe rejected (the exception is proved from background `OneCity`).
+  - **Research 11:** sourced critical-question lists. Walton, Reed & Macagno's text was verified for 3 schemes; Song et al. (2014) for the sample, causal and policy categories; Hample & Dai for generalization. The rest are marked unverified.
+- **Evidence:** `bash scripts/ci.sh` passes; `cargo test -p canon-argue` 9/9; CLI tests 7/7.
+- **Next:** a scheme library from research 11 (sourced CQs only), then X14: blind defeasible formalization of the X12 arguments with that library, scored against the critics.

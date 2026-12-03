@@ -1,0 +1,49 @@
+# 0015. Defeasible layer v1: flat ABA over kernel theorems, grounded semantics
+
+- Status: Accepted
+- Date: 2026-12-04
+
+## Context
+X13 and X13b showed that most good real arguments are defeasible. Snow's natural experiment is a strong inductive argument whose deductive step a careful reader rightly contests ("does not logically exclude other differences"). No filter over deductive bridges can tell it apart from Inhofe's snowball. The raters' reasons were critical questions in Walton's sense:
+- are the groups otherwise comparable?
+- is the sample representative?
+
+ADR 0004 reserved a defeasible layer (L3) outside the kernel. Research 04 recommends:
+- ASPIC+-style structure with strict inferences as kernel theorems;
+- attacks computed, never stipulated;
+- grounded semantics by default;
+- reasoning over assumptions, not enumerated arguments (Lehtonen et al.);
+- critical questions as exceptions (Carneades).
+
+## Decision
+1. **Encoding (flat ABA).** Every attackable item `a` gets a fresh boolean assumption atom `ok(a)`:
+   - an ordinary **premise** or **objection** `P` becomes the strict gate `ok(a) ==> P`;
+   - a defeasible **rule** `R: φ` (typically `!x. A x ==> C x`) becomes the strict gate `ok(R) ==> φ`;
+   - an **exception** `unless R: E` becomes the strict, unattackable clause `E ==> ~ok(R)` (an undercutter);
+   - **background** statements (ADR: X13) are axioms: strict and unattackable.
+
+   Rebuttal and undermining need no extra clauses. In classical logic an argument for `~C c` from `A c` contraposes through the gate to `~ok(R)`, and one for `~P` to `~ok(P)`.
+2. **Arguments are kernel theorems.** An argument for `φ` is a theorem `Γ ⊢ φ` where `Γ` is strict statements plus a set `S` of `ok` atoms, minimal with respect to `S`. An argument **attacks** another if it proves `~ok(a)` for some `a` in the other's `S`. Every argument and every attack edge is backed by a kernel theorem. Only the semantics computation is untrusted.
+3. **Semantics: grounded.**
+   - The engine builds the arguments for the claim, then the attackers of every assumption they use, recursively. The result is a small AF.
+   - It labels the AF IN/OUT/UNDEC as a least fixpoint.
+   - The claim is **accepted** if some argument for it is IN, **rejected** if every argument for it is OUT (or there is none), and **undecided** otherwise.
+   - There are no preferences in v1, so a mutual rebuttal leaves both sides undecided, and the report says so.
+4. **Standing exceptions.** For each rule used by an accepted argument, the report lists the rule's exceptions that are neither proved nor refuted by anything stated. They are presumed absent, and the report shows that presumption. This is the Carneades *exception* (the burden is on the objector).
+5. **Surface (`canon check`):**
+   - new statements `rule L: φ`, `unless L: E`, and `objection L: φ`;
+   - goals `defend L: φ` (expects accepted; exit 1 otherwise) and `assess L: φ` (no expectation);
+   - deductive goals (`claim`/`refute`/`question`) keep their meaning and **ignore** rules, exceptions and objections, so a deductive report never rests on defeasible material;
+   - `defend`/`assess` use `background` as axioms and `premise`/`objection`/`rule` as attackable items;
+   - v1 rejects readings (`[R]`) and `from` on defeasible goals.
+6. **Untrusted, outside the kernel**, in a new crate `canon-argue`. Before assessing, the engine checks with a certified model that the background is consistent. If it is not, it refuses.
+
+## Consequences
+- Canon can state and check "presumably C because A, unless E", with every inference step and attack certified by the kernel.
+- Snow versus Inhofe becomes representable as a scheme whose critical questions are answered (Snow) or open and defeated (Inhofe), not as a rater's verdict.
+- Known v1 limits:
+  - applicability is per rule, not per instance (an exception defeats every instance of a universal rule);
+  - there are no preferences or priorities;
+  - argument search is complete only relative to the prover and a call budget;
+  - the grounded labelling is not separately certified (research 04 §12: a checker can come later).
+- A scheme library with sourced critical questions (Walton, Reed & Macagno 2008) is the next step, and its test (X14) must use critical-question lists taken from the literature, not tuned on X12.

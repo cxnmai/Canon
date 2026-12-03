@@ -1,0 +1,30 @@
+-- Corpus 11: a strong and a weak inductive argument in the defeasible layer (ADR 0015).
+-- Both are invalid as deductions (X13b). As presumptive arguments with a critical question
+-- written as an exception, Snow's is accepted (his premises answer the question) and
+-- Inhofe's is rejected (the question is answered against it).
+
+-- Snow (1855): the comparison of two water companies' customers.
+var comparable differ_water water_causes confounded : bool
+gloss comparable: the two groups of households are alike in every other respect
+gloss differ_water: the two groups differ in their water supply
+gloss water_causes: the water supply causes the difference in cholera deaths
+gloss confounded: some other difference between the groups explains the deaths
+
+premise Comparable: comparable
+premise DifferWater: differ_water
+premise Mixing: "If the two groups of households are alike in every other respect, then it is not the case that some other difference between the groups explains the deaths."
+rule Comparison: "If the two groups of households are alike in every other respect and the two groups differ in their water supply, then the water supply causes the difference in cholera deaths."
+unless Comparison: confounded
+defend WaterCause: water_causes
+
+-- Inhofe (2015): a snowball on the Senate floor.
+var cold_here warming representative : bool
+gloss cold_here: it is cold in Washington today
+gloss warming: the climate is warming
+gloss representative: one day's weather in one city is representative of the global climate
+
+premise Cold: cold_here
+rule Generalize: "If it is cold in Washington today, then it is not the case that the climate is warming."
+unless Generalize: ~ representative
+background OneCity: ~ representative
+assess NoWarming: ~ warming

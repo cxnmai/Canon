@@ -13,6 +13,7 @@ name = "canon"
 path = "src/main.rs"
 
 [dependencies]
+canon-argue = { path = "../argue" }
 canon-audit = { path = "../audit" }
 canon-english = { path = "../english" }
 canon-kernel = { path = "../kernel" }

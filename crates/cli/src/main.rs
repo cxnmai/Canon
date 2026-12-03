@@ -29,6 +29,14 @@
 //! argument takes and the assumptions it would need; grant the harmless ones
 //! as background, and what remains is the crux.
 //!
+//! Defeasible layer (ADR 0015): `rule L: φ` is a presumptive rule, `unless L: E`
+//! an exception to it (a critical question answered against the rule defeats
+//! it), `objection L: φ` an attackable counter-premise. `defend L: φ` expects
+//! the claim to be accepted under grounded semantics; `assess L: φ` just
+//! reports. Ordinary premises are attackable there, `background` is not.
+//! Deductive goals (`claim`, `refute`, `question`) ignore rules, exceptions and
+//! objections.
+//!
 //! Predicates are free variables too: `var employee may_enter : 'person -> bool`.
 //! `gloss employee: is an employee` says how to read a symbol in English
 //! (ADR 0014): a verb phrase for a predicate or relation, a name for an
@@ -40,6 +48,7 @@
 //! status is 0 iff every `claim` was proved and every `refute` got a certified
 //! countermodel (`question`s never fail).
 
+use canon_argue::{Exception, Item, Kind, Status, Theory, assess, explain};
 use canon_audit::bridges::{bridges, step};
 use canon_audit::readings::variants;
 use canon_audit::{Outcome, Premise, consistency, countermodel, report};
@@ -78,6 +87,24 @@ enum Stmt {
         label: String,
         reading: Option<String>,
         from: Option<Vec<String>>,
+        body: String,
+    },
+    /// `rule L: φ` or `objection L: φ` (ADR 0015): attackable, used only by
+    /// `defend`/`assess` goals.
+    Defeasible {
+        kind: Kind,
+        label: String,
+        body: String,
+    },
+    /// `unless R: E`: an exception (undercutter) to rule `R`.
+    Unless {
+        rule: String,
+        body: String,
+    },
+    /// `defend L: φ` (expects accepted) or `assess L: φ` (expects nothing).
+    Assess {
+        defend: bool,
+        label: String,
         body: String,
     },
 }
@@ -198,6 +225,42 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                         label,
                         reading,
                         from,
+                        body,
+                    }
+                }
+                "rule" | "objection" => {
+                    let (label, body) = labelled(rest)?;
+                    let (label, reading) = split_reading(&label, n)?;
+                    if reading.is_some() {
+                        return Err(format!(
+                            "line {n}: `{kw}` cannot belong to a reading (ADR 0015 v1)"
+                        ));
+                    }
+                    Stmt::Defeasible {
+                        kind: if kw == "rule" {
+                            Kind::Rule
+                        } else {
+                            Kind::Objection
+                        },
+                        label,
+                        body,
+                    }
+                }
+                "unless" => {
+                    let (rule, body) = labelled(rest)?;
+                    Stmt::Unless { rule, body }
+                }
+                "defend" | "assess" => {
+                    let (head, body) = labelled(rest)?;
+                    if head.contains(" from ") || head.contains('[') {
+                        return Err(format!(
+                            "line {n}: `{kw}` takes no reading or `from` list (ADR 0015 v1)"
+                        ));
+                    }
+                    let (label, _) = split_reading(&head, n)?;
+                    Stmt::Assess {
+                        defend: kw == "defend",
+                        label,
                         body,
                     }
                 }
@@ -458,6 +521,9 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
     let mut premises: Vec<Declared> = Vec::new();
     let mut glosses = Glosses::default();
     let mut all_ok = true;
+    // Defeasible material (ADR 0015): never seen by deductive goals.
+    let mut defeasible: Vec<Item> = Vec::new();
+    let mut exceptions: Vec<Exception> = Vec::new();
     for (n, stmt) in statements(src)? {
         let parse = |l: &Logic, frees: &[(String, Type)], body: &str| -> Result<Term, String> {
             l.parse_with(body, frees)
@@ -629,6 +695,112 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     .ok();
                 }
             }
+            Stmt::Defeasible { kind, label, body } => {
+                if defeasible.iter().any(|d| d.label == label)
+                    || premises.iter().any(|p| p.label == label)
+                {
+                    return Err(format!("line {n}: `{label}` is already declared"));
+                }
+                let statement = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                if !statement.ty().is_bool() {
+                    return Err(format!(
+                        "line {n}: `{label}` is not a statement (type bool)"
+                    ));
+                }
+                defeasible.push(Item {
+                    label,
+                    kind,
+                    statement,
+                });
+            }
+            Stmt::Unless { rule, body } => {
+                if !defeasible
+                    .iter()
+                    .any(|d| d.label == rule && matches!(d.kind, Kind::Rule))
+                {
+                    return Err(format!(
+                        "line {n}: `unless {rule}`: no rule `{rule}` declared before this line"
+                    ));
+                }
+                let statement = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                if !statement.ty().is_bool() {
+                    return Err(format!(
+                        "line {n}: the exception is not a statement (type bool)"
+                    ));
+                }
+                let k = exceptions.iter().filter(|e| e.rule == rule).count() + 1;
+                exceptions.push(Exception {
+                    label: format!("{rule}#{k}"),
+                    rule,
+                    statement,
+                });
+            }
+            Stmt::Assess {
+                defend,
+                label,
+                body,
+            } => {
+                if premises.iter().any(|p| p.reading.is_some()) {
+                    return Err(format!(
+                        "line {n}: `{label}`: defeasible goals do not support readings yet (ADR 0015 v1)"
+                    ));
+                }
+                let claim = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                writeln!(
+                    out,
+                    "== {} {label} (line {n}) ==",
+                    if defend { "defend" } else { "assess" }
+                )
+                .ok();
+                if !glosses.0.is_empty() {
+                    writeln!(out, "In English: {}", english(&l, &claim, &glosses)).ok();
+                }
+                let theory = Theory {
+                    background: premises
+                        .iter()
+                        .filter(|p| p.background)
+                        .map(|p| (p.label.clone(), p.statement.clone()))
+                        .collect(),
+                    items: premises
+                        .iter()
+                        .filter(|p| !p.background)
+                        .map(|p| Item {
+                            label: p.label.clone(),
+                            kind: Kind::Premise,
+                            statement: p.statement.clone(),
+                        })
+                        .chain(defeasible.iter().map(|d| Item {
+                            label: d.label.clone(),
+                            kind: d.kind,
+                            statement: d.statement.clone(),
+                        }))
+                        .collect(),
+                    exceptions: exceptions.clone(),
+                };
+                let a = assess(&mut l, &theory, &claim, MAX_DOMAIN)
+                    .map_err(|e| format!("line {n}: {e:?}"))?;
+                writeln!(out, "{}", explain(&l, &a)).ok();
+                for e in &exceptions {
+                    if a.standing_exceptions.contains(&e.label) && !glosses.0.is_empty() {
+                        writeln!(
+                            out,
+                            "  {}: {}",
+                            e.label,
+                            english(&l, &e.statement, &glosses)
+                        )
+                        .ok();
+                    }
+                }
+                if defend && a.status != Status::In {
+                    all_ok = false;
+                    writeln!(
+                        out,
+                        "UNEXPECTED: marked `defend`, but the claim is not accepted."
+                    )
+                    .ok();
+                }
+                writeln!(out).ok();
+            }
         }
     }
     Ok(all_ok)
@@ -773,6 +945,36 @@ mod tests {
         let src = format!("{base}background Step: a /\\ b ==> c\nclaim C: c\n");
         assert!(check(&src, &mut out).unwrap(), "{out}");
         assert!(out.contains("Rests on: A, B, Step (background)."), "{out}");
+    }
+
+    const TWEETY: &str = "var bird flies penguin : 'p -> bool\nvar tweety : 'p\n\
+        premise Bird: bird tweety\nrule Birds: ! x : 'p. bird x ==> flies x\n\
+        unless Birds: penguin tweety\n";
+
+    /// A defeasible rule supports a defended claim, an exception that holds
+    /// defeats it, and deductive goals never use the rule.
+    #[test]
+    fn defeasible_rules_exceptions_and_deductive_isolation() {
+        let mut out = String::new();
+        let src = format!("{TWEETY}defend Flies: flies tweety\nrefute Strictly: flies tweety\n");
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("Accepted (grounded semantics"), "{out}");
+        let mut out = String::new();
+        let src = format!("{TWEETY}premise Penguin: penguin tweety\nassess Flies: flies tweety\n");
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("Rejected (grounded semantics"), "{out}");
+        let mut out = String::new();
+        let src = format!("{TWEETY}premise Penguin: penguin tweety\ndefend Flies: flies tweety\n");
+        assert!(!check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("UNEXPECTED: marked `defend`"), "{out}");
+    }
+
+    #[test]
+    fn defeasible_statement_errors() {
+        let err = check("var a : bool\nunless Missing: a\n", &mut String::new()).unwrap_err();
+        assert!(err.contains("no rule `Missing`"), "{err}");
+        let err = statements("defend D [R]: x\n").unwrap_err();
+        assert!(err.contains("no reading"), "{err}");
     }
 
     /// A sentence with two scope readings is an error that offers both.

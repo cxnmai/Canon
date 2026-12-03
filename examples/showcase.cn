@@ -123,7 +123,10 @@ Background Step: if the pipes run down every street, neighbours have different s
   company supplies rich and poor alike, then the groups differ only in water supply.
 ⟦ Proved. Rests on: Pipes, Mixed, Classes, Step (background). ⟧
 
--- 9. Objections and replies: defeasible, outside the kernel (ADR 0004).  [planned M10]
+-- 9. Objections and replies: defeasible, outside the kernel (ADR 0004).  [planned M10 for the English below;
+--    works in core notation (ADR 0015): `rule`, `unless`, `objection`, `defend`/`assess` with grounded
+--    semantics, every argument and attack a kernel theorem (examples/corpus/e11-snow-inhofe-defeasible.cn).
+--    Not yet: preferences, `presumably … because` in English, argument-game explanations]
 Objection O1 against Trust:
   Presumably making a false promise still realizes getting money,
   because lenders cannot tell lying promisers from honest ones.
