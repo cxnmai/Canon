@@ -1,0 +1,9 @@
+-- A4: the barber paradox concluding God exists
+var barber : 'person
+var villager man : 'person -> bool
+var shaves : 'person -> 'person -> bool
+var god_exists : bool
+premise Barber: villager barber /\ (! x : 'person. villager x ==> ((shaves barber x) = (~ shaves x x)))
+premise AllMen: ! x : 'person. villager x ==> man x
+premise Nonempty: ? x : 'person. villager x
+claim God: god_exists

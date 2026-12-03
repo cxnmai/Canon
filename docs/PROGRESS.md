@@ -280,3 +280,20 @@ Template:
 - **Evidence:** `cargo test -p canon-logic --test auto` (5 tests, including existential elimination); `cargo test -p canon-audit` (kant 9, fatalism 2); `cargo test -p canon-syntax` (4, including multi-binders); `canon check` exits 0 on all 23 corpus files; `bash scripts/ci.sh` passes (see commit).
 - **Next:** SAT-backed model search (X1), equality reasoning, split conjunctive premises, and a modal/deontic `def` library (C4 Chisholm).
 - **Blockers / risks:** support enumeration and "replaceable" are complete only relative to the prover. Certification cost grows quickly with nested quantifiers (X1).
+
+## 2026-12-03: Blind formalization (X6), readings, equality, conjunct splitting
+- **Who:** omp agent (claude-opus-5-5); subagents X6Translator (blind translator), X7SatModelFinder (running), X8Translator (running)
+- **Did:**
+  - **X6, blind LLM formalization** (`docs/experiments/X6-blind-formalization.md`): a fresh subagent formalized the 8 class-A corpus arguments from plain English stripped of diagnostic hints (`x6/arguments.md`).
+    - All 8 files parsed first time (0 syntax fixes).
+    - Canon matched the sourced diagnoses on **4/8** at run time. The prediction was ≥ 5 with refutation below 4, so it is partially supported.
+    - The misses were silent interpretive choices: A3 equivocation, A6 the closed-world reading of an exception (the countermodel *exposes* the hidden assumption), and A7 scope. The fourth miss (A4) was a prover gap.
+    - Unexpectedly, the translator did *not* repair the enthymeme (A2).
+    - Canon also showed that the sorites conclusion follows by reductio from a consistent subset (A5), not vacuously.
+  - Prover: universals inside conjunctive premises are now instantiated (premises split into conjunct paths; hypotheses stay the original premises). This fixes X6/A4: certified inconsistency and a vacuous flag.
+  - Prover: **equality**. Ground substitution lemmas `s = t ==> a ==> a[t/s]` and symmetry lemmas, iterated up to 3 rounds and minimized like premise instances. Each kept lemma is proved by `ap_term` on an abstraction plus beta. No postulate is used.
+  - CLI: **readings**. `premise L [R]` belongs to reading R; untagged goals are checked under every reading; `question` goals carry no expectation; Canon prints INTERPRETATION-SENSITIVE when verdicts differ. `examples/corpus/c1-fatalism-readings.cn` shows reading A refuted (2-world countermodel) and reading B following from `Link[B]`.
+  - X8 pre-registered: will a fresh blind translator that must declare readings recover A3, A6 and A7?
+- **Evidence:** `cargo test -p canon-logic --test auto` passes (7 tests, including equality and conjunctive universals); `cargo test -p canon-cli` passes; `canon check` exits 0 on all 25 corpus files; clippy and fmt are clean for logic, cli and syntax.
+- **Next:** score X8; integrate X7 (SAT model search); quantifiers under implications.
+- **Blockers / risks:** X6 shows that fidelity failures are invisible unless the translator declares readings. Whether it does so reliably is X8's question.

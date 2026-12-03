@@ -1,0 +1,8 @@
+-- A7: divine foreknowledge and necessity
+def must := \r : 'w -> 'w -> bool. \p : 'w -> bool. \w : 'w. ! v : 'w. r w v ==> p v
+var r : 'w -> 'w -> bool
+var w0 : 'w
+var knows_you_sin you_sin : 'w -> bool
+premise Cond: knows_you_sin w0 ==> must r you_sin w0
+premise Knows: knows_you_sin w0
+claim MustSin: must r you_sin w0

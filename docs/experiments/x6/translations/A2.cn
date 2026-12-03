@@ -1,0 +1,5 @@
+-- A2: illegal entrants and prisoner-of-war status
+var entered_illegally lawful_combatant foreign_national deserves_pow : 'person -> bool
+premise NotCombatant: ! x : 'person. entered_illegally x ==> ~ lawful_combatant x
+premise SomeForeign: ? x : 'person. entered_illegally x /\ foreign_national x
+claim NoPOW: ! x : 'person. entered_illegally x ==> ~ deserves_pow x

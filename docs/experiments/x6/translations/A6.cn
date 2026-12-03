@@ -1,0 +1,9 @@
+-- A6: British citizenship by operation of law
+var dana : 'person
+var ukc_before abode_before excluded cond_p becomes_british tall : 'person -> bool
+premise Rule: ! x : 'person. ukc_before x /\ abode_before x /\ ~ excluded x ==> becomes_british x
+premise Exclusion: ! x : 'person. cond_p x ==> excluded x
+premise DanaFacts: ukc_before dana /\ abode_before dana
+premise NotP: ~ cond_p dana
+premise DanaTall: tall dana
+claim DanaBritish: becomes_british dana

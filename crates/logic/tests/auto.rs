@@ -387,3 +387,67 @@ fn existential_premises_are_eliminated_with_exact_hypotheses() {
         .unwrap();
     assert!(inv.is_none());
 }
+
+#[test]
+fn equality_substitution_symmetry_and_chains() {
+    let l = Logic::new_classical().unwrap();
+    let p = |s: &str| l.parse(s).unwrap();
+    let cases: &[(&[&str], &str, bool)] = &[
+        // Leibniz: Hesperus = Phosphorus, Hesperus is a planet ⊢ Phosphorus is a planet.
+        (
+            &["(h : 'a) = (ph : 'a)", "(planet : 'a -> bool) (h : 'a)"],
+            "(planet : 'a -> bool) (ph : 'a)",
+            true,
+        ),
+        // Symmetry and transitivity.
+        (
+            &["(a : 'a) = (b : 'a)", "(b : 'a) = (c : 'a)"],
+            "(c : 'a) = (a : 'a)",
+            true,
+        ),
+        // Substitution inside a relation and under a quantifier instance.
+        (
+            &[
+                "! x : 'a. (r : 'a -> 'a -> bool) x (m : 'a)",
+                "(m : 'a) = (n : 'a)",
+            ],
+            "(r : 'a -> 'a -> bool) (k : 'a) (n : 'a)",
+            true,
+        ),
+        // Invalid: identity of a and b says nothing about c.
+        (
+            &["(a : 'a) = (b : 'a)", "(planet : 'a -> bool) (a : 'a)"],
+            "(planet : 'a -> bool) (c : 'a)",
+            false,
+        ),
+    ];
+    for (ps, g, valid) in cases {
+        let ps: Vec<Term> = ps.iter().map(|s| p(s)).collect();
+        let goal = p(g);
+        let r = l.prove(&ps, &goal).unwrap();
+        assert_eq!(r.is_some(), *valid, "{g}");
+        if let Some(th) = r {
+            assert_eq!(th.concl(), &goal);
+            assert!(th.hyps().iter().all(|h| ps.contains(h)));
+            assert!(
+                th.postulates().is_empty(),
+                "{g}: equality reasoning needs no classical logic"
+            );
+        }
+    }
+}
+
+#[test]
+fn universals_inside_conjunctive_premises_are_instantiated() {
+    let l = Logic::new_classical().unwrap();
+    let p = |s: &str| l.parse(s).unwrap();
+    // X6/A4: the barber as a villager, with the shaving rule conjoined.
+    let barber = p(
+        "(villager : 'p -> bool) (b : 'p) /\\ (! x : 'p. (villager : 'p -> bool) x ==> ((s : 'p -> 'p -> bool) (b : 'p) x = ~ (s : 'p -> 'p -> bool) x x))",
+    );
+    let th = l
+        .prove(std::slice::from_ref(&barber), &p("F"))
+        .unwrap()
+        .unwrap();
+    assert_eq!(th.hyps(), [barber]);
+}

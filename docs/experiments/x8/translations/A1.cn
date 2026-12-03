@@ -1,0 +1,11 @@
+-- A1: Uranus / Newtonian mechanics
+var newton planets7 telescopes obs occurs : bool
+premise Config: planets7
+premise Reliable: telescopes
+premise Theory: newton
+premise Prediction [observable]: (newton /\ planets7 /\ telescopes) ==> obs
+premise Prediction [occurrence]: (newton /\ planets7 /\ telescopes) ==> occurs
+premise Prediction [implicit]: (newton /\ planets7 /\ telescopes) ==> occurs
+premise Link [implicit]: (occurs ==> obs) /\ (obs ==> occurs)
+premise NotObserved: ~obs
+question Falsified: ~newton

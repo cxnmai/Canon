@@ -1,0 +1,8 @@
+-- A5: sorites over four grains
+var heap1 heap2 heap3 heap4 : bool
+premise One: ~ heap1
+premise Step12: ~ heap1 ==> ~ heap2
+premise Step23: ~ heap2 ==> ~ heap3
+premise Step34: ~ heap3 ==> ~ heap4
+premise Four: heap4
+claim OneIsHeap: heap1

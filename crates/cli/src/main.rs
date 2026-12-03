@@ -11,14 +11,24 @@
 //! refute Bob: may_enter bob       -- expected NOT to follow: show a countermodel
 //! claim Short from Rule, Badge: may_enter dana   -- only these premises
 //! def must := \r : 'w -> 'w -> bool. \p : 'w -> bool. \w : 'w. ! v : 'w. r w v ==> p v
+//! premise Link [A]: must r (\w : 'w. know w ==> sin w) w0   -- reading A only
+//! premise Link [B]: know w0 ==> must r sin w0                  -- reading B only
+//! claim Fatal: must r sin w0          -- checked under each reading
+//! refute Fatal2 [A]: must r sin w0    -- only under reading A
+//! question Fatal3: must r sin w0      -- report under each reading, expect nothing
 //! ```
+//!
+//! Readings: a premise tagged `[R]` belongs only to reading `R`; untagged
+//! premises belong to every reading. An untagged claim is checked under every
+//! reading declared so far, and if the verdicts differ Canon prints
+//! INTERPRETATION-SENSITIVE: the conclusion depends on how the text is read.
 //!
 //! Predicates are free variables too: `var employee may_enter : 'person -> bool`.
 //! `def` makes a kernel definition (conservative, never a premise); reports list
 //! the definitions a claim uses.
 //! A line starting with whitespace continues the previous statement. The exit
 //! status is 0 iff every `claim` was proved and every `refute` got a certified
-//! countermodel.
+//! countermodel (`question`s never fail).
 
 use canon_audit::{Outcome, Premise, consistency, countermodel, report};
 use canon_kernel::{Term, Type};
@@ -32,15 +42,45 @@ const MAX_DOMAIN: usize = 3;
 enum Stmt {
     Var(Vec<String>, String),
     Def(String, String),
-    Premise(String, String),
+    /// A premise, optionally belonging to one reading (`premise L [A]: ...`).
+    Premise {
+        label: String,
+        reading: Option<String>,
+        body: String,
+    },
     /// `claim` (refute = false) or `refute` (refute = true), optionally
-    /// restricted to the premises named after `from`.
+    /// restricted to one reading and to the premises named after `from`.
     Goal {
         refute: bool,
+        /// `question`: report the verdict(s), expect nothing.
+        question: bool,
         label: String,
+        reading: Option<String>,
         from: Option<Vec<String>>,
         body: String,
     },
+}
+
+/// `Label` or `Label [R]` (reading `R`).
+fn split_reading(head: &str, n: usize) -> Result<(String, Option<String>), String> {
+    let head = head.trim();
+    let (label, reading) = match head.split_once('[') {
+        Some((label, rest)) => {
+            let r = rest
+                .strip_suffix(']')
+                .ok_or_else(|| format!("line {n}: expected `Label [Reading]`"))?
+                .trim();
+            if r.is_empty() || r.contains(char::is_whitespace) {
+                return Err(format!("line {n}: a reading name is one word, got `{r}`"));
+            }
+            (label.trim(), Some(r.to_string()))
+        }
+        None => (head, None),
+    };
+    if label.is_empty() || label.contains(char::is_whitespace) {
+        return Err(format!("line {n}: a label is one word, got `{label}`"));
+    }
+    Ok((label.to_string(), reading))
 }
 
 /// Split the file into statements: (first line number, statement).
@@ -105,27 +145,29 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                     Stmt::Def(name.to_string(), body.trim().to_string())
                 }
                 "premise" => {
-                    let (l, b) = labelled(rest)?;
-                    if l.contains(char::is_whitespace) {
-                        return Err(format!("line {n}: a label is one word, got `{l}`"));
-                    }
-                    Stmt::Premise(l, b)
-                }
-                "claim" | "refute" => {
                     let (head, body) = labelled(rest)?;
-                    let (label, from) = match head.split_once(" from ") {
-                        Some((label, names)) => (
-                            label.trim().to_string(),
+                    let (label, reading) = split_reading(&head, n)?;
+                    Stmt::Premise {
+                        label,
+                        reading,
+                        body,
+                    }
+                }
+                "claim" | "refute" | "question" => {
+                    let (head, body) = labelled(rest)?;
+                    let (head, from) = match head.split_once(" from ") {
+                        Some((h, names)) => (
+                            h.to_string(),
                             Some(names.split(',').map(|s| s.trim().to_string()).collect()),
                         ),
                         None => (head, None),
                     };
-                    if label.is_empty() || label.contains(char::is_whitespace) {
-                        return Err(format!("line {n}: a label is one word, got `{label}`"));
-                    }
+                    let (label, reading) = split_reading(&head, n)?;
                     Stmt::Goal {
                         refute: kw == "refute",
+                        question: kw == "question",
                         label,
+                        reading,
                         from,
                         body,
                     }
@@ -137,11 +179,95 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
         .collect()
 }
 
+/// A declared premise and the reading it belongs to (`None`: every reading).
+struct Declared {
+    label: String,
+    reading: Option<String>,
+    statement: Term,
+}
+
+/// The outcome of checking one goal under one reading.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Verdict {
+    Proved,
+    Refuted,
+    Undecided,
+}
+
+impl Verdict {
+    fn describe(self) -> &'static str {
+        match self {
+            Verdict::Proved => "follows",
+            Verdict::Refuted => "does not follow (certified countermodel)",
+            Verdict::Undecided => "undecided",
+        }
+    }
+}
+
+/// Prove `goal` from `selected`, or find a certified countermodel; print the result.
+fn run_goal(
+    l: &mut Logic,
+    selected: &[Premise],
+    goal: &Term,
+    out: &mut String,
+) -> Result<Verdict, String> {
+    use std::fmt::Write;
+    let stated: Vec<Term> = selected.iter().map(|p| p.statement.clone()).collect();
+    if let Some(th) = l.prove(&stated, goal).map_err(|e| format!("{e:?}"))? {
+        let r = report(l, &th, selected, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?;
+        writeln!(out, "Proved.\n{r}").ok();
+        return Ok(Verdict::Proved);
+    }
+    match countermodel(l, &stated, goal, MAX_DOMAIN).map_err(|e| format!("{e:?}"))? {
+        Outcome::Model(c) => {
+            writeln!(
+                out,
+                "Does not follow. Kernel-certified countermodel with {} element(s); all premises hold, the claim fails:",
+                c.domain_size
+            )
+            .ok();
+            for (p, v) in &c.assignment {
+                writeln!(out, "  {p} := {v}").ok();
+            }
+            Ok(Verdict::Refuted)
+        }
+        Outcome::NoModel {
+            searched_up_to,
+            capped_at,
+        } => {
+            writeln!(
+                out,
+                "Undecided: no proof found, and no countermodel with at most {searched_up_to} element(s){}.",
+                match capped_at {
+                    Some(d) => format!(
+                        "; the search stopped at {d} element(s) because there are too many assignments (cap {})",
+                        canon_audit::MAX_ASSIGNMENTS
+                    ),
+                    None => String::new(),
+                }
+            )
+            .ok();
+            // No countermodel may mean no model at all: say what we know.
+            match consistency(l, &stated, MAX_DOMAIN).map_err(|e| format!("{e:?}"))? {
+                Outcome::Model(_) => {
+                    writeln!(out, "The premises are consistent (certified model).").ok()
+                }
+                Outcome::NoModel { .. } => writeln!(
+                    out,
+                    "WARNING: no model of these premises either; they may be inconsistent."
+                )
+                .ok(),
+            };
+            Ok(Verdict::Undecided)
+        }
+    }
+}
+
 fn check(src: &str, out: &mut String) -> Result<bool, String> {
     use std::fmt::Write;
     let mut l = Logic::new_classical().map_err(|e| format!("{e:?}"))?;
     let mut frees: Vec<(String, Type)> = Vec::new();
-    let mut premises: Vec<Premise> = Vec::new();
+    let mut premises: Vec<Declared> = Vec::new();
     let mut all_ok = true;
     for (n, stmt) in statements(src)? {
         let parse = |l: &Logic, frees: &[(String, Type)], body: &str| -> Result<Term, String> {
@@ -164,9 +290,18 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     format!("line {n}: definition `{name}`: {e:?} (the body must be closed)")
                 })?;
             }
-            Stmt::Premise(label, body) => {
-                if premises.iter().any(|p| p.label == label) {
-                    return Err(format!("line {n}: premise `{label}` is already declared"));
+            Stmt::Premise {
+                label,
+                reading,
+                body,
+            } => {
+                if premises.iter().any(|p| {
+                    p.label == label
+                        && (p.reading.is_none() || reading.is_none() || p.reading == reading)
+                }) {
+                    return Err(format!(
+                        "line {n}: premise `{label}` is already declared for this reading"
+                    ));
                 }
                 let t = parse(&l, &frees, &body)?;
                 if !t.ty().is_bool() {
@@ -174,14 +309,17 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         "line {n}: premise `{label}` is not a statement (type bool)"
                     ));
                 }
-                premises.push(Premise {
+                premises.push(Declared {
                     label,
+                    reading,
                     statement: t,
                 });
             }
             Stmt::Goal {
                 refute,
+                question,
                 label,
+                reading,
                 from,
                 body,
             } => {
@@ -191,105 +329,114 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         "line {n}: `{label}` is not a statement (type bool)"
                     ));
                 }
-                let selected: Vec<Premise> = match &from {
-                    None => premises.clone(),
-                    Some(names) => names
-                        .iter()
-                        .map(|name| {
-                            premises
-                                .iter()
-                                .find(|p| p.label == *name)
-                                .cloned()
-                                .ok_or_else(|| {
-                                    format!(
-                                        "line {n}: no premise `{name}` declared before this line"
-                                    )
-                                })
-                        })
-                        .collect::<Result<_, _>>()?,
-                };
-                let stated: Vec<Term> = selected.iter().map(|p| p.statement.clone()).collect();
-                let scope = match &from {
-                    None => String::new(),
-                    Some(names) => format!(" from {}", names.join(", ")),
-                };
-                writeln!(
-                    out,
-                    "== {} {label}{scope} (line {n}) ==",
-                    if refute { "refute" } else { "claim" }
-                )
-                .ok();
-                let proved = l
-                    .prove(&stated, &goal)
-                    .map_err(|e| format!("line {n}: {e:?}"))?;
-                match proved {
-                    Some(th) => {
-                        let r = report(&mut l, &th, &selected, MAX_DOMAIN)
-                            .map_err(|e| format!("line {n}: {e:?}"))?;
-                        writeln!(out, "Proved.\n{r}").ok();
-                        if refute {
-                            writeln!(out, "UNEXPECTED: marked `refute`, but it follows.").ok();
-                            all_ok = false;
+                // The readings this goal is checked under.
+                let mut readings: Vec<Option<String>> = Vec::new();
+                match &reading {
+                    Some(r) => {
+                        if !premises.iter().any(|p| p.reading.as_ref() == Some(r)) {
+                            return Err(format!("line {n}: no premise belongs to reading `{r}`"));
                         }
+                        readings.push(Some(r.clone()));
                     }
                     None => {
-                        match countermodel(&mut l, &stated, &goal, MAX_DOMAIN)
-                            .map_err(|e| format!("line {n}: {e:?}"))?
-                        {
-                            Outcome::Model(c) => {
-                                writeln!(
-                                    out,
-                                    "Does not follow. Kernel-certified countermodel with {} element(s); all premises hold, the claim fails:",
-                                    c.domain_size
-                                )
-                                .ok();
-                                for (p, v) in &c.assignment {
-                                    writeln!(out, "  {p} := {v}").ok();
-                                }
-                                if !refute {
-                                    all_ok = false;
-                                }
-                            }
-                            Outcome::NoModel {
-                                searched_up_to,
-                                capped_at,
-                            } => {
-                                writeln!(
-                                    out,
-                                    "Undecided: no proof found, and no countermodel with at most {searched_up_to} element(s){}.",
-                                    match capped_at {
-                                        Some(d) => format!(
-                                            "; the search stopped at {d} element(s) because there are too many assignments (cap {})",
-                                            canon_audit::MAX_ASSIGNMENTS
-                                        ),
-                                        None => String::new(),
-                                    }
-                                )
-                                .ok();
-                                // No countermodel may mean no model at all: say what we know.
-                                match consistency(&mut l, &stated, MAX_DOMAIN)
-                                    .map_err(|e| format!("line {n}: {e:?}"))?
-                                {
-                                    Outcome::Model(_) => writeln!(out, "The premises are consistent (certified model).").ok(),
-                                    Outcome::NoModel { .. } => writeln!(
-                                        out,
-                                        "WARNING: no model of these premises either; they may be inconsistent."
-                                    )
-                                    .ok(),
-                                };
-                                all_ok = false;
+                        for p in &premises {
+                            if p.reading.is_some() && !readings.contains(&p.reading) {
+                                readings.push(p.reading.clone());
                             }
                         }
-                        if !refute {
-                            writeln!(out, "UNEXPECTED: marked `claim`, but not proved.").ok();
+                        if readings.is_empty() {
+                            readings.push(None);
                         }
                     }
                 }
-                writeln!(out).ok();
+                let mut verdicts = Vec::new();
+                for r in &readings {
+                    let in_reading: Vec<&Declared> = premises
+                        .iter()
+                        .filter(|p| p.reading.is_none() || p.reading == *r)
+                        .collect();
+                    let selected: Vec<Premise> = match &from {
+                        None => in_reading.iter().map(|p| premise_of(p)).collect(),
+                        Some(names) => names
+                            .iter()
+                            .map(|name| {
+                                in_reading
+                                    .iter()
+                                    .find(|p| p.label == *name)
+                                    .map(|p| premise_of(p))
+                                    .ok_or_else(|| {
+                                        format!("line {n}: no premise `{name}` in this reading before this line")
+                                    })
+                            })
+                            .collect::<Result<_, _>>()?,
+                    };
+                    let scope = match &from {
+                        None => String::new(),
+                        Some(names) => format!(" from {}", names.join(", ")),
+                    };
+                    let under = match r {
+                        Some(r) => format!(" [reading {r}]"),
+                        None => String::new(),
+                    };
+                    writeln!(
+                        out,
+                        "== {} {label}{under}{scope} (line {n}) ==",
+                        if question {
+                            "question"
+                        } else if refute {
+                            "refute"
+                        } else {
+                            "claim"
+                        }
+                    )
+                    .ok();
+                    let v = run_goal(&mut l, &selected, &goal, out)
+                        .map_err(|e| format!("line {n}: {e}"))?;
+                    let expected = if refute {
+                        Verdict::Refuted
+                    } else {
+                        Verdict::Proved
+                    };
+                    if !question && v != expected {
+                        all_ok = false;
+                        writeln!(
+                            out,
+                            "UNEXPECTED: marked `{}`, but it {}.",
+                            if refute { "refute" } else { "claim" },
+                            v.describe()
+                        )
+                        .ok();
+                    }
+                    writeln!(out).ok();
+                    verdicts.push((r.clone().unwrap_or_default(), v));
+                }
+                if verdicts.iter().any(|(_, v)| *v != verdicts[0].1) {
+                    let summary: Vec<String> = verdicts
+                        .iter()
+                        .map(|(r, v)| format!("reading {r}: {}", v.describe()))
+                        .collect();
+                    writeln!(
+                        out,
+                        "INTERPRETATION-SENSITIVE: `{label}` {}.\n",
+                        summary.join("; ")
+                    )
+                    .ok();
+                }
             }
         }
     }
     Ok(all_ok)
+}
+
+/// The audit's view of a declared premise: reading-specific labels say so.
+fn premise_of(p: &Declared) -> Premise {
+    Premise {
+        label: match &p.reading {
+            Some(r) => format!("{}[{r}]", p.label),
+            None => p.label.clone(),
+        },
+        statement: p.statement.clone(),
+    }
 }
 
 fn main() -> ExitCode {
@@ -335,7 +482,15 @@ mod tests {
             statements("-- c\nvar a b : 'p\npremise P: f a\n   ==> g b -- tail\nclaim C: g b\n")
                 .unwrap();
         assert_eq!(s.len(), 3);
-        assert!(matches!(&s[1].1, Stmt::Premise(l, b) if l == "P" && b == "f a ==> g b"));
+        assert!(
+            matches!(&s[1].1, Stmt::Premise { label, reading: None, body } if label == "P" && body == "f a ==> g b")
+        );
+        let r = statements("premise L [A]: x\nclaim C [B] from L: y\n").unwrap();
+        assert!(matches!(&r[0].1, Stmt::Premise { reading: Some(a), .. } if a == "A"));
+        assert!(
+            matches!(&r[1].1, Stmt::Goal { reading: Some(b), from: Some(f), .. } if b == "B" && f == &["L"])
+        );
+        assert!(statements("premise L [two words]: x").is_err());
         let s = statements("claim C from A, B: x\nrefute D: y\ndef d := \\x : bool. x\n").unwrap();
         assert!(
             matches!(&s[0].1, Stmt::Goal { refute: false, label, from: Some(f), .. } if label == "C" && f == &["A", "B"])

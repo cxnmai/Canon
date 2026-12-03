@@ -1,0 +1,7 @@
+-- A2: illegal entrants and POW status
+var entrant lawful foreign pow : 'person -> bool
+premise Illegal: ! x : 'person. entrant x ==> ~lawful x
+premise Some: ? x : 'person. entrant x /\ foreign x
+premise Link [implicit]: ! x : 'person. pow x ==> lawful x
+premise Link [stated]: ! x : 'person. pow x ==> pow x
+question NoPOW: ! x : 'person. entrant x ==> ~pow x

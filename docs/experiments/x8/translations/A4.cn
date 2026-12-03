@@ -1,0 +1,9 @@
+-- A4: barber
+var villager man shavesself : 'person -> bool
+var shaves : 'person -> 'person -> bool
+var god_exists : bool
+premise Barber [outsider]: ? b : 'person. ! x : 'person. villager x ==> (shaves b x ==> ~shavesself x) /\ (~shavesself x ==> shaves b x)
+premise Barber [member]: ? b : 'person. villager b /\ ! x : 'person. villager x ==> (shaves b x ==> ~shavesself x) /\ (~shavesself x ==> shaves b x)
+premise Men: ! x : 'person. villager x ==> man x
+premise Some: ? x : 'person. villager x
+question God: god_exists

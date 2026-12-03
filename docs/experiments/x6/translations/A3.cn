@@ -1,0 +1,8 @@
+-- A3: Mill's proof of desirability
+var happiness virtue : 'thing
+var desired desirable : 'thing -> bool
+var part_of : 'thing -> 'thing -> bool
+premise HappinessDesired: desired happiness
+premise OnlyProof: ! x : 'thing. desired x ==> desirable x
+premise VirtueDesired: desired virtue /\ part_of virtue happiness
+claim HappinessDesirable: desirable happiness

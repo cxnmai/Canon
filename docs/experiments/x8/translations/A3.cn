@@ -1,0 +1,11 @@
+-- A3: Mill on desirability
+var happiness virtue : 'thing
+var desired desirable : 'thing -> bool
+var part : 'thing -> 'thing -> bool
+premise HappinessDesired: desired happiness
+premise Proof [sufficient]: ! x : 'thing. desired x ==> desirable x
+premise Proof [necessary]: ! x : 'thing. desirable x ==> desired x
+premise Proof [both]: ! x : 'thing. (desired x ==> desirable x) /\ (desirable x ==> desired x)
+premise VirtueDesired: desired virtue
+premise VirtuePart: part virtue happiness
+question Desirable: desirable happiness

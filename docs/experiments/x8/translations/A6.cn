@@ -1,0 +1,11 @@
+-- A6: British citizenship
+var ukc right brit excl p : 'person -> bool
+var dana : 'person
+premise Rule: ! x : 'person. (ukc x /\ right x /\ ~excl x) ==> brit x
+premise Excl [sufficient]: ! x : 'person. p x ==> excl x
+premise Excl [exact]: ! x : 'person. (p x ==> excl x) /\ (excl x ==> p x)
+premise Dana: ukc dana /\ right dana
+premise NotP: ~p dana
+var tall : 'person -> bool
+premise Tall: tall dana
+question Citizen: brit dana

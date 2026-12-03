@@ -1,0 +1,9 @@
+-- A5: sorites
+var heap : 'n -> bool
+var g1 g2 g3 g4 : 'n
+premise S1: ~heap g1
+premise S2: ~heap g1 ==> ~heap g2
+premise S3: ~heap g2 ==> ~heap g3
+premise S4: ~heap g3 ==> ~heap g4
+premise S5: heap g4
+question OneIsHeap: heap g1

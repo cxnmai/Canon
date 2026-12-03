@@ -76,6 +76,10 @@ impl Atoms {
 pub const MAX_ATOMS: usize = 20;
 /// Cap on premise instances generated per problem.
 pub const MAX_INSTANCES: usize = 400;
+/// Cap on equality lemmas generated per problem.
+pub const MAX_LEMMAS: usize = 60;
+/// `Item::premise` of an equality lemma (no premise; proved outright).
+const LEMMA: usize = usize::MAX;
 
 impl Logic {
     fn skeleton(&self, t: &Term, atoms: &mut Atoms) -> Prop {
@@ -212,6 +216,7 @@ impl Logic {
         let level0: Vec<Item> = (0..premises.len())
             .map(|i| Item {
                 premise: i,
+                path: Vec::new(),
                 terms: Vec::new(),
             })
             .collect();
@@ -263,26 +268,143 @@ impl Logic {
                 p
             })
         };
-        if self.dest_exists(&g).is_none() {
-            return Ok(with_chains(
-                self.try_plan(&bases, items, &g, stripped, None)?,
-            ));
+        if let Some(p) = self.attempt(&bases, items.clone(), &g, &stripped, &ground)? {
+            return Ok(with_chains(Some(p)));
         }
-        // `?`-goal: try each ground term of the right type as the witness.
-        let (lam_ty, _) = self.dest_exists(&g).expect("checked");
+        // Level 2: equality. Add ground substitution and symmetry lemmas for the
+        // equations among the atoms of the problem, and let the native check
+        // chain them; minimization keeps only the lemmas the proof needs.
+        let mut terms: Vec<Term> = items
+            .iter()
+            .map(|it| self.item_term(&bases, it))
+            .collect::<R<_>>()?;
+        terms.push(g.clone());
+        // Iterate: lemmas create new atoms (a[t/s]) that later lemmas may need.
+        let mut lemmas: Vec<Term> = Vec::new();
+        for _ in 0..3 {
+            let mut all = terms.clone();
+            all.extend(lemmas.iter().cloned());
+            let next = self.equality_lemmas(&all)?;
+            let before = lemmas.len();
+            for lemma in next {
+                if !lemmas.contains(&lemma) && lemmas.len() < MAX_LEMMAS {
+                    lemmas.push(lemma);
+                }
+            }
+            if lemmas.len() == before {
+                break;
+            }
+        }
+        if lemmas.is_empty() {
+            return Ok(None);
+        }
+        let mut with_eq = items;
+        with_eq.extend(lemmas.into_iter().map(|lemma| Item {
+            premise: LEMMA,
+            path: Vec::new(),
+            terms: vec![lemma],
+        }));
+        Ok(with_chains(
+            self.attempt(&bases, with_eq, &g, &stripped, &ground)?,
+        ))
+    }
+
+    /// Try the goal directly, or, for a `?`-goal, each ground witness.
+    fn attempt(
+        &self,
+        bases: &[Term],
+        items: Vec<Item>,
+        g: &Term,
+        stripped: &[Term],
+        ground: &[Term],
+    ) -> R<Option<Plan>> {
+        let Some((lam_ty, _)) = self.dest_exists(g) else {
+            return self.try_plan(bases, items, g, stripped.to_vec(), None);
+        };
         for w in ground.iter().filter(|w| w.ty() == &lam_ty) {
-            let body = self.exists_instance(&g, w)?;
+            let body = self.exists_instance(g, w)?;
             if let Some(p) = self.try_plan(
-                &bases,
+                bases,
                 items.clone(),
                 &body,
-                stripped.clone(),
+                stripped.to_vec(),
                 Some((g.clone(), w.clone())),
             )? {
-                return Ok(with_chains(Some(p)));
+                return Ok(Some(p));
             }
         }
         Ok(None)
+    }
+
+    /// Lemma terms (each a valid formula, proved by `prove_lemma`):
+    /// `s = t ==> t = s` for every equation, and `s = t ==> a ==> a[t/s]` for
+    /// every equation (either direction) and every atom `a` containing `s`.
+    fn equality_lemmas(&self, terms: &[Term]) -> R<Vec<Term>> {
+        let mut atoms = Atoms::default();
+        for t in terms {
+            self.skeleton(t, &mut atoms);
+        }
+        let eqs: Vec<(Term, Term)> = atoms
+            .0
+            .iter()
+            .filter_map(|a| a.dest_eq().filter(|(s, _)| !s.ty().is_bool()))
+            .map(|(s, t)| (s.clone(), t.clone()))
+            .collect();
+        let mut out = Vec::new();
+        for (s, t) in &eqs {
+            let e = Term::mk_eq(s, t)?;
+            out.push(self.mk_binop("imp", &e, &Term::mk_eq(t, s)?)?);
+            for (from, to) in [(s, t), (t, s)] {
+                let e = Term::mk_eq(from, to)?;
+                for a in &atoms.0 {
+                    if *a == e || !contains(a, from) {
+                        continue;
+                    }
+                    let result = self.substitute(a, from, to)?;
+                    out.push(self.mk_binop("imp", &e, &self.mk_binop("imp", a, &result)?)?);
+                    if out.len() >= MAX_LEMMAS {
+                        return Ok(out);
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// `a` with every occurrence of the subterm `s` replaced by `t`, computed
+    /// as `(\x. a[x/s]) t` so that `prove_lemma` reproduces it exactly.
+    fn substitute(&self, a: &Term, s: &Term, t: &Term) -> R<Term> {
+        let lam = self.abstract_over(a, s)?;
+        self.instance(&lam, t)
+    }
+
+    /// `\x. a[x/s]` for a fresh `x`.
+    fn abstract_over(&self, a: &Term, s: &Term) -> R<Term> {
+        let x = self.fresh("eqx", s.ty(), &[a, s])?;
+        Ok(Term::abs(&x, &replace(a, s, &x)?)?)
+    }
+
+    /// Kernel proof of an equality lemma produced by `equality_lemmas`.
+    fn prove_lemma(&self, lemma: &Term) -> R<Thm> {
+        let thy = &self.thy;
+        let (e, rest) = Self::dest_imp(lemma).ok_or(LogicError::Shape("lemma: shape"))?;
+        let (s, t) = e.dest_eq().ok_or(LogicError::Shape("lemma: shape"))?;
+        let he = thy.assume(e)?;
+        if let Some((a, result)) = Self::dest_imp(rest) {
+            // s = t ==> a ==> a[t/s]
+            let lam = self.abstract_over(a, s)?;
+            let ap = self.ap_term(&lam, &he)?; // {s = t} ⊢ lam s = lam t
+            let l = self.head_beta(&Term::comb(&lam, s)?)?; // ⊢ lam s = a
+            let r = self.head_beta(&Term::comb(&lam, t)?)?; // ⊢ lam t = a[t/s]
+            let eq = thy.trans(&thy.trans(&self.sym(&l)?, &ap)?, &r)?;
+            let res = thy.eq_mp(&eq, &thy.assume(a)?)?;
+            if res.concl() != result {
+                return shape("lemma: substitution did not reproduce the planned atom");
+            }
+            return self.disch(e, &self.disch(a, &res)?);
+        }
+        // s = t ==> t = s
+        self.disch(e, &self.sym(&he)?)
     }
 
     /// Check `items ⟹ goal` natively, then minimize premises and items.
@@ -354,7 +476,18 @@ impl Logic {
         let premises = &plan.premises;
         let mut ths = Vec::with_capacity(plan.items.len());
         for it in &plan.items {
+            if it.premise == LEMMA {
+                ths.push(self.prove_lemma(&it.terms[0])?);
+                continue;
+            }
             let mut th = thy.assume(&premises[it.premise])?;
+            for &left in &it.path {
+                th = if left {
+                    self.conjunct1(&th)?
+                } else {
+                    self.conjunct2(&th)?
+                };
+            }
             for t in &it.terms {
                 th = self.spec(t, &th)?;
             }
@@ -396,7 +529,19 @@ impl Logic {
     }
 
     fn item_term(&self, premises: &[Term], it: &Item) -> R<Term> {
+        if it.premise == LEMMA {
+            return Ok(it.terms[0].clone());
+        }
         let mut t = premises[it.premise].clone();
+        for &left in &it.path {
+            let (f, r) = t
+                .dest_comb()
+                .ok_or(LogicError::Shape("item_term: not a conjunction"))?;
+            let (_, l) = f
+                .dest_comb()
+                .ok_or(LogicError::Shape("item_term: not a conjunction"))?;
+            t = if left { l.clone() } else { r.clone() };
+        }
         for x in &it.terms {
             let (_, body) = self
                 .open_forall_with(&t, x)?
@@ -413,35 +558,42 @@ impl Logic {
         let mut out: Vec<Item> = (0..premises.len())
             .map(|i| Item {
                 premise: i,
+                path: Vec::new(),
                 terms: Vec::new(),
             })
             .collect();
         for (i, p) in premises.iter().enumerate() {
-            if self.forall_type(p).is_none() {
-                continue;
-            }
-            let mut partial: Vec<(Vec<Term>, Term)> = vec![(Vec::new(), p.clone())];
-            while !partial.is_empty() {
-                let mut next = Vec::new();
-                for (terms, t) in &partial {
-                    let Some(ty) = self.forall_type(t) else {
-                        out.push(Item {
-                            premise: i,
-                            terms: terms.clone(),
-                        });
-                        continue;
-                    };
-                    for g in ground.iter().filter(|g| g.ty() == &ty) {
-                        let (_, body) = self.open_forall_with(t, g)?.expect("universal");
-                        let mut ts = terms.clone();
-                        ts.push(g.clone());
-                        next.push((ts, body));
+            // Universal conjuncts of the premise (the whole premise if it is one).
+            let mut parts = Vec::new();
+            conjunct_parts(p, &mut Vec::new(), &mut parts);
+            for (path, part) in parts {
+                if self.forall_type(&part).is_none() {
+                    continue;
+                }
+                let mut partial: Vec<(Vec<Term>, Term)> = vec![(Vec::new(), part)];
+                while !partial.is_empty() {
+                    let mut next = Vec::new();
+                    for (terms, t) in &partial {
+                        let Some(ty) = self.forall_type(t) else {
+                            out.push(Item {
+                                premise: i,
+                                path: path.clone(),
+                                terms: terms.clone(),
+                            });
+                            continue;
+                        };
+                        for g in ground.iter().filter(|g| g.ty() == &ty) {
+                            let (_, body) = self.open_forall_with(t, g)?.expect("universal");
+                            let mut ts = terms.clone();
+                            ts.push(g.clone());
+                            next.push((ts, body));
+                        }
                     }
+                    if out.len() + next.len() > MAX_INSTANCES {
+                        return Ok(out);
+                    }
+                    partial = next;
                 }
-                if out.len() + next.len() > MAX_INSTANCES {
-                    return Ok(out);
-                }
-                partial = next;
             }
         }
         Ok(out)
@@ -499,6 +651,8 @@ impl Logic {
 #[derive(Clone, Debug)]
 struct Item {
     premise: usize,
+    /// Conjunct selections applied to the premise first (true = left of `/\\`).
+    path: Vec<bool>,
     terms: Vec<Term>,
 }
 
@@ -547,4 +701,51 @@ fn ground_terms(ts: &[&Term]) -> Vec<Term> {
         walk(t, &mut out, 0);
     }
     out.into_iter().collect()
+}
+
+/// Does `t` contain `s` as a subterm (outside binders that capture its variables)?
+fn contains(t: &Term, s: &Term) -> bool {
+    if t == s {
+        return true;
+    }
+    match t.view() {
+        View::Comb(f, x) => contains(f, s) || contains(x, s),
+        View::Abs(..) => t
+            .dest_abs("#c")
+            .and_then(Result::ok)
+            .is_some_and(|(_, body)| contains(&body, s)),
+        View::Free(..) | View::Const(..) => false,
+    }
+}
+
+/// `t` with every occurrence of the subterm `s` replaced by the variable `x`.
+fn replace(t: &Term, s: &Term, x: &Term) -> R<Term> {
+    if t == s {
+        return Ok(x.clone());
+    }
+    Ok(match t.view() {
+        View::Comb(f, a) => Term::comb(&replace(f, s, x)?, &replace(a, s, x)?)?,
+        View::Abs(..) => {
+            let (v, body) = t.dest_abs("#r").expect("abstraction")?;
+            Term::abs(&v, &replace(&body, s, x)?)?
+        }
+        View::Free(..) | View::Const(..) => t.clone(),
+    })
+}
+
+/// The conjuncts of `t` (split recursively at top-level `/\`), each with its
+/// path of selections (true = left). A non-conjunction is its own only part.
+fn conjunct_parts(t: &Term, path: &mut Vec<bool>, out: &mut Vec<(Vec<bool>, Term)>) {
+    if let Some((f, r)) = t.dest_comb()
+        && let Some((and, l)) = f.dest_comb()
+        && matches!(and.view(), View::Const(n, _) if &**n == "and")
+    {
+        for (left, part) in [(true, l), (false, r)] {
+            path.push(left);
+            conjunct_parts(part, path, out);
+            path.pop();
+        }
+        return;
+    }
+    out.push((path.clone(), t.clone()));
 }

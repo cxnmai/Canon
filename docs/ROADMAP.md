@@ -13,10 +13,11 @@ This is the single source of truth for "what next". Milestones run in order unle
 
 Next, in order:
 1. **Model search at scale** (X1): SAT-backed model finder once a vocabulary has 2 relations at size 3; cheaper certification (X1 found certification dominates).
-2. **Automation gaps:** equality reasoning; quantifiers below connectives; the kernel/logic caching from research 09.
-3. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
-4. **Modal/deontic library (M4)** as `def` files (the fatalism file shows the pattern), then **controlled English (M5)** (prototype findings in X2), then **argumentation (M10)**.
-5. Corpus entries still open: C3 Gödel (needs quantification over properties), C4 Chisholm (needs a seriality declaration and a deontic `def` file), class-C entries of research 08.
+2. **Fidelity (X6, X8):** readings make interpretive choices explicit (`premise L [R]`, `question`, INTERPRETATION-SENSITIVE). Next, measure whether translators declare the readings that matter (X8), then ambiguity detection in controlled English (M5).
+3. **Automation gaps:** quantifiers below implications/disjunctions; the kernel/logic caching from research 09.
+4. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts (the prover already splits them internally).
+5. **Modal/deontic library (M4)** as `def` files (the fatalism file shows the pattern), then **controlled English (M5)** (prototype findings in X2), then **argumentation (M10)**.
+6. Corpus entries still open: C3 Gödel (needs quantification over properties), C4 Chisholm (needs a seriality declaration and a deontic `def` file), class-C entries of research 08.
 
 **Corpus track (C)** drives and regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
 
@@ -97,7 +98,9 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Classical logic as the tracked postulate `EXCLUDED_MIDDLE` (ADR 0012, `Logic::new_classical`): `excluded_middle`, `ccontr`, `bool_cases`, `eqf_intro`/`eqf_elim`. Every result that needs classical logic reports it; intuitionistic results report nothing.
 - [ ] `ETA_AX`, `SELECT_AX` (with the `@` constant) and `INFINITY_AX`, each added only when a proof first needs it (ADR 0012)
 - [x] Untrusted automation that produces kernel proofs: `Logic::taut` (classical tautologies over atoms), `Logic::prove_intuitionistic` (G4ip), and `Logic::prove` (ground instantiation, native minimization, one kernel proof); experiments X3 and X4
-- [ ] Automation: equality reasoning, existential premises, quantifiers below connectives (a tableau, per research 09)
+- [x] Automation: existential premises (`choose`), equality (ground substitution and symmetry lemmas, iterated, minimized), universals inside conjunctive premises
+- [ ] Automation: quantifiers below implications and disjunctions (a tableau, per research 09)
+- [x] Readings in `canon check`: `premise L [R]`, goals checked under every reading, `question` goals, INTERPRETATION-SENSITIVE when verdicts differ (`examples/corpus/c1-fatalism-readings.cn`)
 - [x] Finite enumerated types (`Logic::new_enum`): defined through `new_basic_type_definition` (no postulate); exhaustiveness `cases`, distinctness `distinct`, quantifiers and `=` over them in `eval`
 - [ ] Definitional packages: records (needed for `Maxim`); naturals only if needed
 - [x] `crates/cli`: `canon check <file>.cn` (v0 format: `var`, `premise`, `claim`, `refute`; exit status = all expectations met), run on `examples/corpus/*.cn` by `scripts/ci.sh`
