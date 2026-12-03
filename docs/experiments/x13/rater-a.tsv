@@ -1,0 +1,41 @@
+id	n	label	note
+R02	1	contested	Rare evasions alone do not entail unconstitutionality; this needs a legal theory about current conditions.
+R02	2	contested	Minority office-holding alone does not make a remedial statute unconstitutional.
+R02	3	contested	Turnout parity alone does not establish unconstitutionality; opponents argue the parity results from preclearance.
+R04	1	contested	Other uses being recognizable does not alone show that trading a gun is a statutory use.
+R04	2	contested	The dissent not contesting ordinary usage does not settle the statutory-meaning question.
+R04	3	contested	A first-to-mind example of use says nothing about whether the petitioner used a firearm.
+R05	1	granted	Intentional penalizing for traits tolerated in the other sex is just what the author means by sex playing a role; the link is the intended step.
+R06	1	contested	It reverses the quoted claim (idiomatic only with 'against') and is not obviously true.
+R06	2	granted	The Second Amendment text has no 'against' after 'bear Arms'; anyone can check this.
+R07	1	contested	Whether anything protected must be deeply rooted is the disputed test for unenumerated liberty.
+R07	2	contested	Whether abortion is rooted in history and tradition is the central empirical and historical dispute.
+R10	1	contested	Spending on 'priorities' does not entail spending on the NHS.
+R10	2	contested	Ending payments to Brussels does not entail the money goes to the NHS, and the gross figure ignores the rebate.
+R10	3	contested	What the EU takes is not what the NHS would get, given the rebate and other EU returns.
+R12	1	contested	A model's prediction does not show that the effect occurred; here the finding contradicts the model.
+R12	2	contested	Absence of evidence in one study does not entail absence of effect.
+R13	1	contested	The raw 77-cent figure for 'the same job' is itself disputed and, as stated, does not settle whether a real gap exists.
+R14	1	granted	Something provably true is true; this is near-trivial (though whether it was proven is separate).
+R15	1	contested	Having the goal does not entail that focused protection is the right or feasible means.
+R16	1	contested	People's belief in a hot hand is no evidence against it; the premise is neutral at best.
+R16	2	contested	No evidence of correlation in Celtics records does not entail there is no hot hand.
+R16	3	contested	A null result in one experiment does not entail that no player's chance rises after a hit.
+R17	1	contested	A mean effect of 0.22 supports retroactive influence only if the methodology and statistics are sound, which critics deny.
+R17	2	contested	Significant results do not entail the effect is real; replication and p-hacking are disputed.
+R17	3	contested	Testing for an effect does not imply it exists.
+R19	1	contested	Serving rich and poor alike does not rule out other confounding differences between the groups.
+R19	2	contested	Mixed supply within a street makes confounding less likely but does not rule it out.
+R19	3	contested	Pipes reaching every street does not entail the groups differ only in water supply.
+R24	1	contested	Belief alone is plainly compatible with knowledge, so a universal denial is false and unacceptable even to the author.
+R24	2	contested	Justified belief is the very thing Gettier says is not sufficient for knowledge; a universal denial overreaches and is false.
+R27	1	contested	One cold day outside does not refute a global warming claim; this is the fallacy at issue.
+R27	2	contested	Holding a snowball does not show the climate is not warming.
+R28	1	contested	The bet offer itself says nothing about whether the other side sincerely believes its view.
+R28	2	contested	2016 being the hottest year does not entail that the other side lacks sincere belief; it could be sincerely denied.
+R28	3	contested	Declining a bet has many explanations (risk aversion, bet framing) besides insincerity.
+R29	1	contested	Having the power to overturn the order does not by itself make someone hypocritical; they may have other reasons.
+R29	2	contested	Not being hypocritical need not imply overturning; one can refrain for principled reasons.
+R30	1	contested	A small percentage of income taxes does not show the tax is negligible against the national debt.
+R30	2	contested	A sub-$5 billion take is not by itself negligible; it is large in absolute terms.
+R30	3	contested	Equalling a week's debt interest does not by itself make a tax negligible against the debt.

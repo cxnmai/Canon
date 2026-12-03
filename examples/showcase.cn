@@ -114,6 +114,15 @@ Claim: Dana is a citizen.
     + ! x. excluded x ==> condP x        -- the exception read as closed-world
   AUTO-READINGS: the claim follows if `condP x ==> excluded x` is read as 'if and only if'. ⟧
 
+-- 8c. The step itself, and granted background.  [works, core notation: `background L: ...`;
+--     examples/corpus/e10-snow-background.cn; experiment X13]
+--     For a claim that does not follow, Canon also prints the step the argument takes (all its
+--     stated reasons => its conclusion), certified the same way. An author who grants that step
+--     declares it as background; every report then separates what is stated from what is granted.
+Background Step: if the pipes run down every street, neighbours have different supplies, and each
+  company supplies rich and poor alike, then the groups differ only in water supply.
+⟦ Proved. Rests on: Pipes, Mixed, Classes, Step (background). ⟧
+
 -- 9. Objections and replies: defeasible, outside the kernel (ADR 0004).  [planned M10]
 Objection O1 against Trust:
   Presumably making a false promise still realizes getting money,

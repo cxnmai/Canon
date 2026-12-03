@@ -374,3 +374,15 @@ Template:
   - Elicit ambiguity at translation time.
   - Then the remaining ROADMAP items.
 - **State:** all work committed and pushed; CI green at the time of push; no subagents running.
+
+## 2026-12-04: X13/X13b contestedness filtering refuted; the step and `background` kept
+- **Who:** omp agent (claude-opus-5-5); blind raters X13RaterA/B and X13bRaterA/B
+- **Did:**
+  - **X13** (pre-registered): blind raters labelled each certified bridge granted/contested. 37/40 were contested, controls stayed 25% quiet: **refuted**. Diagnosis: single-premise bridges overstate.
+  - **X13b** (registered before implementation; not held-out): rate the step the argument takes instead. Controls 33% quiet (line 40%): **refuted**. The raters' reasons show why: sound real arguments are inductive or evaluative, so their deductive step is rightly contested. No filter over deductive bridges can quiet them without hiding flaws. I stopped before a third rubric to avoid forking paths.
+  - **Kept:**
+    - `bridges::step`; the CLI prints "The step the argument takes" (certified like a bridge) before the localized bridges and drops a bridge equal to it.
+    - `background L: ...` premises (granted, marked `(background)` in reports).
+    - CLI test `background_premises_are_granted_and_marked`, corpus `e10-snow-background.cn`, showcase §8c.
+- **Evidence:** `x13/score.py` output in `docs/experiments/X13-contested-bridges.md`. The X13 packets reproduce exactly after the CLI change (`bridges.tsv` diff empty). `bash scripts/ci.sh` passes.
+- **Next (resume here):** a defeasible/strength layer, ROADMAP M10 (argumentation) and probability coherence. This is how Canon could distinguish Snow's strong inductive step from Inhofe's weak one. Before building, survey existing structured-argumentation tooling (ASPIC+, Carneades) for a certified strict core.

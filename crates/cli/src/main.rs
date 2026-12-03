@@ -23,6 +23,12 @@
 //! reading declared so far, and if the verdicts differ Canon prints
 //! INTERPRETATION-SENSITIVE: the conclusion depends on how the text is read.
 //!
+//! `background L: formula` declares an assumption the author grants rather
+//! than argues for (X13): it is used like a premise, and every report marks
+//! it `(background)`. When a claim does not follow, Canon prints the step the
+//! argument takes and the assumptions it would need; grant the harmless ones
+//! as background, and what remains is the crux.
+//!
 //! Predicates are free variables too: `var employee may_enter : 'person -> bool`.
 //! `gloss employee: is an employee` says how to read a symbol in English
 //! (ADR 0014): a verb phrase for a predicate or relation, a name for an
@@ -34,7 +40,7 @@
 //! status is 0 iff every `claim` was proved and every `refute` got a certified
 //! countermodel (`question`s never fail).
 
-use canon_audit::bridges::bridges;
+use canon_audit::bridges::{bridges, step};
 use canon_audit::readings::variants;
 use canon_audit::{Outcome, Premise, consistency, countermodel, report};
 use canon_english::{EnglishError, Lexicon, parse_sentence};
@@ -55,11 +61,13 @@ enum Stmt {
     /// `gloss symbol: phrase`.
     Gloss(String, String),
     Def(String, String),
-    /// A premise, optionally belonging to one reading (`premise L [A]: ...`).
+    /// A premise, optionally belonging to one reading (`premise L [A]: ...`);
+    /// `background` marks one the author grants rather than argues for.
     Premise {
         label: String,
         reading: Option<String>,
         body: String,
+        background: bool,
     },
     /// `claim` (refute = false) or `refute` (refute = true), optionally
     /// restricted to one reading and to the premises named after `from`.
@@ -164,13 +172,14 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                     }
                     Stmt::Def(name.to_string(), body.trim().to_string())
                 }
-                "premise" => {
+                "premise" | "background" => {
                     let (head, body) = labelled(rest)?;
                     let (label, reading) = split_reading(&head, n)?;
                     Stmt::Premise {
                         label,
                         reading,
                         body,
+                        background: kw == "background",
                     }
                 }
                 "claim" | "refute" | "question" => {
@@ -204,6 +213,8 @@ struct Declared {
     label: String,
     reading: Option<String>,
     statement: Term,
+    /// Granted by the author rather than argued for (`background`).
+    background: bool,
 }
 
 /// The outcome of checking one goal under one reading.
@@ -307,12 +318,27 @@ fn run_goal(
             for (p, v) in &c.assignment {
                 writeln!(out, "  {p} := {v}").ok();
             }
-            let found =
+            let whole = step(l, &stated, goal, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?;
+            if let Some(s) = &whole {
+                writeln!(
+                    out,
+                    "The step the argument takes (certified: with it the claim is proved, and the premises plus it have a model):\n  * {}{}",
+                    l.print_plain(&s.assumptions[0]),
+                    say(l, g, &s.assumptions[0])
+                )
+                .ok();
+            }
+            let mut found =
                 bridges(l, &stated, goal, MAX_DOMAIN, MAX_BRIDGES).map_err(|e| format!("{e:?}"))?;
+            found.retain(|b| {
+                whole
+                    .as_ref()
+                    .is_none_or(|s| s.assumptions != b.assumptions)
+            });
             if !found.is_empty() {
                 writeln!(
                     out,
-                    "Unstated assumptions that would make it follow (each certified: the claim is proved with it, and the premises plus it have a model):"
+                    "Where it can fail: unstated assumptions that would make it follow (each certified the same way):"
                 )
                 .ok();
                 for b in &found {
@@ -467,6 +493,7 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                 label,
                 reading,
                 body,
+                background,
             } => {
                 if premises.iter().any(|p| {
                     p.label == label
@@ -486,6 +513,7 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     label,
                     reading,
                     statement: t,
+                    background,
                 });
             }
             Stmt::Goal {
@@ -608,10 +636,15 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
 
 /// The audit's view of a declared premise: reading-specific labels say so.
 fn premise_of(p: &Declared) -> Premise {
+    let label = match &p.reading {
+        Some(r) => format!("{}[{r}]", p.label),
+        None => p.label.clone(),
+    };
     Premise {
-        label: match &p.reading {
-            Some(r) => format!("{}[{r}]", p.label),
-            None => p.label.clone(),
+        label: if p.background {
+            format!("{label} (background)")
+        } else {
+            label
         },
         statement: p.statement.clone(),
     }
@@ -661,7 +694,7 @@ mod tests {
                 .unwrap();
         assert_eq!(s.len(), 3);
         assert!(
-            matches!(&s[1].1, Stmt::Premise { label, reading: None, body } if label == "P" && body == "f a ==> g b")
+            matches!(&s[1].1, Stmt::Premise { label, reading: None, body, background: false } if label == "P" && body == "f a ==> g b")
         );
         let r = statements("premise L [A]: x\nclaim C [B] from L: y\n").unwrap();
         assert!(matches!(&r[0].1, Stmt::Premise { reading: Some(a), .. } if a == "A"));
@@ -722,6 +755,24 @@ mod tests {
             out.contains("Everything that deserves POW status is a lawful combatant."),
             "{out}"
         );
+    }
+
+    /// A claim that does not follow shows the step the argument takes;
+    /// granting it as `background` proves the claim, and the report marks it.
+    #[test]
+    fn background_premises_are_granted_and_marked() {
+        let base = "var a b c : bool\npremise A: a\npremise B: b\n";
+        let mut out = String::new();
+        assert!(
+            check(&format!("{base}refute C: c\n"), &mut out).unwrap(),
+            "{out}"
+        );
+        assert!(out.contains("The step the argument takes"), "{out}");
+        assert!(out.contains("  * a /\\ b ==> c"), "{out}");
+        let mut out = String::new();
+        let src = format!("{base}background Step: a /\\ b ==> c\nclaim C: c\n");
+        assert!(check(&src, &mut out).unwrap(), "{out}");
+        assert!(out.contains("Rests on: A, B, Step (background)."), "{out}");
     }
 
     /// A sentence with two scope readings is an error that offers both.

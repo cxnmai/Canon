@@ -1,0 +1,18 @@
+-- Corpus 10: John Snow's natural experiment (1855), the X13 background workflow.
+-- As stated, the conclusion does not follow: Canon prints the step the argument
+-- takes ("if these three facts, then the groups differ only in water supply").
+-- A reader who accepts that step grants it as `background`; the report then
+-- separates what the argument states from what it takes for granted.
+var pipes mixed classes only_water : bool
+gloss pipes: the pipes of both companies pass down every street
+gloss mixed: neighbouring houses often have different supplies
+gloss classes: each company supplies rich and poor alike
+gloss only_water: the two groups differ only in water supply
+
+premise Pipes: pipes
+premise Mixed: mixed
+premise Classes: classes
+refute AsStated: only_water
+
+background Step: "If the pipes of both companies pass down every street, neighbouring houses often have different supplies, and each company supplies rich and poor alike, then the two groups differ only in water supply."
+claim Granted: only_water

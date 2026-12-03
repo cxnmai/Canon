@@ -55,14 +55,7 @@ pub fn bridges(
     let mut terms: Vec<&Term> = premises.iter().collect();
     terms.push(goal);
     let (rules, facts) = candidates(l, &terms)?;
-    let mut subjects = subjects(goal, &terms)?;
-    if !subjects.is_empty() {
-        let mut with = premises.to_vec();
-        with.extend(subjects.iter().cloned());
-        if !matches!(consistency(l, &with, max_domain)?, Outcome::Model(_)) {
-            subjects.clear();
-        }
-    }
+    let subjects = enforced_subjects(l, premises, goal, &terms, max_domain)?;
     let ctx = Ctx {
         premises,
         goal,
@@ -101,6 +94,53 @@ pub fn bridges(
     found.sort_by_key(|b| (std::cmp::Reverse(used(b)), b.assumptions.len()));
     found.truncate(max);
     Ok(found)
+}
+
+/// The step itself: `p1 /\ ... /\ pn ==> goal`, the argument's corresponding
+/// conditional, certified like any bridge. It is the unit for asking whether
+/// the author's inference is acceptable (X13: single-premise bridges each
+/// overstate, so they are the wrong unit for that question). `None` when
+/// there are no premises, or when no model keeps the claim's subjects.
+pub fn step(l: &mut Logic, premises: &[Term], goal: &Term, max_domain: usize) -> R<Option<Bridge>> {
+    let Some((first, rest)) = premises.split_first() else {
+        return Ok(None);
+    };
+    let mut all = first.clone();
+    for p in rest {
+        all = l.mk_binop("and", &all, p)?;
+    }
+    let conditional = l.mk_binop("imp", &all, goal)?;
+    let mut terms: Vec<&Term> = premises.iter().collect();
+    terms.push(goal);
+    let subjects = enforced_subjects(l, premises, goal, &terms, max_domain)?;
+    let ctx = Ctx {
+        premises,
+        goal,
+        subjects: &subjects,
+        max_domain,
+    };
+    try_bridge(l, &ctx, std::slice::from_ref(&conditional))
+}
+
+/// The claim's subjects (`?x. A x`), or none if the premises alone already
+/// rule them out (then requiring them would reject every bridge).
+fn enforced_subjects(
+    l: &mut Logic,
+    premises: &[Term],
+    goal: &Term,
+    terms: &[&Term],
+    max_domain: usize,
+) -> R<Vec<Term>> {
+    let subjects = subjects(goal, terms)?;
+    if subjects.is_empty() {
+        return Ok(subjects);
+    }
+    let mut with = premises.to_vec();
+    with.extend(subjects.iter().cloned());
+    Ok(match consistency(l, &with, max_domain)? {
+        Outcome::Model(_) => subjects,
+        Outcome::NoModel { .. } => Vec::new(),
+    })
 }
 
 /// What every candidate is checked against.

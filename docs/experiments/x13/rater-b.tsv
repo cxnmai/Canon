@@ -1,0 +1,41 @@
+id	n	label	note
+R02	1	contested	A single favorable statistic does not by itself establish unconstitutionality; that is the contested legal step.
+R02	2	contested	A single favorable statistic does not by itself establish unconstitutionality; that is the contested legal step.
+R02	3	contested	A single favorable statistic does not by itself establish unconstitutionality; that is the contested legal step.
+R04	1	contested	Whether the existence of other uses settles that this use qualifies is exactly what the dissent disputes.
+R04	2	contested	Dissent not contesting a point does not make the legal conclusion true.
+R04	3	contested	A salient example of use cannot by itself entail that trading a gun is use.
+R05	1	granted	Penalizing a person for traits tolerated in the opposite sex is what it means for sex to play a role; the author obviously intends this link.
+R06	1	contested	Universal claim that "against" phrasing excludes unequivocal idiomatic meaning is a doubtful reading of the text and inverts the excerpt.
+R06	2	granted	The Second Amendment text plainly lacks "against" and a target of hostilities.
+R07	1	contested	That nothing protected is historically rooted is absurd as stated and not what the Court need mean; opponents reject the rooted test.
+R07	2	contested	Whether abortion is deeply rooted in history and tradition is the heart of the dispute.
+R10	1	contested	Spending on priorities need not mean spending on the NHS.
+R10	2	contested	The money not sent would not automatically go to the NHS (rebate, and the figure is disputed).
+R10	3	contested	The EU taking the sum does not mean the NHS would receive it.
+R12	1	contested	A model prediction does not show that the effect did not occur, and the study contradicts the model.
+R12	2	contested	Absence of evidence in one study does not entail absence of effect.
+R13	1	contested	Raw 77-cent ratio is not for the same job, and whether it constitutes a real gap is disputed.
+R14	1	granted	If the claim were actually proven, it would be true; the dispute is over whether it is proven.
+R15	1	contested	Whether that goal is the right one and whether focused protection achieves it is disputed.
+R16	1	contested	Belief in hot hands says nothing about whether it exists.
+R16	2	contested	Absence of evidence in one dataset does not entail the hot hand is absent.
+R16	3	contested	One small experiment finding no evidence does not entail no effect.
+R17	1	contested	An effect size does not show retroactive influence; methodological artefacts are alternatives.
+R17	2	contested	Statistical significance does not establish psi given priors and flexible analysis.
+R17	3	contested	Running experiments does not entail their hypothesis is true.
+R19	1	contested	Supplying both classes alike does not rule out other differences between the groups.
+R19	2	contested	Mixed supply by house does not by itself exclude other confounders.
+R19	3	contested	Pipe coverage does not exclude other differences between the groups.
+R24	1	contested	Belief does not preclude knowledge; the claim is false in general.
+R24	2	contested	Justification precluding knowledge is the opposite of the traditional analysis; only Gettier cases fail.
+R27	1	contested	Local cold weather does not refute a global warming record.
+R27	2	contested	A snowball does not refute global warming.
+R28	1	contested	Making a bet does not show opponents are insincere.
+R28	2	contested	A hot year does not show opponents are insincere.
+R28	3	contested	Declining a bet can have other motives besides disbelief in their position.
+R29	1	contested	Having the power to overturn does not make one hypocritical; one may lack the will or have other reasons.
+R29	2	contested	Non-hypocrites need not overturn the order; this is a dubious bridge.
+R30	1	contested	Being 0.4 percent of income taxes is not clearly negligible against the debt.
+R30	2	contested	Under 5 billion is not obviously negligible relative to debt.
+R30	3	contested	Paying a week of interest does not make the amount negligible.

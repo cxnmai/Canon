@@ -1,0 +1,41 @@
+id	n	english	formula	premise_link
+R02	1	If blatantly discriminatory evasions of federal decrees are rare in the covered jurisdictions, then the preclearance requirement is now unconstitutional.	evasions_rare ==> unconstitutional	1
+R02	2	If minority candidates hold office at unprecedented levels in the covered jurisdictions, then the preclearance requirement is now unconstitutional.	office_high ==> unconstitutional	1
+R02	3	If voter turnout and registration rates in the covered jurisdictions now approach parity, then the preclearance requirement is now unconstitutional.	parity ==> unconstitutional	1
+R04	1	If it is not the case that that fact precludes recognizing other uses that qualify, then the petitioner uses a firearm in his drug trafficking offense.	~ precludes_others ==> uses	1
+R04	2	If the dissent does not contend that it is unreasonable to say the petitioner used his MAC-10 by trading it, then the petitioner uses a firearm in his drug trafficking offense.	dissent_concedes ==> uses	1
+R04	3	If one example of use is the first to come to mind when "uses a firearm" is uttered, then the petitioner uses a firearm in his drug trafficking offense.	first_to_mind ==> uses	1
+R05	1	If the employer intentionally penalizes a person identified as male at birth for traits or actions it tolerates in an employee identified as female at birth, then the individual employee's sex plays an unmistakable and impermissible role in the discharge decision.	penalizes ==> sex_role	1
+R06	1	No occ that is followed by "against" and the target of hostilities unequivocally bears the idiomatic meaning of waging war.	! x. against x ==> ~ idiomatic x	0
+R06	2	The occurrence of "bear Arms" in the Second Amendment is not followed by "against" and the target of hostilities.	~ against a	0
+R07	1	Nothing that is protected by the Fourteenth Amendment is deeply rooted in history and tradition, an essential component of ordered liberty.	! x. protected x ==> ~ rooted x	0
+R07	2	The right to an abortion is not deeply rooted in history and tradition, an essential component of ordered liberty.	~ rooted abortion	0
+R10	1	If the UK spends the 350 million pounds every week on its priorities, then the NHS gets 350 million pounds every week.	spend_priorities ==> nhs_gets	1
+R10	2	If the UK stops sending 350 million pounds every week to Brussels, then the NHS gets 350 million pounds every week.	stop ==> nhs_gets	1
+R10	3	If the EU takes 350 million pounds every week, then the NHS gets 350 million pounds every week.	takes ==> nhs_gets	1
+R12	1	If the textbook model of the minimum wage predicts that the rise reduces employment, then it is not the case that the rise in New Jersey's minimum wage reduced employment at fast-food restaurants in the state.	model_predicts ==> ~ reduced	1
+R12	2	If the study finds no evidence that the rise in New Jersey's minimum wage reduced fast-food employment, then it is not the case that the rise in New Jersey's minimum wage reduced employment at fast-food restaurants in the state.	no_evidence ==> ~ reduced	1
+R13	1	If women earn about 77 cents for every dollar a man earns for working the same job, then the gender wage gap is real.	earn77 ==> gap	1
+R14	1	If it can be proven that most claimed research findings are false, then false findings are the majority of published research claims.	provable ==> most_false	1
+R15	1	If our goal is to minimize mortality and social harm until we reach herd immunity, then we should adopt focused protection.	goal ==> adopt	1
+R16	1	If basketball players and fans believe a player's chance of hitting is greater after a hit than after a miss, then a player's chance of hitting a shot is not greater after a hit than after a miss.	belief ==> ~ hot_hand	1
+R16	2	If the Boston Celtics' free-throw records provide no evidence for a positive correlation between successive shots, then a player's chance of hitting a shot is not greater after a hit than after a miss.	celtics ==> ~ hot_hand	1
+R16	3	If a controlled shooting experiment with Cornell's varsity teams provides no evidence for a positive correlation between successive shots, then a player's chance of hitting a shot is not greater after a hit than after a miss.	cornell ==> ~ hot_hand	1
+R17	1	If the mean effect size across all nine experiments was 0.22, then retroactive influence on cognition and affect exists.	mean_effect ==> psi	1
+R17	2	If all but one of the experiments yielded statistically significant results, then retroactive influence on cognition and affect exists.	most_sig ==> psi	1
+R17	3	If nine experiments with over 1,000 participants test for retroactive influence, then retroactive influence on cognition and affect exists.	nine ==> psi	1
+R19	1	If each water company supplies rich and poor alike, then the 300,000 persons, of various conditions and occupations and intimately mixed, are divided into two groups by no other circumstance than the difference of water supply.	both_classes ==> only_water	1
+R19	2	If a single house often has a different supply from the houses on either side, then the 300,000 persons, of various conditions and occupations and intimately mixed, are divided into two groups by no other circumstance than the difference of water supply.	mixed_houses ==> only_water	1
+R19	3	If the pipes of the two water companies pass down all the streets and into nearly all the courts and alleys, then the 300,000 persons, of various conditions and occupations and intimately mixed, are divided into two groups by no other circumstance than the difference of water supply.	pipes_everywhere ==> only_water	1
+R24	1	Nothing that believes that (e) is true knows that (e) is true.	! x. believes x ==> ~ knows x	0
+R24	2	Nothing that is justified in believing that (e) is true knows that (e) is true.	! x. justified x ==> ~ knows x	0
+R27	1	If it is very cold and unseasonable outside, then it is not the case that 2014 was the warmest year on record and the climate is warming.	cold ==> ~ warming	1
+R27	2	If the senator holds a snowball from just outside, then it is not the case that 2014 was the warmest year on record and the climate is warming.	snowball ==> ~ warming	1
+R28	1	If Nye bets 10,000 dollars that 2010-2020 will be the hottest decade on record, then it is not the case that Carlson's side believes its denial of warming.	bet_decade ==> ~ sincere	1
+R28	2	If 2016 was the hottest year on record, then it is not the case that Carlson's side believes its denial of warming.	hottest_2016 ==> ~ sincere	1
+R28	3	If Carlson's side would not take either bet, then it is not the case that Carlson's side believes its denial of warming.	refused ==> ~ sincere	1
+R29	1	Everything that has the power to overturn the order by joint resolution is hypocritical about the mask mandate.	! x. can_overturn x ==> hypocrite x	0
+R29	2	Everything that is not hypocritical about the mask mandate overturns the order.	! x. ~ hypocrite x ==> overturns x	0
+R30	1	If that is 0.4 percent of annual individual income taxes paid, then the new tax is negligible against the national debt.	pct ==> negligible	1
+R30	2	If the new tax will bring in less than 5 billion dollars per year, then the new tax is negligible against the national debt.	under5 ==> negligible	1
+R30	3	If that is enough to pay one week's interest on the national debt, then the new tax is negligible against the national debt.	week ==> negligible	1
