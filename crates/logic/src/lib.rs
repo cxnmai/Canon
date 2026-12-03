@@ -15,10 +15,12 @@
 //! ~    = \p. p ==> F
 //! ```
 
+mod auto;
 mod classical;
 mod finite;
+mod intuit;
 use canon_kernel::{KernelError, Term, Theory, Thm, Type, TypeKind, View};
-use canon_syntax::{Assoc, Notation, ParseError, parse_term, print_term};
+use canon_syntax::{Assoc, Notation, ParseError, parse_term, parse_term_with, print_term};
 pub use finite::EnumType;
 use std::collections::BTreeMap;
 
@@ -150,6 +152,11 @@ impl Logic {
 
     pub fn parse(&self, src: &str) -> R<Term> {
         Ok(parse_term(src, &self.thy, &self.nota)?)
+    }
+
+    /// Parse with declared free variables (bare `name` means `(name : ty)`).
+    pub fn parse_with(&self, src: &str, frees: &[(String, Type)]) -> R<Term> {
+        Ok(parse_term_with(src, &self.thy, &self.nota, frees)?)
     }
 
     pub fn print(&self, t: &Term) -> String {

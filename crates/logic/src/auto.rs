@@ -1,0 +1,482 @@
+//! Untrusted automation that produces kernel theorems (ROADMAP M2; experiment X3).
+//!
+//! - [`Logic::taut`] proves propositional tautologies. Maximal non-connective
+//!   boolean subterms, quantified ones included, are treated as atoms. A native
+//!   truth table decides the question first; the kernel proof then abstracts
+//!   the atoms to variables, splits on each with `bool_cases`, evaluates the
+//!   leaves with `eval`, and instantiates the atoms back.
+//! - [`Logic::prove`] proves a goal from premises (Gilmore-style). It tries
+//!   the problem propositionally; then strips the goal's leading `!`,
+//!   instantiates the premises' leading `!` with the ground terms of the
+//!   problem, and tries `?`-goals with each ground term as witness. All search
+//!   *and* premise minimization happen natively. The kernel builds one proof
+//!   for the final, minimized problem, so the theorem's hypotheses are exactly
+//!   the premises it needs.
+//!
+//! Not covered (yet): equality reasoning (substituting equals), existential
+//! premises, quantifiers below connectives, higher-order instantiation.
+
+use crate::{Logic, LogicError, R, shape};
+use canon_kernel::{Term, Thm, Type, View};
+use std::collections::BTreeSet;
+
+/// Propositional skeleton of a boolean term.
+#[derive(Clone, Debug)]
+enum Prop {
+    Atom(usize),
+    Const(bool),
+    Not(Box<Prop>),
+    Bin(Op, Box<Prop>, Box<Prop>),
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Op {
+    And,
+    Or,
+    Imp,
+    Iff,
+}
+
+impl Prop {
+    fn eval(&self, v: u64) -> bool {
+        match self {
+            Prop::Atom(i) => v >> i & 1 == 1,
+            Prop::Const(b) => *b,
+            Prop::Not(p) => !p.eval(v),
+            Prop::Bin(op, a, b) => {
+                let (a, b) = (a.eval(v), b.eval(v));
+                match op {
+                    Op::And => a && b,
+                    Op::Or => a || b,
+                    Op::Imp => !a || b,
+                    Op::Iff => a == b,
+                }
+            }
+        }
+    }
+}
+
+/// Atoms shared across the formulas of one problem.
+#[derive(Default)]
+struct Atoms(Vec<Term>);
+
+impl Atoms {
+    fn index(&mut self, t: &Term) -> usize {
+        match self.0.iter().position(|a| a == t) {
+            Some(i) => i,
+            None => {
+                self.0.push(t.clone());
+                self.0.len() - 1
+            }
+        }
+    }
+}
+
+/// Largest number of atoms the native check and the kernel proof accept.
+pub const MAX_ATOMS: usize = 20;
+/// Cap on premise instances generated per problem.
+pub const MAX_INSTANCES: usize = 400;
+
+impl Logic {
+    fn skeleton(&self, t: &Term, atoms: &mut Atoms) -> Prop {
+        let mut args = Vec::new();
+        let mut head = t;
+        while let Some((f, x)) = head.dest_comb() {
+            args.push(x);
+            head = f;
+        }
+        args.reverse();
+        if let View::Const(n, _) = head.view() {
+            let bin = |op, a: &Term, b: &Term, atoms: &mut Atoms| {
+                Prop::Bin(
+                    op,
+                    Box::new(self.skeleton(a, atoms)),
+                    Box::new(self.skeleton(b, atoms)),
+                )
+            };
+            match (&**n, args.as_slice()) {
+                ("T", []) => return Prop::Const(true),
+                ("F", []) => return Prop::Const(false),
+                ("not", [a]) => return Prop::Not(Box::new(self.skeleton(a, atoms))),
+                ("and", [a, b]) => return bin(Op::And, a, b, atoms),
+                ("or", [a, b]) => return bin(Op::Or, a, b, atoms),
+                ("imp", [a, b]) => return bin(Op::Imp, a, b, atoms),
+                ("=", [a, b]) if a.ty().is_bool() => return bin(Op::Iff, a, b, atoms),
+                _ => {}
+            }
+        }
+        Prop::Atom(atoms.index(t))
+    }
+
+    /// Native check: is `t` a propositional tautology over its atoms?
+    pub fn is_tautology(&self, t: &Term) -> R<bool> {
+        let mut atoms = Atoms::default();
+        let p = self.skeleton(t, &mut atoms);
+        let n = atoms.0.len();
+        if n > MAX_ATOMS {
+            return shape("is_tautology: too many atoms");
+        }
+        Ok((0..1u64 << n).all(|v| p.eval(v)))
+    }
+
+    /// `⊢ t` for a propositional tautology `t` (atoms as described in the module docs).
+    pub fn taut(&self, t: &Term) -> R<Thm> {
+        if !self.is_tautology(t)? {
+            return shape("taut: not a tautology");
+        }
+        let mut atoms = Atoms::default();
+        let p = self.skeleton(t, &mut atoms);
+        // Abstract the atoms to fresh boolean variables.
+        let mut xs = Vec::with_capacity(atoms.0.len());
+        for i in 0..atoms.0.len() {
+            let x = self.fresh(&format!("atom{i}"), &Type::bool(), &[t])?;
+            xs.push(x);
+        }
+        let abstracted = self.rebuild(&p, &xs)?;
+        let th = self.split(&abstracted, &xs)?;
+        let theta: Vec<(Term, Term)> = xs.iter().cloned().zip(atoms.0.iter().cloned()).collect();
+        let th = self.thy.inst(&theta, &th)?;
+        if th.concl() != t {
+            return shape("taut: atom abstraction did not round-trip");
+        }
+        Ok(th)
+    }
+
+    fn rebuild(&self, p: &Prop, xs: &[Term]) -> R<Term> {
+        Ok(match p {
+            Prop::Atom(i) => xs[*i].clone(),
+            Prop::Const(b) => self.konst(if *b { "T" } else { "F" })?,
+            Prop::Not(a) => Term::comb(&self.konst("not")?, &self.rebuild(a, xs)?)?,
+            Prop::Bin(op, a, b) => {
+                let (a, b) = (self.rebuild(a, xs)?, self.rebuild(b, xs)?);
+                match op {
+                    Op::And => self.mk_binop("and", &a, &b)?,
+                    Op::Or => self.mk_binop("or", &a, &b)?,
+                    Op::Imp => self.mk_binop("imp", &a, &b)?,
+                    Op::Iff => Term::mk_eq(&a, &b)?,
+                }
+            }
+        })
+    }
+
+    /// `⊢ phi` for a tautology over the boolean variables `xs`, by case splits.
+    fn split(&self, phi: &Term, xs: &[Term]) -> R<Thm> {
+        let thy = &self.thy;
+        let Some((x, rest)) = xs.split_first() else {
+            return self.eqt_elim(&self.eval(phi)?);
+        };
+        let lam = Term::abs(x, phi)?;
+        let case = |v: &str| -> R<Thm> {
+            let val = self.konst(v)?;
+            let inst = self.instance(&lam, &val)?; // phi[v/x]
+            let th = self.split(&inst, rest)?; // ⊢ phi[v/x]
+            let xv = thy.assume(&Term::mk_eq(x, &val)?)?;
+            let eq = self.rewrite_case(&lam, x, &val, &xv)?; // {x = v} ⊢ phi = phi[v/x]
+            Ok(thy.eq_mp(&self.sym(&eq)?, &th)?)
+        };
+        let (t, f) = (case("T")?, case("F")?);
+        self.disj_cases(&self.bool_cases(x)?, &t, &f)
+    }
+
+    // ---- proving a goal from premises ----
+
+    /// `Γ ⊢ goal` with `Γ` a minimal subset of `premises` (minimal for this
+    /// procedure: no single premise can be dropped), or `None` if the procedure
+    /// finds no proof. `None` does not mean the goal does not follow.
+    pub fn prove(&self, premises: &[Term], goal: &Term) -> R<Option<Thm>> {
+        let Some(plan) = self.plan(premises, goal)? else {
+            return Ok(None);
+        };
+        self.execute(premises, &plan).map(Some)
+    }
+
+    /// Search natively for a proof plan.
+    fn plan(&self, premises: &[Term], goal: &Term) -> R<Option<Plan>> {
+        // Level 0: propositional, premises as they are.
+        let level0: Vec<Item> = (0..premises.len())
+            .map(|i| Item {
+                premise: i,
+                terms: Vec::new(),
+            })
+            .collect();
+        if let Some(p) = self.try_plan(premises, level0, goal, Vec::new(), None)? {
+            return Ok(Some(p));
+        }
+        // Level 1: strip the goal's universals, instantiate premise universals.
+        let mut avoid: Vec<&Term> = premises.iter().collect();
+        avoid.push(goal);
+        let mut stripped = Vec::new();
+        let mut g = goal.clone();
+        while let Some((v, body)) = self.open_forall(&g, &avoid)? {
+            stripped.push(v);
+            g = body;
+        }
+        let mut problem_terms: Vec<&Term> = premises.iter().collect();
+        problem_terms.push(&g);
+        let ground = ground_terms(&problem_terms);
+        let items = self.instances(premises, &ground)?;
+        if self.dest_exists(&g).is_none() {
+            return self.try_plan(premises, items, &g, stripped, None);
+        }
+        // `?`-goal: try each ground term of the right type as the witness.
+        let (lam_ty, _) = self.dest_exists(&g).expect("checked");
+        for w in ground.iter().filter(|w| w.ty() == &lam_ty) {
+            let body = self.exists_instance(&g, w)?;
+            if let Some(p) = self.try_plan(
+                premises,
+                items.clone(),
+                &body,
+                stripped.clone(),
+                Some((g.clone(), w.clone())),
+            )? {
+                return Ok(Some(p));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Check `items ⟹ goal` natively, then minimize premises and items.
+    fn try_plan(
+        &self,
+        premises: &[Term],
+        items: Vec<Item>,
+        goal: &Term,
+        stripped: Vec<Term>,
+        witness: Option<(Term, Term)>,
+    ) -> R<Option<Plan>> {
+        let terms: Vec<Term> = items
+            .iter()
+            .map(|it| self.item_term(premises, it))
+            .collect::<R<_>>()?;
+        let mut atoms = Atoms::default();
+        let goal_p = self.skeleton(goal, &mut atoms);
+        let props: Vec<Prop> = terms.iter().map(|t| self.skeleton(t, &mut atoms)).collect();
+        if atoms.0.len() > MAX_ATOMS {
+            return Ok(None);
+        }
+        let n = atoms.0.len();
+        let valid = |keep: &[bool]| {
+            (0..1u64 << n)
+                .all(|v| goal_p.eval(v) || props.iter().zip(keep).any(|(p, &k)| k && !p.eval(v)))
+        };
+        let mut keep = vec![true; items.len()];
+        if !valid(&keep) {
+            return Ok(None);
+        }
+        // Minimize premises first (drop every item of a premise at once), then single items.
+        for i in 0..premises.len() {
+            let trial: Vec<bool> = keep
+                .iter()
+                .zip(&items)
+                .map(|(&k, it)| k && it.premise != i)
+                .collect();
+            if trial != keep && valid(&trial) {
+                keep = trial;
+            }
+        }
+        for j in 0..items.len() {
+            if keep[j] {
+                keep[j] = false;
+                if !valid(&keep) {
+                    keep[j] = true;
+                }
+            }
+        }
+        let items = items
+            .into_iter()
+            .zip(keep)
+            .filter(|(_, k)| *k)
+            .map(|(it, _)| it)
+            .collect();
+        Ok(Some(Plan {
+            items,
+            goal: goal.clone(),
+            stripped,
+            witness,
+        }))
+    }
+
+    /// Build the kernel proof for a plan.
+    fn execute(&self, premises: &[Term], plan: &Plan) -> R<Thm> {
+        let thy = &self.thy;
+        let mut ths = Vec::with_capacity(plan.items.len());
+        for it in &plan.items {
+            let mut th = thy.assume(&premises[it.premise])?;
+            for t in &it.terms {
+                th = self.spec(t, &th)?;
+            }
+            ths.push(th);
+        }
+        // Intuitionistic first: a proof found there uses no postulate (X4).
+        let mut th = match self.prove_intuitionistic(&ths, &plan.goal)? {
+            Some(th) => th,
+            None => {
+                // ⊢ i1 ==> (i2 ==> … ==> goal) classically, then modus ponens with each item.
+                let mut imp = plan.goal.clone();
+                for th in ths.iter().rev() {
+                    imp = self.mk_binop("imp", th.concl(), &imp)?;
+                }
+                let mut th = self.taut(&imp)?;
+                for item in &ths {
+                    th = self.mp(&th, item)?;
+                }
+                th
+            }
+        };
+        if let Some((ex, w)) = &plan.witness {
+            th = self.exists(ex, w, &th)?;
+        }
+        for v in plan.stripped.iter().rev() {
+            th = self.generalize(v, &th)?;
+        }
+        Ok(th)
+    }
+
+    fn item_term(&self, premises: &[Term], it: &Item) -> R<Term> {
+        let mut t = premises[it.premise].clone();
+        for x in &it.terms {
+            let (_, body) = self
+                .open_forall_with(&t, x)?
+                .ok_or(LogicError::Shape("item_term: not a universal"))?;
+            t = body;
+        }
+        Ok(t)
+    }
+
+    /// Every premise as is, plus its *full* instances over `ground`: every
+    /// leading `!` instantiated. Partial instances are never needed (a full
+    /// instance follows from them) and would only add atoms.
+    fn instances(&self, premises: &[Term], ground: &[Term]) -> R<Vec<Item>> {
+        let mut out: Vec<Item> = (0..premises.len())
+            .map(|i| Item {
+                premise: i,
+                terms: Vec::new(),
+            })
+            .collect();
+        for (i, p) in premises.iter().enumerate() {
+            if self.forall_type(p).is_none() {
+                continue;
+            }
+            let mut partial: Vec<(Vec<Term>, Term)> = vec![(Vec::new(), p.clone())];
+            while !partial.is_empty() {
+                let mut next = Vec::new();
+                for (terms, t) in &partial {
+                    let Some(ty) = self.forall_type(t) else {
+                        out.push(Item {
+                            premise: i,
+                            terms: terms.clone(),
+                        });
+                        continue;
+                    };
+                    for g in ground.iter().filter(|g| g.ty() == &ty) {
+                        let (_, body) = self.open_forall_with(t, g)?.expect("universal");
+                        let mut ts = terms.clone();
+                        ts.push(g.clone());
+                        next.push((ts, body));
+                    }
+                }
+                if out.len() + next.len() > MAX_INSTANCES {
+                    return Ok(out);
+                }
+                partial = next;
+            }
+        }
+        Ok(out)
+    }
+
+    fn forall_type(&self, t: &Term) -> Option<Type> {
+        let (f, lam) = t.dest_comb()?;
+        match (f.view(), lam.view()) {
+            (View::Const(n, _), View::Abs(_, ty)) if &**n == "forall" => Some(ty.clone()),
+            _ => None,
+        }
+    }
+
+    /// For `! x. body`, a fresh variable and `body[v/x]`.
+    fn open_forall(&self, t: &Term, avoid: &[&Term]) -> R<Option<(Term, Term)>> {
+        let Some(ty) = self.forall_type(t) else {
+            return Ok(None);
+        };
+        let (_, lam) = t.dest_comb().expect("universal");
+        let View::Abs(name, _) = lam.view() else {
+            unreachable!()
+        };
+        let v = self.fresh(name, &ty, avoid)?;
+        let body = self.instance(lam, &v)?;
+        Ok(Some((v, body)))
+    }
+
+    fn open_forall_with(&self, t: &Term, x: &Term) -> R<Option<(Term, Term)>> {
+        if self.forall_type(t).is_none() {
+            return Ok(None);
+        }
+        let (_, lam) = t.dest_comb().expect("universal");
+        Ok(Some((x.clone(), self.instance(lam, x)?)))
+    }
+
+    fn dest_exists(&self, t: &Term) -> Option<(Type, Term)> {
+        let (f, lam) = t.dest_comb()?;
+        match (f.view(), lam.view()) {
+            (View::Const(n, _), View::Abs(_, ty)) if &**n == "exists" => {
+                Some((ty.clone(), lam.clone()))
+            }
+            _ => None,
+        }
+    }
+
+    fn exists_instance(&self, t: &Term, w: &Term) -> R<Term> {
+        let (_, lam) = self
+            .dest_exists(t)
+            .ok_or(LogicError::Shape("not an existential"))?;
+        self.instance(&lam, w)
+    }
+}
+
+/// One proof ingredient: a premise, instantiated at `terms` (empty = as is).
+#[derive(Clone, Debug)]
+struct Item {
+    premise: usize,
+    terms: Vec<Term>,
+}
+
+#[derive(Clone, Debug)]
+struct Plan {
+    items: Vec<Item>,
+    goal: Term,
+    stripped: Vec<Term>,
+    witness: Option<(Term, Term)>,
+}
+
+/// Free variables and constants of first-order type (not bool, not functions).
+fn ground_terms(ts: &[&Term]) -> Vec<Term> {
+    fn walk(t: &Term, out: &mut BTreeSet<Term>, depth: usize) {
+        match t.view() {
+            View::Free(..) | View::Const(..) => {
+                if !t.ty().is_bool() && t.ty().dest_fun().is_none() {
+                    out.insert(t.clone());
+                }
+            }
+            View::Comb(f, x) => {
+                walk(f, out, depth);
+                walk(x, out, depth);
+            }
+            View::Abs(..) => {
+                if let Some(Ok((_, body))) = t.dest_abs(&format!("#g{depth}")) {
+                    let mut inner = BTreeSet::new();
+                    walk(&body, &mut inner, depth + 1);
+                    // Drop the opened bound variable itself.
+                    out.extend(
+                        inner.into_iter().filter(
+                            |g| !matches!(g.view(), View::Free(n, _) if n.starts_with("#g")),
+                        ),
+                    );
+                }
+            }
+        }
+    }
+    let mut out = BTreeSet::new();
+    for t in ts {
+        walk(t, &mut out, 0);
+    }
+    out.into_iter().collect()
+}

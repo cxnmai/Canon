@@ -15,6 +15,7 @@
 //! - a *principle* maps (structure, maxim) to pass/fail.
 
 pub mod analysis;
+pub mod cnl_proto;
 pub mod examples;
 pub mod sample;
 pub mod t2;

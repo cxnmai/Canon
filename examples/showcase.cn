@@ -2,8 +2,11 @@
 --
 -- Rule (AGENTS.md §2): update this file in the same commit that adds or changes
 -- a user-facing capability. Each block is tagged [works] or [planned Mn] (the
--- milestone in docs/ROADMAP.md that makes it work). Today only the kernel exists,
--- so this file is the *target syntax* (ADR 0007), not yet checkable.
+-- milestone in docs/ROADMAP.md that makes it work). This file is the *target
+-- syntax* (ADR 0007, controlled English, M5), so it is not yet checkable as a
+-- whole. What works today on core notation: `canon check` on files like
+-- examples/corpus/entry.cn (declared variables, premises, claims proved
+-- automatically, refutations with certified countermodels, the premise report).
 --
 -- `--` starts a comment. Lines starting with ⟦ show what `canon check` prints
 -- back (the echo); they are output, not source.

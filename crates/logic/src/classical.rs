@@ -129,13 +129,13 @@ impl Logic {
     }
 
     /// For `lam = \x. body` and a value `v`: `body[v]`.
-    fn instance(&self, lam: &Term, v: &Term) -> R<Term> {
+    pub(crate) fn instance(&self, lam: &Term, v: &Term) -> R<Term> {
         let red = self.head_beta(&Term::comb(lam, v)?)?;
         Ok(red.concl().dest_eq().expect("equation").1.clone())
     }
 
     /// From `{x = v}`, `⊢ body[x] = body[v]`, for `lam = \y. body[y]`.
-    fn rewrite_case(&self, lam: &Term, x: &Term, v: &Term, xv: &Thm) -> R<Thm> {
+    pub(crate) fn rewrite_case(&self, lam: &Term, x: &Term, v: &Term, xv: &Thm) -> R<Thm> {
         let thy = &self.thy;
         let at_x = self.head_beta(&Term::comb(lam, x)?)?; // ⊢ lam x = body[x]
         let at_v = self.head_beta(&Term::comb(lam, v)?)?; // ⊢ lam v = body[v]

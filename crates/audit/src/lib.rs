@@ -530,6 +530,19 @@ pub struct Premise {
     pub statement: Term,
 }
 
+/// How a used premise relates to the claim, given *all* declared premises.
+#[derive(Clone, Debug)]
+pub enum Role {
+    /// A certified countermodel: every other declared premise holds and the
+    /// claim fails. Every support for the claim among the declared premises
+    /// contains this premise.
+    Needed(Certificate),
+    /// The claim also follows without it, from these declared premises.
+    Replaceable { by: Vec<String> },
+    /// Neither a countermodel (up to the bound) nor an alternative proof found.
+    Undecided { searched_up_to: usize },
+}
+
 /// What a theorem rests on, audited.
 #[derive(Clone, Debug)]
 pub struct Report {
@@ -543,19 +556,19 @@ pub struct Report {
     pub undeclared: Vec<String>,
     /// Postulates the proof used (e.g. `EXCLUDED_MIDDLE`).
     pub postulates: Vec<String>,
-    /// A certified model of the used premises, or the bound searched.
+    /// A certified model of *all* declared premises, or the bound searched.
     pub consistency: Outcome,
-    /// For each used premise, whether the claim needs it.
-    pub necessity: Vec<(String, Necessity)>,
+    /// For each used premise, its role given all declared premises.
+    pub roles: Vec<(String, Role)>,
 }
 
 impl Report {
-    /// Every used premise has a certified countermodel. Because entailment is
-    /// monotone, the used set is then minimal: no proper subset proves the claim.
-    pub fn minimal(&self) -> bool {
-        self.necessity
-            .iter()
-            .all(|(_, n)| matches!(n, Necessity::Needed(_)))
+    /// Every used premise is needed even given all other declared premises.
+    /// Then the used set is the *unique* minimal support among the declared
+    /// premises: every support contains each of them (and, by monotonicity,
+    /// no proper subset of it proves the claim).
+    pub fn unique_minimal(&self) -> bool {
+        self.roles.iter().all(|(_, r)| matches!(r, Role::Needed(_)))
     }
 }
 
@@ -571,9 +584,27 @@ pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) 
         .filter(|h| !premises.iter().any(|p| &p.statement == *h))
         .map(|h| l.print(h))
         .collect();
-    let statements: Vec<Term> = used.iter().map(|p| p.statement.clone()).collect();
-    let consistency = consistency(l, &statements, max_domain)?;
-    let verdicts = necessity(l, &statements, th.concl(), max_domain)?;
+    let all: Vec<Term> = premises.iter().map(|p| p.statement.clone()).collect();
+    let consistency = consistency(l, &all, max_domain)?;
+    let mut roles = Vec::with_capacity(used.len());
+    for p in &used {
+        let others: Vec<&Premise> = premises.iter().filter(|q| q.label != p.label).collect();
+        let rest: Vec<Term> = others.iter().map(|q| q.statement.clone()).collect();
+        let role = match countermodel(l, &rest, th.concl(), max_domain)? {
+            Outcome::Model(c) => Role::Needed(c),
+            Outcome::NoModel { searched_up_to } => match l.prove(&rest, th.concl())? {
+                Some(alt) => Role::Replaceable {
+                    by: others
+                        .iter()
+                        .filter(|q| alt.hyps().contains(&q.statement))
+                        .map(|q| q.label.clone())
+                        .collect(),
+                },
+                None => Role::Undecided { searched_up_to },
+            },
+        };
+        roles.push((p.label.clone(), role));
+    }
     Ok(Report {
         claim: l.print(th.concl()),
         used: used.iter().map(|p| p.label.clone()).collect(),
@@ -585,7 +616,7 @@ pub fn report(l: &mut Logic, th: &Thm, premises: &[Premise], max_domain: usize) 
         undeclared,
         postulates: th.postulates().iter().map(|p| p.to_string()).collect(),
         consistency,
-        necessity: used.iter().map(|p| p.label.clone()).zip(verdicts).collect(),
+        roles,
     })
 }
 
@@ -614,29 +645,41 @@ impl std::fmt::Display for Report {
         writeln!(f, "Undeclared assumptions: {}.", list(&self.undeclared))?;
         writeln!(f, "Postulates: {}.", list(&self.postulates))?;
         match &self.consistency {
-            Outcome::Model(c) => writeln!(f, "Consistent: certified model with {}.", model(c))?,
+            Outcome::Model(c) => writeln!(
+                f,
+                "Declared premises consistent: certified model with {}.",
+                model(c)
+            )?,
             Outcome::NoModel { searched_up_to } => writeln!(
                 f,
-                "Consistency not shown: no model with at most {searched_up_to} element(s)."
+                "WARNING: no model of the declared premises with at most {searched_up_to} element(s); they may be inconsistent, which would make every claim follow vacuously."
             )?,
         }
-        for (label, n) in &self.necessity {
-            match n {
-                Necessity::Needed(c) => writeln!(
+        for (label, role) in &self.roles {
+            match role {
+                Role::Needed(c) => writeln!(
                     f,
-                    "{label}: needed; certified countermodel with {}.",
+                    "{label}: needed, even given every other declared premise; certified countermodel with {}.",
                     model(c)
                 )?,
-                Necessity::NotShownNecessary { searched_up_to } => writeln!(
+                Role::Replaceable { by } => writeln!(
                     f,
-                    "{label}: not shown necessary (no countermodel with at most {searched_up_to} element(s))."
+                    "{label}: replaceable; the claim also follows from {}.",
+                    list(by)
+                )?,
+                Role::Undecided { searched_up_to } => writeln!(
+                    f,
+                    "{label}: undecided (no countermodel with at most {searched_up_to} element(s), no alternative proof found)."
                 )?,
             }
         }
-        if self.minimal() {
-            write!(f, "Minimal: yes, every premise is needed.")
+        if self.unique_minimal() {
+            write!(
+                f,
+                "Minimal: yes, and unique among the declared premises (every premise it rests on is needed)."
+            )
         } else {
-            write!(f, "Minimal: not shown.")
+            write!(f, "Minimal and unique: not shown.")
         }
     }
 }

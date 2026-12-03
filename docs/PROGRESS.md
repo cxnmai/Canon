@@ -234,3 +234,27 @@ Template:
 - **Evidence:** `cargo run --release -p canon-audit --example fatalism` printed the countermodel (worlds dom2_0/dom2_1, r = {(0,1)}, k = s = {0}) and the reading-B report above. `cargo test -p canon-audit`: 2 + 7 tests pass. `cargo run --release -p canon-lab --bin t6_explore small`: 21 minimal impossibilities in 6.6 s. Full pre-push checks: see the commit.
 - **Next:** automation (tautology checker, small first-order search), then the `canon check` CLI over core notation, then C2–C5.
 - **Blockers / risks:** None. The modal encoding is hand-written until M4. Brute-force model search limits countermodels to small domains.
+
+## 2026-12-03: Automation, `canon check`, report fixes, and the first experiments (X2–X4)
+- **Who:** omp agent (claude-opus-5-5), with five subagents (three research surveys, two experiments)
+- **Did:**
+  - User direction: run research and engineering in parallel, and treat research as *hypothesis testing of new systems* as well as literature review. Added `docs/experiments/README.md` (the prediction is registered before the run; refuted results are results) and a pointer in AGENTS.md.
+  - Automation (`crates/logic/src/auto.rs`, `intuit.rs`):
+    - `taut`: atoms abstracted, then a native truth table, then a kernel proof by case splits.
+    - `prove`: Gilmore-style ground instantiation, with search and premise minimization done natively and one kernel proof built for the minimized problem.
+    - `prove_intuitionistic`: a G4ip search that builds kernel theorems directly. It is tried first, so reports claim classical logic only when the argument needs it.
+  - Parser: a declared free-variable context (`parse_term_with`, `Logic::parse_with`).
+  - New crate `crates/cli`, binary `canon`. `canon check file.cn` reads the v0 format (`var`, `premise`, `claim`, `refute`) and prints a premise report, a certified countermodel, or "undecided". The exit status says whether every expectation was met. First corpus file: `examples/corpus/entry.cn`.
+  - Report fixes from research 07, which found two real weaknesses:
+    - Necessity is now judged relative to *all* declared premises: `Role::{Needed, Replaceable{by}, Undecided}`, and `Report::unique_minimal()`.
+    - Consistency is checked on the full declared set, with a WARNING when no model is found.
+  - `scripts/ci.sh` is now the single list of checks; CI calls it. It also runs `canon check` on every corpus file.
+  - Research: `docs/research/07-argument-audit-prior-art.md` (closest prior art is ACE/RACE for minimal premise subsets and Alloy for cores and instances; Canon's novelty is the combination with kernel certification), `08-argument-corpus.md` (12 arguments with sourced diagnoses and predictions), and `09-proof-automation.md` (LCF automation design and kernel bottlenecks).
+  - Experiments: X2 (scope-reading prototype, by a subagent; `crates/lab/src/cnl_proto.rs`), X3 (automation coverage), X4 (intuitionistic-first). X1 (countermodel scaling) is still running.
+- **Evidence:**
+  - X3: 12/12 valid arguments proved from exactly the needed premises, median 17.8 ms; 6/6 invalid ones rejected in under 0.1 ms.
+  - X4: V1–V11 report no postulates and V12 alone reports `EXCLUDED_MIDDLE`, as predicted. The median also fell to 0.8 ms (unpredicted).
+  - X2: controls get exactly 1 reading (13/13); literature sentences get 1–8, median 2. With 3 scope bearers there are 6–8 readings, so cap them at 2 per clause.
+  - `bash scripts/ci.sh`: all checks passed (including `canon check examples/corpus/entry.cn`, exit 0).
+- **Next:** X5, scoring the corpus; the report gaps (alternative supports, minimal inconsistent subsets); equality and existential premises in automation.
+- **Blockers / risks:** X2's expected readings were chosen by the same agent that built the prototype, and its emitted formulas were not parsed by `canon-logic`. Brute-force model search remains the scaling risk (X1 pending).

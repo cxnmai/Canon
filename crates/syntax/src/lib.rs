@@ -25,7 +25,7 @@
 mod parse;
 mod print;
 
-pub use parse::{ParseError, parse_term, parse_type};
+pub use parse::{ParseError, parse_term, parse_term_with, parse_type};
 pub use print::{print_term, print_type};
 
 /// Associativity of an infix operator.

@@ -32,6 +32,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "canon-cli"
+version = "0.0.0"
+dependencies = [
+ "canon-audit",
+ "canon-kernel",
+ "canon-logic",
+ "canon-syntax",
+]
+
+[[package]]
 name = "canon-kernel"
 version = "0.0.0"
 

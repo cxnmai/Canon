@@ -1,0 +1,13 @@
+-- The badge rule (README example), with an idle premise and a non-consequence.
+var dana bob : 'person
+var employee badge may_enter : 'person -> bool
+var raining : bool
+
+premise Rule: ! x : 'person. employee x /\ badge x ==> may_enter x
+premise Employee: employee dana
+premise Badge: badge dana
+premise BobEmployee: employee bob
+premise Rain: raining
+
+claim DanaEnters: may_enter dana
+refute BobEnters: may_enter bob   -- Bob's badge is not stated

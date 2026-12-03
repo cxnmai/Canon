@@ -1,0 +1,22 @@
+[package]
+name = "canon-cli"
+version = "0.0.0"
+description = "The `canon` command: check .cn files and print a premise report per claim"
+publish = false
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "canon"
+path = "src/main.rs"
+
+[dependencies]
+canon-audit = { path = "../audit" }
+canon-kernel = { path = "../kernel" }
+canon-logic = { path = "../logic" }
+canon-syntax = { path = "../syntax" }
+
+[lints]
+workspace = true

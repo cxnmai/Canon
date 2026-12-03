@@ -4,11 +4,18 @@ This is the single source of truth for "what next". Milestones run in order unle
 
 ## Current focus
 
-**Scope (ADR 0013): a general language for auditing arguments.** Kant is one case study and is parked. Done so far: the kernel (M1); core notation, the bool library with tracked classical logic, and finite types (M2); and the certified audit (M3): countermodels, consistency witnesses, and the premise report (used, unused and undeclared premises; postulates; minimality). Next, in order:
-1. **Automation (M2):** a tautology checker and small first-order proof search, so `canon check` can find proofs of short arguments itself.
-2. **`canon check` CLI (M2):** a `.cn` file of labelled premises and claims in core notation → one premise report per claim.
-3. **Modal/deontic library (M4):** worlds as a sort, with "must"/"may" as definitions. The fatalism example already works hand-encoded.
-4. **Controlled English (M5)**, then **argumentation (M10)**.
+**Scope (ADR 0013): a general language for auditing arguments.** Kant is one case study and is parked. Done so far:
+- the kernel (M1);
+- core notation with declared free variables, the bool library with tracked classical logic, and finite types (M2);
+- **automation**: Gilmore-style `prove` with native search and minimization, an intuitionistic-first G4ip search, and a classical tautology fallback (experiments X3, X4);
+- the **`canon check` CLI** over core-notation `.cn` files, run on `examples/corpus/` in CI;
+- the certified audit (M3): countermodels, consistency of *all* declared premises, and roles needed/replaceable/undecided relative to all declared premises (research 07).
+
+Next, in order:
+1. **Corpus scoring (X5):** encode the class-A entries of [research/08](research/08-argument-corpus.md) as `.cn` files and score Canon against their predictions.
+2. **Report gaps from research 07:** enumerate alternative minimal supports, list minimal inconsistent subsets when the declared premises have no model, and split conjunctive premises.
+3. **Automation gaps:** equality reasoning, existential premises, and the kernel/logic caching from research 09.
+4. **Modal/deontic library (M4)**, then **controlled English (M5)** (prototype findings in X2), then **argumentation (M10)**.
 
 **Corpus track (C)** drives and regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
 
@@ -87,10 +94,11 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Derived rules for `?`, `\/`, `~`, `F`: EXISTS, CHOOSE, DISJ1/2, DISJ_CASES, NOT_INTRO/ELIM, CONTR (tests check the exact hypothesis sets)
 - [x] Classical logic as the tracked postulate `EXCLUDED_MIDDLE` (ADR 0012, `Logic::new_classical`): `excluded_middle`, `ccontr`, `bool_cases`, `eqf_intro`/`eqf_elim`. Every result that needs classical logic reports it; intuitionistic results report nothing.
 - [ ] `ETA_AX`, `SELECT_AX` (with the `@` constant) and `INFINITY_AX`, each added only when a proof first needs it (ADR 0012)
-- [ ] Untrusted automation that produces kernel proofs: rewriting, a tautology checker, a first-order search for small goals
+- [x] Untrusted automation that produces kernel proofs: `Logic::taut` (classical tautologies over atoms), `Logic::prove_intuitionistic` (G4ip), and `Logic::prove` (ground instantiation, native minimization, one kernel proof); experiments X3 and X4
+- [ ] Automation: equality reasoning, existential premises, quantifiers below connectives (a tableau, per research 09)
 - [x] Finite enumerated types (`Logic::new_enum`): defined through `new_basic_type_definition` (no postulate); exhaustiveness `cases`, distinctness `distinct`, quantifiers and `=` over them in `eval`
 - [ ] Definitional packages: records (needed for `Maxim`); naturals only if needed
-- [ ] `crates/cli`: `canon check <file>.cn` prints each theorem with its premises
+- [x] `crates/cli`: `canon check <file>.cn` (v0 format: `var`, `premise`, `claim`, `refute`; exit status = all expectations met), run on `examples/corpus/*.cn` by `scripts/ci.sh`
 
 ## M3. Assumption audit, consistency witnesses & countermodels: ADR 0006
 

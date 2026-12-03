@@ -87,6 +87,9 @@ struct Parser<'a> {
     nota: &'a Notation,
     /// Enclosing binders, innermost last.
     bound: Vec<(String, Type)>,
+    /// Declared free variables: a bare name resolves to `(name : ty)` unless a
+    /// binder shadows it. Checked after binders, before constants.
+    frees: &'a [(String, Type)],
     /// Current recursion depth of `expr`/`ty`, bounded by `MAX_NEST`.
     nest: u32,
 }
@@ -298,6 +301,9 @@ impl<'a> Parser<'a> {
                 if let Some((_, ty)) = self.bound.iter().rev().find(|(b, _)| *b == n) {
                     return self.kernel(Term::free(&n, ty.clone()));
                 }
+                if let Some((_, ty)) = self.frees.iter().find(|(f, _)| *f == n) {
+                    return self.kernel(Term::free(&n, ty.clone()));
+                }
                 match self.thy.const_type(&n) {
                     Some(g) => {
                         let mut vars = std::collections::BTreeSet::new();
@@ -354,7 +360,12 @@ impl<'a> Parser<'a> {
     }
 }
 
-fn parser<'a>(src: &str, thy: &'a Theory, nota: &'a Notation) -> R<Parser<'a>> {
+fn parser<'a>(
+    src: &str,
+    thy: &'a Theory,
+    nota: &'a Notation,
+    frees: &'a [(String, Type)],
+) -> R<Parser<'a>> {
     Ok(Parser {
         toks: lex(src, nota)?,
         pos: 0,
@@ -362,12 +373,24 @@ fn parser<'a>(src: &str, thy: &'a Theory, nota: &'a Notation) -> R<Parser<'a>> {
         thy,
         nota,
         bound: Vec::new(),
+        frees,
         nest: 0,
     })
 }
 
 pub fn parse_term(src: &str, thy: &Theory, nota: &Notation) -> R<Term> {
-    let mut p = parser(src, thy, nota)?;
+    parse_term_with(src, thy, nota, &[])
+}
+
+/// Parse with declared free variables: a bare `name` from `frees` means
+/// `(name : ty)`. Binders shadow declared names; constants come last.
+pub fn parse_term_with(
+    src: &str,
+    thy: &Theory,
+    nota: &Notation,
+    frees: &[(String, Type)],
+) -> R<Term> {
+    let mut p = parser(src, thy, nota, frees)?;
     let t = p.expr(0)?;
     if p.pos != p.toks.len() {
         return p.err("unexpected input after the term");
@@ -377,7 +400,7 @@ pub fn parse_term(src: &str, thy: &Theory, nota: &Notation) -> R<Term> {
 
 pub fn parse_type(src: &str, thy: &Theory) -> R<Type> {
     let nota = Notation::default();
-    let mut p = parser(src, thy, &nota)?;
+    let mut p = parser(src, thy, &nota, &[])?;
     let t = p.ty()?;
     if p.pos != p.toks.len() {
         return p.err("unexpected input after the type");

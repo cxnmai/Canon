@@ -152,15 +152,71 @@ fn premise_report_finds_the_minimal_set_and_flags_undeclared_assumptions() {
     assert_eq!(r.unused, ["Unused"]);
     assert!(r.undeclared.is_empty() && r.postulates.is_empty());
     assert!(matches!(r.consistency, Outcome::Model(_)));
-    assert!(r.minimal());
+    assert!(r.unique_minimal());
     let text = r.to_string();
     assert!(text.contains("Rests on: Hi, Trust."), "{text}");
     assert!(
-        text.ends_with("Minimal: yes, every premise is needed."),
+        text.ends_with("Minimal: yes, and unique among the declared premises (every premise it rests on is needed)."),
         "{text}"
     );
     // Declaring only Hi: Trust becomes an undeclared assumption, and the report says so.
     let r = report(&mut l, &th, &declared[..1], 3).unwrap();
     assert_eq!(r.used, ["Hi"]);
     assert_eq!(r.undeclared, [l.print(&premises[1])]);
+}
+
+#[test]
+fn report_flags_replaceable_premises_and_inconsistent_declarations() {
+    use canon_audit::{Premise, Role, report};
+    let mut l = Logic::new_classical().unwrap();
+    let p = |l: &Logic, s: &str| l.parse(s).unwrap();
+    // Two independent routes to the claim: whichever the proof uses is replaceable.
+    let a = p(&l, "(f : 'm -> bool) (c : 'm)");
+    let b = p(
+        &l,
+        "(g : 'm -> bool) (c : 'm) /\\ (f : 'm -> bool) (c : 'm)",
+    );
+    let claim = p(&l, "(f : 'm -> bool) (c : 'm)");
+    let declared = vec![
+        Premise {
+            label: "A".into(),
+            statement: a,
+        },
+        Premise {
+            label: "B".into(),
+            statement: b,
+        },
+    ];
+    let stated: Vec<_> = declared.iter().map(|d| d.statement.clone()).collect();
+    let th = l.prove(&stated, &claim).unwrap().unwrap();
+    let r = report(&mut l, &th, &declared, 3).unwrap();
+    assert_eq!(r.used.len(), 1);
+    let (_, role) = &r.roles[0];
+    assert!(matches!(role, Role::Replaceable { by } if by.len() == 1 && !r.used.contains(&by[0])));
+    assert!(!r.unique_minimal());
+    // Declaring a contradiction elsewhere is flagged even though the proof does not use it.
+    let bad = vec![
+        Premise {
+            label: "A".into(),
+            statement: p(&l, "(f : 'm -> bool) (c : 'm)"),
+        },
+        Premise {
+            label: "Q".into(),
+            statement: p(&l, "(q : bool)"),
+        },
+        Premise {
+            label: "NotQ".into(),
+            statement: p(&l, "~ (q : bool)"),
+        },
+    ];
+    let th = l
+        .prove(&[bad[0].statement.clone()], &claim)
+        .unwrap()
+        .unwrap();
+    let r = report(&mut l, &th, &bad, 3).unwrap();
+    assert!(matches!(r.consistency, Outcome::NoModel { .. }));
+    assert!(
+        r.to_string()
+            .contains("WARNING: no model of the declared premises")
+    );
 }

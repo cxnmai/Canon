@@ -64,5 +64,5 @@ fn narrow_scope_reading_proves_the_claim_from_exactly_its_contested_premise() {
     assert_eq!(r.unused, ["Truth"]);
     assert!(r.undeclared.is_empty() && r.postulates.is_empty());
     assert!(matches!(r.consistency, Outcome::Model(_)));
-    assert!(r.minimal());
+    assert!(r.unique_minimal());
 }
