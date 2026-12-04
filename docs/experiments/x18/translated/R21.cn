@@ -1,0 +1,18 @@
+-- R21: Marquis: deprivation. Scheme: S5 (Causal).
+var life_greatest_loss deprives_future killing_wrong_due_to_loss altcause weak inapplicable intervening : bool
+gloss life_greatest_loss: the loss of one's life is one of the greatest losses one can suffer
+gloss deprives_future: the loss of one's life deprives one of all the experiences, activities, projects and enjoyments of one's future
+gloss killing_wrong_due_to_loss: killing someone is wrong primarily because it inflicts one of the greatest possible losses on the victim
+gloss altcause: there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+gloss weak: the causal mechanism is not strong enough to produce the effect
+gloss inapplicable: the causal mechanism does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism
+
+premise GreatestLoss: life_greatest_loss
+premise DeprivesFuture: deprives_future
+rule Deprivation: life_greatest_loss /\ deprives_future ==> killing_wrong_due_to_loss
+unless Deprivation: altcause
+unless Deprivation: weak
+unless Deprivation: inapplicable
+unless Deprivation: intervening
+assess Conclusion: killing_wrong_due_to_loss

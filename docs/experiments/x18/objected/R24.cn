@@ -1,0 +1,14 @@
+-- R24: Gettier: counterexample. Scheme: D (Deductive).
+var e_true smith_believes smith_justified smith_knows jtb_insufficient : bool
+gloss e_true: proposition (e) is true
+gloss smith_believes: Smith believes that (e) is true
+gloss smith_justified: Smith is justified in believing that (e) is true
+gloss smith_knows: Smith knows that (e) is true
+gloss jtb_insufficient: justified true belief is not sufficient for knowledge
+
+premise ETrue: e_true
+premise Believes: smith_believes
+premise Justified: smith_justified
+premise NotKnow: ~ smith_knows
+rule Counterexample: e_true /\ smith_believes /\ smith_justified /\ ~ smith_knows ==> jtb_insufficient
+assess Conclusion: jtb_insufficient

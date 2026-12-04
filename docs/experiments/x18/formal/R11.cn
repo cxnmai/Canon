@@ -1,0 +1,16 @@
+-- R11: Obama: keep your plan. Scheme: S1 (Position to Know).
+var obama_asserts keep_plan pos rel asrt : bool
+gloss obama_asserts: President Obama asserts that people who like their doctor and plan can keep them
+gloss keep_plan: people who like their doctor and health care plan will be able to keep them
+gloss pos: President Obama is not in a position to know whether people who like their plan can keep it
+gloss rel: President Obama is not an honest, trustworthy, reliable source on this
+gloss asrt: President Obama did not assert that people who like their plan can keep it
+
+premise Asserted: obama_asserts
+rule Assertion: obama_asserts ==> keep_plan
+unless Assertion: pos
+unless Assertion: rel
+unless Assertion: asrt
+premise AnswerAsrt: ~ asrt
+objection O1: pos
+assess Conclusion: keep_plan

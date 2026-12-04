@@ -1,0 +1,23 @@
+-- R18: Meadow: 1 in 73 million. Scheme: S8 (Probabilistic evidence).
+var one_in_8543 multiplied about_700k_births once_a_century transposed baserate altlik indep sigmisread : bool
+gloss one_in_8543: the chance of a cot death in a family like the Clarks is 1 in 8,543
+gloss multiplied: the chance of two such deaths is found by multiplying 1 in 8,543 by 1 in 8,543, about 1 in 73 million
+gloss about_700k_births: there are about 700,000 live births a year in England, Wales and Scotland
+gloss once_a_century: two cot deaths in one such family occur by chance about once every hundred years
+gloss transposed: the reported probability is that of the evidence given a hypothesis, read as the probability of the hypothesis given the evidence
+gloss baserate: the base rate of the hypothesis has been left out
+gloss altlik: the improbability of the evidence under one explanation is used without comparing its likelihood under the alternative
+gloss indep: probabilities are multiplied without empirical justification that the events are independent
+gloss sigmisread: statistical significance is read as the probability that the hypothesis is true, or as the size or importance of the effect
+
+premise SingleChance: one_in_8543
+premise Multiplied: multiplied
+premise Births: about_700k_births
+rule Century: one_in_8543 /\ multiplied /\ about_700k_births ==> once_a_century
+unless Century: transposed
+unless Century: baserate
+unless Century: altlik
+unless Century: indep
+unless Century: sigmisread
+objection O1: indep
+assess Conclusion: once_a_century

@@ -1,0 +1,25 @@
+# X18 defence
+
+R01 O1: conceded (the reversed-legislature case ignores the real history of dominance and subordination that gives separation its social meaning)
+R02 O1: conceded (the improvements may well be the product of preclearance, and the excerpt does not rule that out)
+R06 O1: answered by D1 (the idiom is unequivocal only with "against"; a militia context alone gives no reason to read the unqualified phrase as the military idiom)
+R07 O1: answered by D1 (the argument takes history and tradition as the measure of "liberty"; the objection restates disagreement with that premise rather than showing the inference fails)
+R09 O1: answered by D1 (the premises describe herdsmen locked into a freely accessible commons; coordination and binding institutions are exactly what the "freedom of the commons" excludes)
+R10 O1: conceded (the £350 million is a gross figure that ignores the rebate and returned money)
+R10 O2: conceded (the sum is not uncommitted and could not be handed to the NHS in full)
+R11 O1: conceded (a president cannot know what insurers and employers will do)
+R12 O1: conceded (finding no evidence of a drop does not establish that there was none)
+R13 O1: conceded (the raw gap is largely explained by occupation, hours and experience, so it is not a same-job gap)
+R14 O1: conceded (the "proof" depends on assumed pre-study odds, power and bias)
+R15 O1: answered by D1 (the declaration's premise is that the plan balances risks and benefits, including these harms, better than the alternatives)
+R15 O2: conceded (reliably shielding the high-risk while others live normally is doubtful and unshown)
+R16 O1: conceded (a few teams' records may lack power to detect a modest streak effect)
+R17 O1: conceded (a very low prior is not overcome by nine experiments with a small effect)
+R18 O1: conceded (independence of two deaths in one family is doubtful and unjustified)
+R21 O1: answered by D1 (rights, autonomy and personhood accounts do not explain why killing is wrong where the loss account does; they are not shown to be a better primary explanation)
+R22 O1: answered by D1 (the premise that syntax is not sufficient for semantics is the argument's considered thesis; the objection merely asserts its denial)
+R23 O1: answered by D1 (the analogy is about preservation structure: both the inference rules and the transfer principle are defined to preserve a property, so differences in what that property is do not break the parallel)
+R27 O1: conceded (one cold day in one city is not representative of global climate)
+R28 O1: conceded (declining a bet need not signal belief about the outcome)
+
+Arguments with no objection (R03, R04, R05, R08, R19, R20, R24, R25, R26, R29, R30): nothing to answer.

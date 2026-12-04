@@ -1,0 +1,22 @@
+-- R27: Inhofe: snowball. Scheme: S4 (Sample).
+var cold_outside warming signif unrep unstable small invalid external : bool
+gloss cold_outside: it is very cold and unseasonable outside the Senate today
+gloss warming: the climate is warming
+gloss signif: the pattern in one cold day in Washington is not clear-cut enough, or not in the right direction, to support the inference
+gloss unrep: one cold day in Washington is not representative of the global climate
+gloss unstable: the pattern is not stable across all the circumstances the inference covers
+gloss small: one cold day in Washington is not large and reliable enough to support the inference
+gloss invalid: one cold day in Washington is not measured in a way that gives valid information about the global climate
+gloss external: external considerations invalidate the claim
+
+premise Cold: cold_outside
+rule Snowball: cold_outside ==> ~ warming
+unless Snowball: signif
+unless Snowball: unrep
+unless Snowball: unstable
+unless Snowball: small
+unless Snowball: invalid
+unless Snowball: external
+background AnswerUnrep: unrep
+objection O1: unrep
+assess Conclusion: ~ warming

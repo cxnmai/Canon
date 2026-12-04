@@ -1,0 +1,18 @@
+-- R29: Larson: joint resolution. Scheme: S5 (Causal).
+var have_power refuse responsible altcause weak inapplicable intervening : bool
+gloss have_power: Wisconsin Republicans have the power to overturn the mask mandate by joint resolution
+gloss refuse: Wisconsin Republicans refuse to overturn the mask mandate
+gloss responsible: Wisconsin Republicans are responsible for the mask mandate remaining in force
+gloss altcause: there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+gloss weak: the causal mechanism is not strong enough to produce the effect
+gloss inapplicable: the causal mechanism does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism
+
+premise Power: have_power
+premise Refuse: refuse
+rule Responsibility: have_power /\ refuse ==> responsible
+unless Responsibility: altcause
+unless Responsibility: weak
+unless Responsibility: inapplicable
+unless Responsibility: intervening
+assess Conclusion: responsible

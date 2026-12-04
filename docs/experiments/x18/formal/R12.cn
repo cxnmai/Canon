@@ -1,0 +1,19 @@
+-- R12: Card-Krueger: no employment effect. Scheme: S5 (Causal).
+var no_evidence_of_drop rise_reduced_employment altcause weak inapplicable intervening : bool
+gloss no_evidence_of_drop: the study finds no evidence that the rise in New Jersey's minimum wage reduced employment at fast-food restaurants in the state
+gloss rise_reduced_employment: the rise in New Jersey's minimum wage reduced employment at fast-food restaurants
+gloss altcause: there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+gloss weak: the causal mechanism is not strong enough to produce the effect
+gloss inapplicable: the causal mechanism does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism
+
+premise NoEvidence: no_evidence_of_drop
+rule NoEffect: no_evidence_of_drop ==> ~ rise_reduced_employment
+unless NoEffect: altcause
+unless NoEffect: weak
+unless NoEffect: inapplicable
+unless NoEffect: intervening
+var null_not_absence : bool
+gloss null_not_absence: failing to find a drop in employment (small sample, short window, survey measurement error) does not establish that there was no drop
+objection O1 against NoEffect: null_not_absence
+assess Conclusion: ~ rise_reduced_employment

@@ -1,0 +1,22 @@
+id	label	state	text
+R01	O1	conceded	there are respects in which the two cases differ that undermine the force of the similarity cited
+R02	O1	conceded	the improvements cited are largely a result of preclearance itself, so they do not show that it is no longer needed
+R06	O1	answered	the attributes could be true and relevant yet the conclusion wrong
+R07	O1	answered	the attributes could be true and relevant yet the conclusion wrong
+R09	O1	answered	an intervening factor undermines the causal mechanism
+R10	O1	conceded	it is not the case that the EU takes £350 million every week
+R10	O2	conceded	it is not the case that stopping the payments and spending the money on our priorities would give the NHS £350 million a week
+R11	O1	conceded	President Obama is not in a position to know whether people who like their plan can keep it
+R12	O1	conceded	failing to find a drop in employment (small sample, short window, survey measurement error) does not establish that there was no drop
+R13	O1	conceded	there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+R14	O1	conceded	the claimed proof holds only under assumed pre-study odds, power and bias; under other plausible values most findings would be true, so it is not a proof that most are false
+R15	O1	answered	the plan has negative side effects that outweigh its benefits
+R15	O2	conceded	the plan cannot practically be carried out
+R16	O1	conceded	the three shooting data sets is not large and reliable enough to support the inference
+R17	O1	conceded	the base rate of the hypothesis has been left out
+R18	O1	conceded	probabilities are multiplied without empirical justification that the events are independent
+R21	O1	answered	there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+R22	O1	answered	it is not the case that syntax by itself is neither constitutive of nor sufficient for semantics
+R23	O1	answered	there are respects in which the two cases differ that undermine the force of the similarity cited
+R27	O1	conceded	one cold day in Washington is not representative of the global climate
+R28	O1	conceded	the opponents who refused the bet did not assert that 2010-2020 will be the hottest decade

@@ -1,0 +1,18 @@
+-- R23: Nozick: justice-preserving transfer. Scheme: S3 (Analogy).
+var inference_preserves_truth transfer_like_inference transfer_preserves_justice differ wrongconc othercase : bool
+gloss inference_preserves_truth: correct rules of inference are truth-preserving
+gloss transfer_like_inference: the means of transition specified by the principle of justice in transfer are similar to rules of inference
+gloss transfer_preserves_justice: the means of transition specified by the principle of justice in transfer are justice-preserving
+gloss differ: there are respects in which the two cases differ that undermine the force of the similarity cited
+gloss wrongconc: the conclusion is not the right one to draw in the case at issue
+gloss othercase: another case that is also similar to the case at issue calls for a different conclusion
+
+premise InferenceTruth: inference_preserves_truth
+premise LikeInference: transfer_like_inference
+rule Analogy: inference_preserves_truth /\ transfer_like_inference ==> transfer_preserves_justice
+unless Analogy: differ
+unless Analogy: wrongconc
+unless Analogy: othercase
+objection O1: differ
+objection D1: ~ differ
+assess Conclusion: transfer_preserves_justice

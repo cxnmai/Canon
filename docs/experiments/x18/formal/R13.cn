@@ -1,0 +1,17 @@
+-- R13: McAuliffe: 77 cents. Scheme: S5 (Causal).
+var earn_77 same_job_gap altcause weak inapplicable intervening : bool
+gloss earn_77: women earn about 77 cents for every dollar a man earns
+gloss same_job_gap: women earn less than men for working the same job
+gloss altcause: there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+gloss weak: the causal mechanism is not strong enough to produce the effect
+gloss inapplicable: the causal mechanism does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism
+
+premise Gap77: earn_77
+rule Gap: earn_77 ==> same_job_gap
+unless Gap: altcause
+unless Gap: weak
+unless Gap: inapplicable
+unless Gap: intervening
+objection O1: altcause
+assess Conclusion: same_job_gap

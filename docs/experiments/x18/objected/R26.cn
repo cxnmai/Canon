@@ -1,0 +1,20 @@
+-- R26: Obama: you didn't build that. Scheme: S7 (Generalizing).
+var great_teacher roads_bridges internet_gov success_owes_others unacc irrel insuff dialect : bool
+gloss great_teacher: somewhere in the life of a successful person there was a great teacher
+gloss roads_bridges: somebody invested in roads and bridges
+gloss internet_gov: government research created the Internet so that all companies could make money off it
+gloss success_owes_others: every successful person's success owes something to help from others
+gloss unacc: the attributes are not really true of each case, only poorly supported impressions
+gloss irrel: the cases do not bear on, or are not typical of, the group
+gloss insuff: the attributes could be true and relevant yet the conclusion wrong
+gloss dialect: the cases have other attributes, or there are counter-cases, so the conclusion is too strong or too weak
+
+premise Teacher: great_teacher
+premise RoadsBridges: roads_bridges
+premise Internet: internet_gov
+rule Help: great_teacher /\ roads_bridges /\ internet_gov ==> success_owes_others
+unless Help: unacc
+unless Help: irrel
+unless Help: insuff
+unless Help: dialect
+assess Conclusion: success_owes_others

@@ -1,0 +1,21 @@
+-- R17: Bem: feeling the future. Scheme: S8 (Probabilistic evidence).
+var eight_of_nine_signif mean_d retro_influence transposed baserate altlik indep sigmisread : bool
+gloss eight_of_nine_signif: all but one of the 9 experiments yielded statistically significant results
+gloss mean_d: the mean effect size across the 9 experiments was 0.22
+gloss retro_influence: retroactive influence on cognition and affect exists
+gloss transposed: the reported probability is that of the evidence given a hypothesis, read as the probability of the hypothesis given the evidence
+gloss baserate: the base rate of the hypothesis has been left out
+gloss altlik: the improbability of the evidence under one explanation is used without comparing its likelihood under the alternative
+gloss indep: probabilities are multiplied without empirical justification that the events are independent
+gloss sigmisread: statistical significance is read as the probability that the hypothesis is true, or as the size or importance of the effect
+
+premise Significant: eight_of_nine_signif
+premise EffectSize: mean_d
+rule Psi: eight_of_nine_signif /\ mean_d ==> retro_influence
+unless Psi: transposed
+unless Psi: baserate
+unless Psi: altlik
+unless Psi: indep
+unless Psi: sigmisread
+objection O1: baserate
+assess Conclusion: retro_influence

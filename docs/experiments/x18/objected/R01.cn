@@ -1,0 +1,19 @@
+-- R01: Plessy: reversal. Scheme: S3 (Analogy).
+var reversed_similar reversed_no_inferior colored_dominant_before stamps differ wrongconc othercase : bool
+gloss reversed_similar: a law in precisely similar terms enacted by a colored-majority legislature is a case similar to the actual separation law
+gloss reversed_no_inferior: such a law would not relegate the white race to an inferior position
+gloss colored_dominant_before: the colored race has more than once been the dominant power in a state legislature
+gloss stamps: enforced separation of the races stamps the colored race with a badge of inferiority
+gloss differ: there are respects in which the two cases differ that undermine the force of the similarity cited
+gloss wrongconc: the conclusion is not the right one to draw in the case at issue
+gloss othercase: another case that is also similar to the case at issue calls for a different conclusion
+
+premise Similar: reversed_similar
+premise ReversedNoBadge: reversed_no_inferior
+premise DominantBefore: colored_dominant_before
+rule Reversal: reversed_similar /\ reversed_no_inferior ==> ~ stamps
+unless Reversal: differ
+unless Reversal: wrongconc
+unless Reversal: othercase
+objection O1: differ
+assess Conclusion: ~ stamps

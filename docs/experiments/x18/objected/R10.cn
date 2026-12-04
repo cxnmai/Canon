@@ -1,0 +1,24 @@
+-- R10: Vote Leave: £350 million. Scheme: S6 (Policy).
+var eu_takes_350 plan_funds_nhs should_do noproblem badgoal impractical undefined sidefx alt : bool
+gloss eu_takes_350: the EU takes £350 million every week
+gloss plan_funds_nhs: stopping the payments and spending the money on our priorities would give the NHS £350 million a week
+gloss should_do: the UK should stop sending £350 million a week to Brussels and spend it on its priorities
+gloss noproblem: this is not really a problem, or the problem is not well defined
+gloss badgoal: the goal is not desirable enough, or conflicts with goals that should not be sacrificed
+gloss impractical: the plan cannot practically be carried out
+gloss undefined: the plan is not well defined
+gloss sidefx: the plan has negative side effects that outweigh its benefits
+gloss alt: there is a better alternative plan that achieves the goal
+
+premise EuTakes: eu_takes_350
+premise PlanFunds: plan_funds_nhs
+rule Redirect: eu_takes_350 /\ plan_funds_nhs ==> should_do
+unless Redirect: noproblem
+unless Redirect: badgoal
+unless Redirect: impractical
+unless Redirect: undefined
+unless Redirect: sidefx
+unless Redirect: alt
+objection O1: ~ eu_takes_350
+objection O2: ~ plan_funds_nhs
+assess Conclusion: should_do

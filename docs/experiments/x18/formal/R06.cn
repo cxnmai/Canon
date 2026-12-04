@@ -1,0 +1,22 @@
+-- R06: Heller: "bear Arms". Scheme: S7 (Generalizing).
+var idiom_exists unequivocal_only_against no_against not_idiomatic unacc irrel insuff dialect : bool
+gloss idiom_exists: at the founding "bear Arms" had an idiomatic military meaning
+gloss unequivocal_only_against: "bear Arms" unequivocally bore the idiomatic meaning only when followed by "against" and the target of hostilities
+gloss no_against: the phrase "bear Arms" in the Second Amendment is not followed by "against"
+gloss not_idiomatic: "bear Arms" in the Second Amendment does not carry the idiomatic military meaning
+gloss unacc: the attributes are not really true of each case, only poorly supported impressions
+gloss irrel: the cases do not bear on, or are not typical of, the group
+gloss insuff: the attributes could be true and relevant yet the conclusion wrong
+gloss dialect: the cases have other attributes, or there are counter-cases, so the conclusion is too strong or too weak
+
+premise IdiomExists: idiom_exists
+premise OnlyAgainst: unequivocal_only_against
+rule Usage: idiom_exists /\ unequivocal_only_against /\ no_against ==> not_idiomatic
+unless Usage: unacc
+unless Usage: irrel
+unless Usage: insuff
+unless Usage: dialect
+background AmendmentText: no_against
+objection O1: insuff
+objection D1: ~ insuff
+assess Conclusion: not_idiomatic

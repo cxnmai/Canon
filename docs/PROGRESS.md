@@ -500,3 +500,21 @@ Template:
 - **Next (resume here):**
   - Scheme library v2 with S8 probabilistic evidence (questions derived from the research 11 addendum, labelled as derived).
   - Evaluate against expert critiques (the X12 set) with the full pipeline (objector, defender, per-objection reports).
+
+## 2026-12-04: X18 full pipeline on expert-critiqued arguments: supported
+- **Who:** omp agent (claude-opus-5-5); subagents X18Translator, X18Objector, X18Defender (blind to critiques), X18Judge (blind to categories)
+- **Did:**
+  - Scheme library v2 (`x18/schemes.md`) adds S8 probabilistic evidence. Its questions are derived from sourced principles (RSS 2001, Gigerenzer & Edwards 2003, ASA 2016) and labelled as derived.
+  - Pre-registered X18 and ran translator → objector → defender → Canon (with per-objection reports) → judge on the 30 X12 arguments. Harness `x18/harness.py`, adapted from X17.
+- **Result (judge):**
+  - Gap 67% yes/partly and 33% yes (X15: 50% / 22%).
+  - Statistical items 3/4 yes (X15: 1/4).
+  - Sound 4/5; the miss (R20) is a formalization failure.
+  - Discrimination +56 points.
+  - My stricter scoring: 50% / 28%.
+  - Equivocation and ambiguity 0/5.
+- **Evidence:** `x18/score.py` output in `docs/experiments/X18-full-pipeline-expert-critiques.md`.
+- **Next (resume here):**
+  - Equivocation and ambiguity at the objection stage: a sourced verbal-classification scheme, or term-shift questions.
+  - Translation quality (R20).
+  - A cross-model-family run if any other model becomes available.

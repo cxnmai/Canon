@@ -1,0 +1,21 @@
+-- R05: Bostock: otherwise identical employee. Scheme: S5 (Causal).
+var fired_transgender retains_identical penalizes_for_tolerated sex_plays_role altcause weak inapplicable intervening : bool
+gloss fired_transgender: the employer fires a transgender employee identified as male at birth
+gloss retains_identical: the employer retains an otherwise identical employee identified as female at birth
+gloss penalizes_for_tolerated: the employer penalizes a person identified as male at birth for traits or actions it tolerates in an employee identified as female at birth
+gloss sex_plays_role: the employee's sex plays an impermissible role in the discharge decision
+gloss altcause: there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+gloss weak: the causal mechanism is not strong enough to produce the effect
+gloss inapplicable: the causal mechanism does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism
+
+premise Fired: fired_transgender
+premise Retains: retains_identical
+premise Penalizes: penalizes_for_tolerated
+rule ButFor: fired_transgender /\ retains_identical /\ penalizes_for_tolerated ==> sex_plays_role
+unless ButFor: altcause
+unless ButFor: weak
+unless ButFor: inapplicable
+unless ButFor: intervening
+premise AnswerAltcause: ~ altcause
+assess Conclusion: sex_plays_role

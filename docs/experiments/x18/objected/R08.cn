@@ -1,0 +1,24 @@
+-- R08: Reinhart-Rogoff: 90 percent threshold. Scheme: S4 (Sample).
+var weak_below_90 median_falls mean_falls high_debt_lowers_growth signif unrep unstable small invalid external : bool
+gloss weak_below_90: the relationship between government debt and real GDP growth is weak for debt/GDP ratios below 90 percent
+gloss median_falls: above 90 percent median growth rates fall by one percent
+gloss mean_falls: above 90 percent average growth falls considerably more
+gloss high_debt_lowers_growth: growth is lower at debt/GDP ratios above 90 percent
+gloss signif: the pattern in the country-year observations is not clear-cut enough, or not in the right direction, to support the inference
+gloss unrep: the country-year observations is not representative of all countries and periods
+gloss unstable: the pattern is not stable across all the circumstances the inference covers
+gloss small: the country-year observations is not large and reliable enough to support the inference
+gloss invalid: the country-year observations is not measured in a way that gives valid information about all countries and periods
+gloss external: external considerations invalidate the claim
+
+premise WeakBelow: weak_below_90
+premise MedianFalls: median_falls
+premise MeanFalls: mean_falls
+rule Threshold: weak_below_90 /\ median_falls /\ mean_falls ==> high_debt_lowers_growth
+unless Threshold: signif
+unless Threshold: unrep
+unless Threshold: unstable
+unless Threshold: small
+unless Threshold: invalid
+unless Threshold: external
+assess Conclusion: high_debt_lowers_growth

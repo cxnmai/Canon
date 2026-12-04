@@ -1,0 +1,26 @@
+-- R16: Gilovich: hot hand. Scheme: S4 (Sample).
+var sixers_none celtics_none cornell_none no_hot_hand signif unrep unstable small invalid external : bool
+gloss sixers_none: the shooting records of the Philadelphia 76ers show no positive correlation between successive shots
+gloss celtics_none: the free-throw records of the Boston Celtics show no positive correlation between successive shots
+gloss cornell_none: a controlled shooting experiment with Cornell varsity teams shows no positive correlation between successive shots
+gloss no_hot_hand: a player's chance of hitting a shot is not greater after a hit than after a miss
+gloss signif: the pattern in the three shooting data sets is not clear-cut enough, or not in the right direction, to support the inference
+gloss unrep: the three shooting data sets is not representative of basketball players in general
+gloss unstable: the pattern is not stable across all the circumstances the inference covers
+gloss small: the three shooting data sets is not large and reliable enough to support the inference
+gloss invalid: the three shooting data sets is not measured in a way that gives valid information about basketball players in general
+gloss external: external considerations invalidate the claim
+
+premise Sixers: sixers_none
+premise Celtics: celtics_none
+premise Cornell: cornell_none
+rule NoCorrelation: sixers_none /\ celtics_none /\ cornell_none ==> no_hot_hand
+unless NoCorrelation: signif
+unless NoCorrelation: unrep
+unless NoCorrelation: unstable
+unless NoCorrelation: small
+unless NoCorrelation: invalid
+unless NoCorrelation: external
+premise AnswerUnstable: ~ unstable
+objection O1: small
+assess Conclusion: no_hot_hand

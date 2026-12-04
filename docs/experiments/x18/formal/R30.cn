@@ -1,0 +1,24 @@
+-- R30: Portman: tax size. Scheme: S6 (Policy).
+var under_5bn point4_percent week_interest too_small noproblem badgoal impractical undefined sidefx alt : bool
+gloss under_5bn: the new tax will bring in less than $5 billion per year
+gloss point4_percent: that is 0.4 percent of annual individual income taxes paid
+gloss week_interest: that is enough to pay one week's interest on the national debt
+gloss too_small: the new tax is too small to address the national debt
+gloss noproblem: this is not really a problem, or the problem is not well defined
+gloss badgoal: the goal is not desirable enough, or conflicts with goals that should not be sacrificed
+gloss impractical: the plan cannot practically be carried out
+gloss undefined: the plan is not well defined
+gloss sidefx: the plan has negative side effects that outweigh its benefits
+gloss alt: there is a better alternative plan that achieves the goal
+
+premise Under5: under_5bn
+premise PointFour: point4_percent
+premise WeekInterest: week_interest
+rule Small: under_5bn /\ point4_percent /\ week_interest ==> too_small
+unless Small: noproblem
+unless Small: badgoal
+unless Small: impractical
+unless Small: undefined
+unless Small: sidefx
+unless Small: alt
+assess Conclusion: too_small

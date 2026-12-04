@@ -197,9 +197,11 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] Scheme library with *sourced* critical questions (`docs/experiments/x14/schemes.md`, from research 11); X14 refuted, since open questions default in the argument's favour
 - [x] X15: an objector role answers critical questions as `objection`s. Supported with caveats: first discrimination (sound 5/5 accepted, others 76% down); likely recall bias
 - [x] X16: objector on unfamiliar (freshly written) arguments. Supported: sound 8/8, flawed 14/16 down; X15 not mainly recall
-- [~] Objection vocabulary: `objection L against R: E` (undercutting objections with their own glossed atoms) works. Still to do: statistical critical questions. Sourced principles are in research 11 (addendum: RSS 2001, Gigerenzer & Edwards 2003, ASA 2016); questions derived from them must be labelled as derived
+- [x] Objection vocabulary: `objection L against R: E`, plus derived statistical CQs (S8)
+- [ ] Equivocation and ambiguity at the objection stage (0/5 in X18): a sourced verbal-classification scheme (Walton & Macagno, "Reasoning from classifications and definitions") or a term-shift question
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
 - [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)
+- [x] Scheme library v2 (`x18/schemes.md`): S8 probabilistic evidence, questions derived from sourced principles; X18 statistical items 3/4
 - [x] Per-objection reporting: lines of support (which objection took out which line) and decisiveness (each objection removed in turn; jointly decisive sets)
 - [ ] Abstract AF library with ICCMA I/O; differential tests against ASPARTIX and ICCMA solvers
 - [ ] ASPIC+ with strict rules = kernel theorems, and contrariness declarations = kernel-checked lemmas

@@ -1,0 +1,25 @@
+-- R15: Great Barrington: focused protection. Scheme: S6 (Policy).
+var goal_min_harm plan_addresses adopt_plan noproblem badgoal impractical undefined sidefx alt : bool
+gloss goal_min_harm: our goal is to minimize mortality and social harm until herd immunity is reached
+gloss plan_addresses: letting those at minimal risk of death live normally to build immunity while better protecting those at highest risk balances the risks and benefits of reaching herd immunity
+gloss adopt_plan: the plan of letting those at minimal risk live normally while better protecting those at highest risk should be adopted
+gloss noproblem: this is not really a problem, or the problem is not well defined
+gloss badgoal: the goal is not desirable enough, or conflicts with goals that should not be sacrificed
+gloss impractical: the plan cannot practically be carried out
+gloss undefined: the plan is not well defined
+gloss sidefx: the plan has negative side effects that outweigh its benefits
+gloss alt: there is a better alternative plan that achieves the goal
+
+premise Goal: goal_min_harm
+premise PlanBalances: plan_addresses
+rule FocusedProtection: goal_min_harm /\ plan_addresses ==> adopt_plan
+unless FocusedProtection: noproblem
+unless FocusedProtection: badgoal
+unless FocusedProtection: impractical
+unless FocusedProtection: undefined
+unless FocusedProtection: sidefx
+unless FocusedProtection: alt
+objection O1: sidefx
+objection O2: impractical
+objection D1: ~ sidefx
+assess Conclusion: adopt_plan

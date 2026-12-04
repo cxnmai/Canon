@@ -1,0 +1,27 @@
+-- R28: Nye: the bet. Scheme: S7 (Generalizing) for the trend rule; S1 (Position to Know) for the refusal rule.
+var y2016_hottest hottest_decade opponents_declined refusal_signals t_unacc t_irrel t_insuff t_dialect r_pos r_rel r_asrt : bool
+gloss y2016_hottest: 2016 was the hottest year on record
+gloss hottest_decade: 2010-2020 will be the hottest decade on record
+gloss opponents_declined: the people Fox News supports in this refused to take either bet
+gloss refusal_signals: the people who refused the bet expect that 2010-2020 will be the hottest decade
+gloss t_unacc: the attributes are not really true of each case, only poorly supported impressions
+gloss t_irrel: the cases do not bear on, or are not typical of, the group
+gloss t_insuff: the attributes could be true and relevant yet the conclusion wrong
+gloss t_dialect: the cases have other attributes, or there are counter-cases, so the conclusion is too strong or too weak
+gloss r_pos: the opponents who refused the bet is not in a position to know whether 2010-2020 will be the hottest decade
+gloss r_rel: the opponents who refused the bet is not an honest, trustworthy, reliable source on this
+gloss r_asrt: the opponents who refused the bet did not assert that 2010-2020 will be the hottest decade
+
+premise Y2016: y2016_hottest
+premise Declined: opponents_declined
+rule TrendRule: y2016_hottest ==> hottest_decade
+unless TrendRule: t_unacc
+unless TrendRule: t_irrel
+unless TrendRule: t_insuff
+unless TrendRule: t_dialect
+rule Refusal: opponents_declined /\ refusal_signals ==> hottest_decade
+unless Refusal: r_pos
+unless Refusal: r_rel
+unless Refusal: r_asrt
+objection O1: r_asrt
+assess Conclusion: hottest_decade

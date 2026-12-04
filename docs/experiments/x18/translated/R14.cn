@@ -1,0 +1,21 @@
+-- R14: Ioannidis: most findings false. Scheme: S2 (Expert Opinion).
+var ioannidis_asserts most_false expertise field opinion trust inconsistent nobackup : bool
+gloss ioannidis_asserts: Ioannidis asserts that it can be proven that most claimed research findings are false
+gloss most_false: most claimed research findings are false
+gloss expertise: Ioannidis is not a credible expert source
+gloss field: Ioannidis is not an expert in the field that this claim belongs to
+gloss opinion: Ioannidis did not assert something that implies this claim
+gloss trust: Ioannidis is not personally reliable as a source
+gloss inconsistent: this claim is inconsistent with what other experts assert
+gloss nobackup: Ioannidis's assertion is not based on evidence
+
+premise Asserts: ioannidis_asserts
+rule Proof: ioannidis_asserts ==> most_false
+unless Proof: expertise
+unless Proof: field
+unless Proof: opinion
+unless Proof: trust
+unless Proof: inconsistent
+unless Proof: nobackup
+premise AnswerOpinion: ~ opinion
+assess Conclusion: most_false

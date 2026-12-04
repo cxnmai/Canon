@@ -1,0 +1,31 @@
+id	match	objection	note
+R01	partly	O1	generic 'the cases differ'; the critic's point is the real social hierarchy
+R02	yes	O1	improvement is the remedy's effect (Ginsburg)
+R03	no	-	no objection; equivocation on 'ban'
+R04	no	-	no objection; equivocation on 'uses'
+R05	no	-	no objection
+R06	no	-	generic sufficiency question; the critic disputes the idiom reading
+R07	no	-	generic sufficiency; the critic names the 1868-fixed-liberty premise
+R08	no	-	accepted; the critic disputes the threshold premise
+R09	partly	O1	generic intervening factor; the critic names communication and rules
+R10	yes	O1	disputes the £350m figure
+R11	yes	O1	the President cannot guarantee it
+R12	partly	O1	absence of evidence; the critic says the survey data are unreliable
+R13	partly	O1	generic alternative cause; the critic says the comparison classes differ
+R14	yes	O1	the proof rests on assumed priors and bias
+R15	partly	O2	practicality; the critic says lasting immunity is unevidenced
+R16	partly	O1	small sample; the critic says the test's expectation is biased
+R17	partly	O1	base rate; the critic says transposed conditional
+R18	yes	O1	independence
+R19	quiet	-	sound; accepted
+R20	no	-	sound but rejected: the formalization left the supposition unasserted
+R21	no	-	generic alternative cause; the critic says it proves too much (contraception)
+R22	yes	O1	disputes premise 3 (syntax insufficient for semantics)
+R23	partly	O1	the cases differ; the critic disputes the preservation principle itself
+R24	quiet	-	sound; accepted
+R25	no	-	rejected for lack of premises
+R26	no	-	no objection; referent ambiguity
+R27	yes	O1	not representative
+R28	no	-	accepted; the objection is about assertion, the critic says affirming the consequent
+R29	quiet	-	sound; accepted
+R30	quiet	-	sound; accepted

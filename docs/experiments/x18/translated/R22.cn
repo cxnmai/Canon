@@ -1,0 +1,12 @@
+-- R22: Searle: Chinese room. Scheme: D (Deductive).
+var programs_syntactic minds_semantic syntax_insufficient programs_not_minds : bool
+gloss programs_syntactic: computer programs are formal (syntactic)
+gloss minds_semantic: human minds have mental contents (semantics)
+gloss syntax_insufficient: syntax by itself is neither constitutive of nor sufficient for semantics
+gloss programs_not_minds: programs are neither constitutive of nor sufficient for minds
+
+premise Formal: programs_syntactic
+premise Semantic: minds_semantic
+premise SyntaxNotEnough: syntax_insufficient
+rule Argument: programs_syntactic /\ minds_semantic /\ syntax_insufficient ==> programs_not_minds
+assess Conclusion: programs_not_minds

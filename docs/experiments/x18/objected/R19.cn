@@ -1,0 +1,21 @@
+-- R19: Snow: two water companies. Scheme: S5 (Causal).
+var groups_mixed both_classes only_water_differs water_causes altcause weak inapplicable intervening : bool
+gloss groups_mixed: the two companies' pipes serve nearly all streets, courts and alleys, so a population of 300,000 of various conditions and occupations is intimately mixed
+gloss both_classes: each company supplied rich and poor alike
+gloss only_water_differs: the two groups are divided by no circumstance other than the difference in water supply
+gloss water_causes: the water supply causes the difference in cholera deaths
+gloss altcause: there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+gloss weak: the causal mechanism is not strong enough to produce the effect
+gloss inapplicable: the causal mechanism does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism
+
+premise Mixed: groups_mixed
+premise BothClasses: both_classes
+premise OnlyWater: only_water_differs
+rule NaturalExperiment: groups_mixed /\ both_classes /\ only_water_differs ==> water_causes
+unless NaturalExperiment: altcause
+unless NaturalExperiment: weak
+unless NaturalExperiment: inapplicable
+unless NaturalExperiment: intervening
+premise AnswerAltcause: ~ altcause
+assess Conclusion: water_causes

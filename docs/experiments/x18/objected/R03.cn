@@ -1,0 +1,10 @@
+-- R03: Citizens United: PAC exemption. Scheme: D (Deductive).
+var pac_separate pac_may_speak ban_on_corporate_speech : bool
+gloss pac_separate: a PAC is a separate association from the corporation that created it
+gloss pac_may_speak: a PAC created by a corporation can still speak
+gloss ban_on_corporate_speech: section 441b is a ban on corporate speech
+
+premise PacSeparate: pac_separate
+premise PacSpeaks: pac_may_speak
+rule Ban: pac_separate /\ pac_may_speak ==> ban_on_corporate_speech
+assess Conclusion: ban_on_corporate_speech

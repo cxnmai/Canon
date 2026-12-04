@@ -1,0 +1,9 @@
+-- R20: Cornfield: confounding bound. Scheme: D (Deductive).
+var smokers_9x smoke_not_causal x_ratio_at_least_9 : bool
+gloss smokers_9x: cigarette smokers have 9 times the risk of nonsmokers for developing lung cancer
+gloss smoke_not_causal: cigarette smoke is not a causal agent in lung cancer, and the association is due only to smokers producing hormone X
+gloss x_ratio_at_least_9: the proportion of hormone-X producers among smokers is at least 9 times that among nonsmokers
+
+premise Risk9: smokers_9x
+rule Bound: smokers_9x /\ smoke_not_causal ==> x_ratio_at_least_9
+assess Conclusion: x_ratio_at_least_9

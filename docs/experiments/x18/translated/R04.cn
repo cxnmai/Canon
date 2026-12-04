@@ -1,0 +1,10 @@
+-- R04: Smith: "uses a firearm". Scheme: D (Deductive).
+var normal_to_say_used dissent_concedes trade_is_use : bool
+gloss normal_to_say_used: it is reasonable and normal to say that petitioner used his MAC-10 in his drug trafficking offense by trading it for cocaine
+gloss dissent_concedes: the dissent does not contend that it is not normal to say so
+gloss trade_is_use: trading the firearm for cocaine is a "use" of a firearm
+
+premise NormalUse: normal_to_say_used
+premise DissentConcedes: dissent_concedes
+rule TradeUse: normal_to_say_used ==> trade_is_use
+assess Conclusion: trade_is_use

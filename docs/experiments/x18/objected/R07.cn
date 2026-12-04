@@ -1,0 +1,19 @@
+-- R07: Dobbs: liberty and history. Scheme: S7 (Generalizing).
+var guided_by_history history_shows_none protects_abortion unacc irrel insuff dialect : bool
+gloss guided_by_history: the meaning of "liberty" in the Fourteenth Amendment is to be determined guided by the Nation's history and tradition
+gloss history_shows_none: the Nation's history and tradition show no right to an abortion
+gloss protects_abortion: the Fourteenth Amendment protects the right to an abortion
+gloss unacc: the attributes are not really true of each case, only poorly supported impressions
+gloss irrel: the cases do not bear on, or are not typical of, the group
+gloss insuff: the attributes could be true and relevant yet the conclusion wrong
+gloss dialect: the cases have other attributes, or there are counter-cases, so the conclusion is too strong or too weak
+
+premise Guided: guided_by_history
+premise HistoryShowsNone: history_shows_none
+rule History: guided_by_history /\ history_shows_none ==> ~ protects_abortion
+unless History: unacc
+unless History: irrel
+unless History: insuff
+unless History: dialect
+objection O1: insuff
+assess Conclusion: ~ protects_abortion

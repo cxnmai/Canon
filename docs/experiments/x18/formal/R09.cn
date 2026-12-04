@@ -1,0 +1,22 @@
+-- R09: Hardin: tragedy of the commons. Scheme: S5 (Causal).
+var each_adds commons_limited no_limit_on_adding freedom_brings_ruin altcause weak inapplicable intervening : bool
+gloss each_adds: each rational herdsman concludes he should add another animal to his herd
+gloss commons_limited: the commons is limited
+gloss no_limit_on_adding: each herdsman is compelled by the system to increase his herd without limit
+gloss freedom_brings_ruin: freedom in a commons brings ruin to all
+gloss altcause: there is no real correlation, it is a coincidence, or an alternative causal factor explains it
+gloss weak: the causal mechanism is not strong enough to produce the effect
+gloss inapplicable: the causal mechanism does not apply here
+gloss intervening: an intervening factor undermines the causal mechanism
+
+premise EachAdds: each_adds
+premise Limited: commons_limited
+premise Compelled: no_limit_on_adding
+rule Tragedy: each_adds /\ commons_limited /\ no_limit_on_adding ==> freedom_brings_ruin
+unless Tragedy: altcause
+unless Tragedy: weak
+unless Tragedy: inapplicable
+unless Tragedy: intervening
+objection O1: intervening
+objection D1: ~ intervening
+assess Conclusion: freedom_brings_ruin

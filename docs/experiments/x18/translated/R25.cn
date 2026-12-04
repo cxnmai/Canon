@@ -1,0 +1,12 @@
+-- R25: Singer: moral principle. Scheme: D (Deductive).
+var can_prevent_bad no_comparable_bad no_wrong_in_itself no_missed_good no_sacrifice ought_prevent : bool
+gloss can_prevent_bad: it is in our power to prevent something bad from happening
+gloss no_comparable_bad: preventing it causes nothing else comparably bad to happen
+gloss no_wrong_in_itself: preventing it does not require doing something wrong in itself
+gloss no_missed_good: preventing it does not fail to promote a moral good comparable in significance to the bad thing
+gloss no_sacrifice: we prevent it without sacrificing anything of comparable moral importance
+gloss ought_prevent: we ought, morally, to prevent it
+
+premise SacrificeDefn: no_comparable_bad /\ no_wrong_in_itself /\ no_missed_good ==> no_sacrifice
+rule Principle: can_prevent_bad /\ no_sacrifice ==> ought_prevent
+assess Conclusion: ought_prevent
