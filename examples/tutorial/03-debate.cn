@@ -1,0 +1,22 @@
+-- Tutorial step 3: objections, replies, and who wins.
+-- "The new bus lane cut commute times, so the city should keep it."
+sentence lane: the city opened a bus lane
+sentence faster: commute times fell after the lane opened
+sentence keep: the city should keep the bus lane
+sentence roadworks: roadworks ending explains the faster commutes
+sentence survey: a survey of drivers found commute times rose on the parallel road
+
+premise Lane: lane
+premise Faster: faster
+rule Keep: "If the city opened a bus lane and commute times fell after the lane opened, then the city should keep the bus lane."
+unless Keep: roadworks
+
+-- A critic objects: the roadworks ended the same month.
+objection Roadworks: roadworks
+-- The author replies: the roadworks were on a different route.
+objection Reply: ~ roadworks
+assess KeepIt: keep
+
+-- Who wins is a judgement Canon will not make for you. Say which you trust more:
+prefer Reply over Roadworks
+assess KeepItGivenReply: keep

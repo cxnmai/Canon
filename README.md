@@ -4,9 +4,16 @@
 
 The name comes from Kant: a *canon* is "the sum total of the a priori principles of the correct use" of a faculty of cognition (A796/B824). Logic, he says, is a canon, not an organon: it judges whether reasoning is correct, but does not by itself produce new knowledge. That is this tool's job: it checks arguments rather than supplying conclusions. See [ADR 0010](docs/decisions/0010-name-canon.md).
 
-**What it does:** for each claim, Canon reports what it rests on: the premises used and unused, any assumption nobody declared, the logical axioms used (e.g. classical logic), a consistency witness for the premises, and whether each premise is needed. The kernel certifies every countermodel and witness. Kant's categorical imperative was the original target; it is now one case study among a corpus of short arguments ([ADR 0013](docs/decisions/0013-scope-general-argument-audit.md)). Try `cargo run -p canon-audit --example fatalism`.
+**What it does:**
+- **Deductive audit.** For each claim, Canon reports what it rests on: the premises used and unused, any assumption nobody declared, the logical axioms used, a consistency witness, and whether each premise is needed.
+- **When a claim does not follow,** Canon gives a certified counterexample, the unstated assumptions that would complete the argument, and alternative readings that would change the verdict.
+- **Defeasible arguments** (rules with exceptions, objections, replies, preferences) are evaluated in a layer whose every step is a kernel theorem. Canon reports which objections decide the outcome and which critical questions are still open.
 
-> Status: **kernel, core library and certified assumption audit work; automation, the `canon check` CLI and controlled English are next.** See [`docs/ROADMAP.md`](docs/ROADMAP.md) for where we are and [`docs/PROGRESS.md`](docs/PROGRESS.md) for the log.
+Kant's categorical imperative was the original target; it is now one case study ([ADR 0013](docs/decisions/0013-scope-general-argument-audit.md)).
+
+**Start with the [tutorial](docs/TUTORIAL.md).** `cargo build --release -p canon-cli`, then `target/release/canon check examples/tutorial/01-does-it-follow.cn`.
+
+> Status: the kernel, automation, the certified audit, controlled English (v0) and the defeasible layer work. They are tested on real arguments in [`docs/experiments/`](docs/experiments/README.md). See [`docs/ROADMAP.md`](docs/ROADMAP.md) for where we are and [`docs/PROGRESS.md`](docs/PROGRESS.md) for the log.
 
 ## Principles
 
@@ -14,12 +21,14 @@ The name comes from Kant: a *canon* is "the sum total of the a priori principles
 2. **Readable surface.** Source files read like careful English prose. The grammar is deterministic, and ambiguity is an error, never a guess. See [ADR 0003](docs/decisions/0003-controlled-natural-language-surface.md).
 3. **Assumptions are first-class.** Every theorem carries the exact set of premises and axioms it uses. "Is the categorical imperative valid?" turns into "valid *relative to which premises*, and which of those can be dropped?"
 4. **Validity ≠ fidelity.** The machine checks validity. Whether a formalization faithfully says what Kant says is an interpretive question. We handle it with citations, alternative readings, and human review, and we track it separately.
-5. **Layered reason.** The core is deductive (higher-order logic, then modal and deontic logic on top). A defeasible layer for objections, rebuttals, and argumentation semantics comes later. See [ADR 0004](docs/decisions/0004-layered-logic.md).
+5. **Layered reason.** The core is deductive (higher-order logic). On top of it sits a defeasible layer for rules with exceptions, objections and replies, with grounded semantics and ABA+ preferences. See [ADR 0004](docs/decisions/0004-layered-logic.md) and [ADR 0015](docs/decisions/0015-defeasible-layer-v1.md).
+6. **Judgement is stated, not hidden.** Canon never decides whether a premise is true or an objection is right. Those enter as explicit, attackable statements, and Canon certifies what follows from them.
 
 ## Repository map
 
 | Path | Purpose |
 |---|---|
+| [`docs/TUTORIAL.md`](docs/TUTORIAL.md) | **Start here** to use Canon: three short examples |
 | [`AGENTS.md`](AGENTS.md) | **Start here** if you are a contributor (human or AI agent): working protocol and rules |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones, tasks, acceptance criteria, and current status |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Append-only dated work log |
@@ -33,4 +42,7 @@ The name comes from Kant: a *canon* is "the sum total of the a priori principles
 | `crates/syntax` | `canon-syntax`: core notation, an unambiguous, exactly re-parseable notation for kernel terms (untrusted) |
 | `crates/logic` | `canon-logic`: the bool theory defined from equality, plus derived rules (untrusted; produces kernel theorems) |
 | `crates/audit` | `canon-audit`: certified countermodels, consistency witnesses and premise reports (untrusted search, kernel-checked results) |
+| `crates/cli` | `canon`: the command line (`canon check`, `canon questions`) |
+| `crates/english` | `canon-english`: controlled-English parser (untrusted; ambiguity is an error) |
+| `crates/argue` | `canon-argue`: the defeasible layer (ABA over kernel theorems, grounded semantics, preferences) |
 | `crates/lab` | `canon-lab`: the untrusted prototype used by the theory track |

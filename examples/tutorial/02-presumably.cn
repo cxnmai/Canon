@@ -1,0 +1,22 @@
+-- Tutorial step 2: an argument that is good unless something defeats it.
+-- "Our trial found that tutoring raised test scores, so tutoring works."
+
+kind school
+individual ours of school: our school
+property tutored of school: runs the tutoring programme
+property scores_rose of school: shows a rise in test scores
+property works of school: benefits from tutoring
+sentence compared: the tutored classes were compared with similar untutored classes
+sentence other_cause: something other than the tutoring explains the rise in scores
+sentence too_small: the trial was too small to support the conclusion
+
+premise Tutored: "Our school runs the tutoring programme."
+premise Rose: "Our school shows a rise in test scores."
+premise Compared: "The tutored classes were compared with similar untutored classes."
+rule Works: "If our school runs the tutoring programme and our school shows a rise in test scores, then our school benefits from tutoring."
+unless Works: other_cause
+unless Works: too_small
+-- The comparison answers the first question:
+premise Controls: "If the tutored classes were compared with similar untutored classes, then it is not the case that something other than the tutoring explains the rise in scores."
+
+assess Conclusion: "Our school benefits from tutoring."

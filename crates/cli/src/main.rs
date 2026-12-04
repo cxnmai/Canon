@@ -71,6 +71,17 @@ const MAX_DOMAIN: usize = 3;
 #[derive(Debug)]
 enum Stmt {
     Var(Vec<String>, String),
+    /// `kind person`: a sort of individuals, used by `property ... of person`.
+    Kind(String),
+    /// `sentence/property/relation/individual NAME [of KIND]: gloss`:
+    /// `var` and `gloss` in one plain declaration. `ty` is core notation
+    /// built from the kind; `kind` is checked against declared kinds.
+    Word {
+        name: String,
+        ty: String,
+        kind: Option<String>,
+        gloss: String,
+    },
     /// `gloss symbol: phrase`.
     Gloss(String, String),
     Def(String, String),
@@ -190,6 +201,44 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                         return Err(format!("line {n}: `var` needs at least one name"));
                     }
                     Stmt::Var(names, ty.trim().to_string())
+                }
+                "kind" => {
+                    let k = rest.trim();
+                    if k.is_empty() || !k.chars().all(|c| c.is_alphanumeric() || c == '_') {
+                        return Err(format!("line {n}: expected `kind name` (one word)"));
+                    }
+                    Stmt::Kind(k.to_string())
+                }
+                "sentence" | "property" | "relation" | "individual" => {
+                    let (head, gloss) = labelled(rest)?;
+                    let (name, kind) = match head.split_once(" of ") {
+                        Some((nm, k)) => (nm.trim().to_string(), Some(k.trim().to_string())),
+                        None => (head.trim().to_string(), None),
+                    };
+                    if name.contains(char::is_whitespace) || gloss.is_empty() {
+                        return Err(format!(
+                            "line {n}: expected `{kw} name{}: phrase`",
+                            if kw == "sentence" { "" } else { " of kind" }
+                        ));
+                    }
+                    let ty = match (kw, &kind) {
+                        ("sentence", None) => "bool".to_string(),
+                        ("sentence", Some(_)) => {
+                            return Err(format!("line {n}: a `sentence` has no kind"));
+                        }
+                        (_, None) => {
+                            return Err(format!("line {n}: expected `{kw} {name} of <kind>: ...`"));
+                        }
+                        ("property", Some(k)) => format!("'{k} -> bool"),
+                        ("relation", Some(k)) => format!("'{k} -> '{k} -> bool"),
+                        (_, Some(k)) => format!("'{k}"),
+                    };
+                    Stmt::Word {
+                        name,
+                        ty,
+                        kind,
+                        gloss,
+                    }
                 }
                 "gloss" => {
                     let (sym, phrase) = labelled(rest)?;
@@ -481,6 +530,83 @@ fn run_goal(
     }
 }
 
+/// The open critical questions of a defeasible goal as a checklist: each
+/// standing exception, in English, with the exact line that answers it either
+/// way. Open questions are presumed answered in the argument's favour, so the
+/// current verdict holds only until someone answers them.
+fn write_questions(
+    l: &Logic,
+    a: &canon_argue::Assessment,
+    exceptions: &[Exception],
+    glosses: &Glosses,
+    label: &str,
+    n: usize,
+    out: &mut String,
+) {
+    use std::fmt::Write;
+    let verdict = match a.status {
+        Status::In => "accepted",
+        Status::Out => "rejected",
+        Status::Undec => "undecided",
+    };
+    let open: Vec<&Exception> = exceptions
+        .iter()
+        .filter(|e| a.standing_exceptions.contains(&e.label))
+        .collect();
+    writeln!(out, "== questions for {label} (line {n}) ==").ok();
+    if open.is_empty() {
+        writeln!(out, "Verdict: {verdict}. No open questions: every critical question is answered by what the file states.\n").ok();
+        return;
+    }
+    let which = if open.len() == 1 {
+        "this question stays".to_string()
+    } else {
+        format!("these {} questions stay", open.len())
+    };
+    writeln!(
+        out,
+        "Verdict: {verdict}, but only while {which} open (open questions count in the argument's favour)."
+    )
+    .ok();
+    writeln!(
+        out,
+        "For each, decide whether it holds, and paste one of the two lines before the goal:"
+    )
+    .ok();
+    for (k, e) in open.iter().enumerate() {
+        let said = if glosses.0.is_empty() {
+            l.print_plain(&e.statement)
+        } else {
+            english(l, &e.statement, glosses)
+        };
+        let f = l.print_plain(&e.statement);
+        let neg = if f.contains(char::is_whitespace) {
+            format!("~ ({f})")
+        } else {
+            format!("~ {f}")
+        };
+        let q = k + 1;
+        writeln!(out, "[ ] Q{q} (rule {}): {said}", e.rule).ok();
+        writeln!(out, "      yes, it holds  ->  objection Q{q}: {f}").ok();
+        writeln!(out, "      no, it fails   ->  premise A{q}: {neg}").ok();
+    }
+    writeln!(out).ok();
+}
+
+/// Whether argument `x` rests on assumptions that attack each other: some
+/// attacker of `x` uses only assumptions `x` itself uses. Such an argument
+/// is an artefact of an inconsistent set (an objection together with its
+/// reply proves anything) and is not shown as a line or an attacker.
+fn self_attacking(a: &canon_argue::Assessment, x: usize) -> bool {
+    let mine = &a.arguments[x].uses;
+    a.attacks.iter().any(|(y, t)| {
+        *t == x && {
+            let theirs = &a.arguments[*y].uses;
+            !theirs.is_empty() && theirs.iter().all(|u| mine.contains(u))
+        }
+    })
+}
+
 /// After a defeasible assessment (X17): which line of support each
 /// objection takes out, and which objections decide the outcome. An
 /// objection is decisive when removing it (and its preferences) changes the
@@ -531,6 +657,7 @@ fn report_lines_and_decisiveness(
                     // UNDEC line is contested by UNDEC ones.
                     .filter(|(x, y)| {
                         *y == i
+                            && !self_attacking(a, *x)
                             && a.arguments[*x].status
                                 == if arg.status == Status::Out {
                                     Status::In
@@ -582,10 +709,8 @@ fn report_lines_and_decisiveness(
         .filter(|i| i.kind == Kind::Objection)
         .map(|i| i.label.as_str())
         .collect();
-    if objections.is_empty() {
-        return Ok(());
-    }
     let mut parts = Vec::new();
+    let mut decisive = Vec::new();
     for o in objections {
         let mut t = theory.clone();
         t.items.retain(|i| i.label != o);
@@ -594,17 +719,21 @@ fn report_lines_and_decisiveness(
         parts.push(if b.status == a.status {
             format!("{o}: not decisive (without it, still {})", word(b.status))
         } else {
+            decisive.push(o);
             format!("{o}: decisive (without it, {})", word(b.status))
         });
     }
-    writeln!(
-        out,
-        "Objections, each removed in turn: {}.",
-        parts.join("; ")
-    )
-    .ok();
+    if !parts.is_empty() {
+        writeln!(
+            out,
+            "Objections, each removed in turn: {}.",
+            parts.join("; ")
+        )
+        .ok();
+    }
     // Objections that only matter together (each alone is redundant).
-    if !parts.iter().any(|p| p.contains(": decisive")) {
+    let mut joint = false;
+    if !parts.is_empty() && decisive.is_empty() {
         let mut t = theory.clone();
         t.items.retain(|i| i.kind != Kind::Objection);
         t.preferences.retain(|(x, y)| {
@@ -617,6 +746,7 @@ fn report_lines_and_decisiveness(
         });
         let b = assess(l, &t, claim, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?;
         if b.status != a.status {
+            joint = true;
             writeln!(
                 out,
                 "No single objection is decisive, but together they are: without any objection, the claim is {}.",
@@ -625,6 +755,29 @@ fn report_lines_and_decisiveness(
             .ok();
         }
     }
+    // One plain sentence to end on.
+    let open = match a.standing_exceptions.len() {
+        0 => String::new(),
+        1 => " 1 critical question is still open and counts in its favour (`canon questions` lists it).".to_string(),
+        k => format!(" {k} critical questions are still open and count in its favour (`canon questions` lists them)."),
+    };
+    let alive = support
+        .iter()
+        .filter(|&&i| a.arguments[i].status == Status::In)
+        .count();
+    let why = match a.status {
+        Status::In => format!(
+            "accepted: {alive} line{} of support stand{}.{open}",
+            if alive == 1 { "" } else { "s" },
+            if alive == 1 { "s" } else { "" }
+        ),
+        Status::Out if support.is_empty() => "rejected: nothing stated supports it.".to_string(),
+        Status::Out if !decisive.is_empty() => format!("rejected because of {}.", decisive.join(", ")),
+        Status::Out if joint => "rejected because of the objections taken together.".to_string(),
+        Status::Out => "rejected: every line of support is taken out.".to_string(),
+        Status::Undec => "undecided: objections and replies stand off, and no preference settles them (`prefer A over B` would).".to_string(),
+    };
+    writeln!(out, "Bottom line: {why}").ok();
     Ok(())
 }
 
@@ -697,12 +850,29 @@ fn auto_readings(
     Ok(())
 }
 
+#[cfg(test)]
 fn check(src: &str, out: &mut String) -> Result<bool, String> {
+    check_mode(src, out, false)
+}
+
+/// `questions`: for defeasible goals, print the verdict and the checklist of
+/// open critical questions (with the line that answers each) instead of the
+/// full report. Deductive goals are reported as usual.
+#[cfg(test)]
+fn check_mode(src: &str, out: &mut String, questions: bool) -> Result<bool, String> {
+    check_with(src, out, questions, false)
+}
+
+/// `full`: print the whole argument tree of defeasible goals, not only the
+/// verdict, lines of support, decisive objections and bottom line.
+fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Result<bool, String> {
     use std::fmt::Write;
     let mut l = Logic::new_classical().map_err(|e| format!("{e:?}"))?;
     let mut frees: Vec<(String, Type)> = Vec::new();
     let mut premises: Vec<Declared> = Vec::new();
     let mut glosses = Glosses::default();
+    let mut kinds: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    let mut checklist = String::new();
     let mut all_ok = true;
     // Defeasible material (ADR 0015): never seen by deductive goals.
     let mut defeasible: Vec<Item> = Vec::new();
@@ -734,6 +904,31 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     }
                     frees.push((name, ty.clone()));
                 }
+            }
+            Stmt::Kind(k) => {
+                if !kinds.insert(k.clone()) {
+                    return Err(format!("line {n}: kind `{k}` is already declared"));
+                }
+            }
+            Stmt::Word {
+                name,
+                ty,
+                kind,
+                gloss,
+            } => {
+                if let Some(k) = &kind
+                    && !kinds.contains(k)
+                {
+                    return Err(format!(
+                        "line {n}: unknown kind `{k}`; declare it first with `kind {k}`"
+                    ));
+                }
+                if frees.iter().any(|(f, _)| *f == name) {
+                    return Err(format!("line {n}: `{name}` is already declared"));
+                }
+                let ty = parse_type(&ty, &l.thy).map_err(|e| format!("line {n}: {e}"))?;
+                frees.push((name.clone(), ty));
+                glosses.0.insert(name, gloss);
             }
             Stmt::Gloss(sym, phrase) => {
                 if !frees.iter().any(|(f, _)| *f == sym) && l.user_definition(&sym).is_none() {
@@ -1011,7 +1206,20 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                 let a = assess(&mut l, &theory, &claim, MAX_DOMAIN)
                     .map_err(|e| format!("line {n}: {e:?}"))?;
                 let report = explain(&l, &a);
-                writeln!(out, "{report}").ok();
+                if full {
+                    writeln!(out, "{report}").ok();
+                } else {
+                    // The verdict and the exception summaries; the argument
+                    // tree only with `--full`.
+                    for line in report.lines() {
+                        if !line.starts_with(char::is_whitespace)
+                            && !line.starts_with("Argument ")
+                            && !line.is_empty()
+                        {
+                            writeln!(out, "{line}").ok();
+                        }
+                    }
+                }
                 // Every exception the report names (standing, answered or
                 // defeating), in English.
                 if !glosses.0.is_empty() {
@@ -1019,8 +1227,9 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                         if report.contains(&e.label) {
                             writeln!(
                                 out,
-                                "  {}: {}",
+                                "  {} (exception to rule {}): {}",
                                 e.label,
+                                e.rule,
                                 english(&l, &e.statement, &glosses)
                             )
                             .ok();
@@ -1037,9 +1246,27 @@ fn check(src: &str, out: &mut String) -> Result<bool, String> {
                     )
                     .ok();
                 }
+                if questions {
+                    write_questions(&l, &a, &exceptions, &glosses, &label, n, &mut checklist);
+                }
                 writeln!(out).ok();
             }
         }
+    }
+    if questions {
+        // Keep deductive reports; replace each defeasible report by its checklist.
+        let mut kept = String::new();
+        let mut skip = false;
+        for line in out.lines() {
+            if line.starts_with("== ") {
+                skip = line.starts_with("== defend ") || line.starts_with("== assess ");
+            }
+            if !skip {
+                kept.push_str(line);
+                kept.push('\n');
+            }
+        }
+        *out = kept + &checklist;
     }
     let unused: Vec<String> = declared_at
         .iter()
@@ -1075,8 +1302,15 @@ fn premise_of(p: &Declared) -> Premise {
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
-    let (Some("check"), Some(path)) = (args.get(1).map(String::as_str), args.get(2)) else {
-        eprintln!("usage: canon check <file.cn>");
+    let full = args.iter().any(|a| a == "--full");
+    let rest: Vec<&String> = args.iter().skip(1).filter(|a| *a != "--full").collect();
+    let (Some(cmd @ ("check" | "questions")), Some(path)) = (
+        rest.first().map(|s| s.as_str()),
+        rest.get(1).map(|s| s.as_str()),
+    ) else {
+        eprintln!(
+            "usage: canon check [--full] <file.cn>\n       canon questions <file.cn>   (open critical questions as a checklist)"
+        );
         return ExitCode::from(2);
     };
     let src = match std::fs::read_to_string(path) {
@@ -1087,7 +1321,7 @@ fn main() -> ExitCode {
         }
     };
     let mut out = String::new();
-    match check(&src, &mut out) {
+    match check_with(&src, &mut out, cmd == "questions", full) {
         Ok(ok) => {
             print!("{out}");
             if ok {
@@ -1296,6 +1530,60 @@ mod tests {
         assert!(check(&src, &mut out).unwrap(), "{out}");
         assert!(out.contains("Rejected"), "{out}");
         assert!(out.contains("O1: decisive (without it, accepted)"), "{out}");
+    }
+
+    const TUTOR: &str = "kind school\nindividual ours of school: our school\n\
+        property tutored of school: runs the tutoring programme\n\
+        property works of school: benefits from tutoring\n\
+        sentence small: the trial was too small to support the conclusion\n\
+        premise T: \"Our school runs the tutoring programme.\"\n\
+        rule Works: \"Everything that runs the tutoring programme benefits from tutoring.\"\n\
+        unless Works: small\n";
+
+    /// Plain declarations, the checklist of open questions, and pasting
+    /// one of its answers: the full loop a person goes through.
+    #[test]
+    fn plain_declarations_questions_and_answers() {
+        let goal = "assess C: \"Our school benefits from tutoring.\"\n";
+        let mut out = String::new();
+        assert!(
+            check_mode(&format!("{TUTOR}{goal}"), &mut out, true).unwrap(),
+            "{out}"
+        );
+        assert!(
+            out.contains("Verdict: accepted, but only while this question stays open"),
+            "{out}"
+        );
+        assert!(
+            out.contains("[ ] Q1 (rule Works): The trial was too small to support the conclusion."),
+            "{out}"
+        );
+        assert!(out.contains("objection Q1: small"), "{out}");
+        assert!(out.contains("premise A1: ~ small"), "{out}");
+        assert!(
+            !out.contains("Argument A1"),
+            "questions mode hides the full report: {out}"
+        );
+        let mut out = String::new();
+        assert!(
+            check(&format!("{TUTOR}objection Q1: small\n{goal}"), &mut out).unwrap(),
+            "{out}"
+        );
+        assert!(
+            out.contains("Bottom line: rejected because of Q1."),
+            "{out}"
+        );
+        let mut out = String::new();
+        assert!(
+            check(&format!("{TUTOR}premise A1: ~ small\n{goal}"), &mut out).unwrap(),
+            "{out}"
+        );
+        assert!(
+            out.contains("Bottom line: accepted: 1 line of support stands."),
+            "{out}"
+        );
+        let err = check("property p of thing: is a thing\n", &mut String::new()).unwrap_err();
+        assert!(err.contains("unknown kind `thing`"), "{err}");
     }
 
     #[test]

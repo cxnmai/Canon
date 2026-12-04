@@ -1,0 +1,13 @@
+-- Tutorial step 1: does the conclusion follow from what is said?
+kind person
+individual dana of person: Dana
+property abode of person: has the right of abode
+property excluded of person: is excluded
+property record of person: has a serious criminal record
+property citizen of person: becomes a citizen
+
+premise Rule: "Everything that has the right of abode and is not excluded becomes a citizen."
+premise Exclusion: "Everything that has a serious criminal record is excluded."
+premise Abode: "Dana has the right of abode."
+premise Clean: "Dana does not have a serious criminal record."
+question Citizen: "Dana becomes a citizen."

@@ -9,7 +9,7 @@ cargo test --workspace
 bash scripts/kernel-budget.sh
 cargo run -q -p canon-lab --bin report | diff - docs/theory/T1-results.md
 cargo run -q -p canon-lab --bin report_t2 | diff - docs/theory/T2-results.md
-for f in examples/corpus/*.cn; do
+for f in examples/corpus/*.cn examples/tutorial/*.cn; do
   if ! cargo run -q -p canon-cli --bin canon -- check "$f" > /dev/null; then
     cargo run -q -p canon-cli --bin canon -- check "$f"
     exit 1
