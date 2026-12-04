@@ -204,7 +204,8 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
   - brief defeasible reports with a bottom line (`--full` for the argument tree), hiding self-attacking artefact arguments;
   - `docs/TUTORIAL.md` with CI-checked examples.
 - [ ] First human use: the owner audits 3–5 arguments of their choice; record where it breaks
-- [ ] Translation checks (X18/R20): unused premises, rules whose condition is never met, conclusion words no premise mentions
+- [x] Translation checks (X18/R20): English echo of core-notation formulas; rules whose condition nothing stated establishes (certified, with the missing parts); claim words no premise mentions; premises no proof or argument uses. On the 80 stored experiment files the dead-rule check fires on 4: R20 plus R25 (x15, x18) and R28, all real gaps
+- [ ] Contested premises: flag a strict premise that the source argues for (the e12 mistake); not mechanically detectable from the file alone, needs the source text or the objector
 - [ ] Equivocation and ambiguity at the objection stage (0/5 in X18): a sourced verbal-classification scheme (Walton & Macagno, "Reasoning from classifications and definitions") or a term-shift question
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
 - [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)

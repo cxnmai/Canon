@@ -394,21 +394,35 @@ fn say(l: &Logic, g: &Glosses, t: &Term) -> String {
 
 /// A premise or claim body: a core-notation formula, or a quoted
 /// controlled-English sentence read with the file's glosses (ADR 0014).
-/// English is echoed as the formula Canon understood; an ambiguous sentence
-/// is an error that lists every reading.
+/// English is echoed as the formula Canon understood, and with `echo` a
+/// formula is echoed in English; an ambiguous sentence is an error that
+/// lists every reading.
 fn parse_body(
     l: &Logic,
     frees: &[(String, Type)],
     g: &Glosses,
     body: &str,
     n: usize,
+    echo: bool,
     out: &mut String,
 ) -> Result<Term, String> {
     use std::fmt::Write;
     let Some(text) = body.strip_prefix('"').and_then(|b| b.strip_suffix('"')) else {
-        return l
+        let t = l
             .parse_with(body, frees)
-            .map_err(|e| format!("line {n}: {e:?}"));
+            .map_err(|e| format!("line {n}: {e:?}"))?;
+        // The English echo: a formula written in core notation, read back
+        // with the file's glosses, so the author can see what it says.
+        if echo && !g.0.is_empty() && t.ty().is_bool() {
+            writeln!(
+                out,
+                "line {n}: {} reads as: {}",
+                l.print_plain(&t),
+                english(l, &t, g)
+            )
+            .ok();
+        }
+        return Ok(t);
     };
     let pairs: Vec<(String, String)> = g.0.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
     let lex = Lexicon::new(&pairs, frees).map_err(|e| format!("line {n}: {e}"))?;
@@ -444,13 +458,13 @@ fn run_goal(
     goal: &Term,
     g: &Glosses,
     out: &mut String,
-) -> Result<Verdict, String> {
+) -> Result<(Verdict, Vec<String>), String> {
     use std::fmt::Write;
     let stated: Vec<Term> = selected.iter().map(|p| p.statement.clone()).collect();
     if let Some(th) = l.prove(&stated, goal).map_err(|e| format!("{e:?}"))? {
         let r = report(l, &th, selected, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?;
         writeln!(out, "Proved.\n{r}").ok();
-        return Ok(Verdict::Proved);
+        return Ok((Verdict::Proved, r.used));
     }
     match countermodel(l, &stated, goal, MAX_DOMAIN).map_err(|e| format!("{e:?}"))? {
         Outcome::Model(c) => {
@@ -496,7 +510,7 @@ fn run_goal(
                     writeln!(out, "  + {}{said}", shown.join("  and  ")).ok();
                 }
             }
-            Ok(Verdict::Refuted)
+            Ok((Verdict::Refuted, Vec::new()))
         }
         Outcome::NoModel {
             searched_up_to,
@@ -525,7 +539,7 @@ fn run_goal(
                 )
                 .ok(),
             };
-            Ok(Verdict::Undecided)
+            Ok((Verdict::Undecided, Vec::new()))
         }
     }
 }
@@ -887,6 +901,11 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
     // and later declarations, which no goal ever considers (X15).
     let mut last_goal = 0;
     let mut declared_at: Vec<(usize, String)> = Vec::new();
+    // Translation checks (X18): items some proof or argument uses, whether
+    // any goal produced one, and rules already reported as never applying.
+    let mut used: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    let mut any_support = false;
+    let mut dead_rules: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     for (n, stmt) in statements(src)? {
         match &stmt {
             Stmt::Goal { .. } | Stmt::Assess { .. } => last_goal = n,
@@ -965,7 +984,7 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                         "line {n}: premise `{label}` is already declared for this reading"
                     ));
                 }
-                let t = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                let t = parse_body(&l, &frees, &glosses, &body, n, !questions, out)?;
                 if !t.ty().is_bool() {
                     return Err(format!(
                         "line {n}: premise `{label}` is not a statement (type bool)"
@@ -986,7 +1005,7 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 from,
                 body,
             } => {
-                let goal = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                let goal = parse_body(&l, &frees, &glosses, &body, n, false, out)?;
                 if !goal.ty().is_bool() {
                     return Err(format!(
                         "line {n}: `{label}` is not a statement (type bool)"
@@ -1056,8 +1075,15 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                     if !glosses.0.is_empty() {
                         writeln!(out, "In English: {}", english(&l, &goal, &glosses)).ok();
                     }
-                    let v = run_goal(&mut l, &selected, &goal, &glosses, out)
+                    let (v, rests_on) = run_goal(&mut l, &selected, &goal, &glosses, out)
                         .map_err(|e| format!("line {n}: {e}"))?;
+                    if v == Verdict::Proved {
+                        any_support = true;
+                        used.extend(rests_on.iter().map(|u| bare_label(u).to_string()));
+                    } else {
+                        let stated: Vec<&Term> = selected.iter().map(|p| &p.statement).collect();
+                        new_words(&goal, &stated, &glosses, out);
+                    }
                     auto_readings(&mut l, &selected, &goal, v, &glosses, out)
                         .map_err(|e| format!("line {n}: {e}"))?;
                     let expected = if refute {
@@ -1102,7 +1128,7 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 {
                     return Err(format!("line {n}: `{label}` is already declared"));
                 }
-                let statement = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                let statement = parse_body(&l, &frees, &glosses, &body, n, !questions, out)?;
                 if !statement.ty().is_bool() {
                     return Err(format!(
                         "line {n}: `{label}` is not a statement (type bool)"
@@ -1152,7 +1178,7 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                         "line {n}: `unless {rule}`: no rule `{rule}` declared before this line"
                     ));
                 }
-                let statement = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                let statement = parse_body(&l, &frees, &glosses, &body, n, !questions, out)?;
                 if !statement.ty().is_bool() {
                     return Err(format!(
                         "line {n}: the exception is not a statement (type bool)"
@@ -1175,7 +1201,7 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                         "line {n}: `{label}`: defeasible goals do not support readings yet (ADR 0015 v1)"
                     ));
                 }
-                let claim = parse_body(&l, &frees, &glosses, &body, n, out)?;
+                let claim = parse_body(&l, &frees, &glosses, &body, n, false, out)?;
                 writeln!(
                     out,
                     "== {} {label} (line {n}) ==",
@@ -1243,6 +1269,24 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 }
                 report_lines_and_decisiveness(&mut l, &theory, &claim, &a, &exceptions, out)
                     .map_err(|e| format!("line {n}: {e}"))?;
+                for (_, by) in &a.answered_exceptions {
+                    used.extend(by.iter().cloned());
+                }
+                for arg in &a.arguments {
+                    any_support = true;
+                    used.extend(arg.uses.iter().cloned());
+                    used.extend(arg.background.iter().cloned());
+                }
+                if a.status != Status::In {
+                    let stated: Vec<&Term> = premises
+                        .iter()
+                        .map(|p| &p.statement)
+                        .chain(defeasible.iter().map(|d| &d.statement))
+                        .collect();
+                    new_words(&claim, &stated, &glosses, out);
+                }
+                dead_rule_check(&mut l, &theory, &glosses, &mut dead_rules, out)
+                    .map_err(|e| format!("line {n}: {e}"))?;
                 if defend && a.status != Status::In {
                     all_ok = false;
                     writeln!(
@@ -1286,7 +1330,194 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
         )
         .ok();
     }
+    let mut idle: Vec<&str> = Vec::new();
+    for (n, label) in &declared_at {
+        if *n < last_goal
+            && !label.starts_with("unless ")
+            && !used.contains(label)
+            && !idle.contains(&label.as_str())
+        {
+            idle.push(label);
+        }
+    }
+    if any_support && !idle.is_empty() {
+        writeln!(
+            out,
+            "NOTE: no proof or argument in this file uses: {}. Each either plays no part in these goals or was translated so that it cannot connect.",
+            idle.join(", ")
+        )
+        .ok();
+    }
     Ok(all_ok)
+}
+
+/// A report label without its reading or background marker.
+fn bare_label(label: &str) -> &str {
+    label.split(['[', ' ']).next().unwrap_or(label)
+}
+
+/// Translation check: words in a claim that no stated premise mentions. A
+/// claim about something nothing stated talks about cannot be supported.
+fn new_words(claim: &Term, stated: &[&Term], g: &Glosses, out: &mut String) {
+    use std::fmt::Write;
+    let mut mine = std::collections::BTreeSet::new();
+    claim.free_vars(&mut mine);
+    let mut theirs = std::collections::BTreeSet::new();
+    for t in stated {
+        t.free_vars(&mut theirs);
+    }
+    let fresh: Vec<String> = mine
+        .iter()
+        .filter(|(n, _)| !theirs.iter().any(|(m, _)| m == n))
+        .map(|(n, _)| match g.0.get(&**n) {
+            Some(phrase) => format!("`{n}` ({phrase})"),
+            None => format!("`{n}`"),
+        })
+        .collect();
+    if !fresh.is_empty() {
+        writeln!(
+            out,
+            "TRANSLATION: the claim mentions {}, which no premise mentions, so nothing stated can support it.",
+            fresh.join(", ")
+        )
+        .ok();
+    }
+}
+
+/// `(variables, condition)` of a rule `! x1 .. xk. condition ==> conclusion`.
+fn rule_condition(t: &Term) -> Option<(Vec<Term>, Term)> {
+    let mut vars = Vec::new();
+    let mut body = t.clone();
+    loop {
+        if let Some((k, lam)) = body.dest_comb()
+            && matches!(k.view(), canon_kernel::View::Const(c, _) if &**c == "forall")
+            && let Some(Ok((v, open))) = lam.dest_abs(&format!("rule·{}", vars.len()))
+        {
+            vars.push(v);
+            body = open;
+            continue;
+        }
+        break;
+    }
+    let (f, _) = body.dest_comb()?;
+    let (imp, cond) = f.dest_comb()?;
+    matches!(imp.view(), canon_kernel::View::Const(c, _) if &**c == "imp")
+        .then(|| (vars, cond.clone()))
+}
+
+/// Split a conjunction into its conjuncts.
+fn conjuncts(t: &Term, out: &mut Vec<Term>) {
+    if let Some((f, b)) = t.dest_comb()
+        && let Some((k, a)) = f.dest_comb()
+        && matches!(k.view(), canon_kernel::View::Const(c, _) if &**c == "and")
+    {
+        conjuncts(a, out);
+        conjuncts(b, out);
+    } else {
+        out.push(t.clone());
+    }
+}
+
+/// Translation check (X18 R20): a rule whose condition nothing stated can
+/// establish never applies, so it supports nothing. "Stated" is every
+/// premise, background fact and rule, plus at most one objection (a
+/// consistent set). Reported only with a kernel-certified model of all that
+/// in which the condition fails, so prover incompleteness never raises it.
+fn dead_rule_check(
+    l: &mut Logic,
+    th: &Theory,
+    g: &Glosses,
+    reported: &mut std::collections::BTreeSet<String>,
+    out: &mut String,
+) -> Result<(), String> {
+    use std::fmt::Write;
+    let err = |e: canon_logic::LogicError| format!("{e:?}");
+    let base: Vec<Term> = th
+        .background
+        .iter()
+        .map(|(_, t)| t.clone())
+        .chain(
+            th.items
+                .iter()
+                .filter(|i| i.kind != Kind::Objection)
+                .map(|i| i.statement.clone()),
+        )
+        .collect();
+    for rule in th.items.iter().filter(|i| i.kind == Kind::Rule) {
+        if reported.contains(&rule.label) {
+            continue;
+        }
+        let Some((vars, cond)) = rule_condition(&rule.statement) else {
+            continue;
+        };
+        // Some instance of the condition holds: `? x1 .. xk. condition`.
+        let mut target = cond.clone();
+        for v in vars.iter().rev() {
+            let canon_kernel::View::Free(_, ty) = v.view() else {
+                continue;
+            };
+            let lam = Term::abs(v, &target).map_err(|e| format!("{e:?}"))?;
+            let ex = Term::constant(
+                "exists",
+                Type::fun(
+                    Type::fun(ty.clone(), Type::bool()).map_err(|e| format!("{e:?}"))?,
+                    Type::bool(),
+                )
+                .map_err(|e| format!("{e:?}"))?,
+            )
+            .map_err(|e| format!("{e:?}"))?;
+            target = Term::comb(&ex, &lam).map_err(|e| format!("{e:?}"))?;
+        }
+        if l.prove(&base, &target).map_err(err)?.is_some() {
+            continue;
+        }
+        let mut via_objection = false;
+        for o in th.items.iter().filter(|i| i.kind == Kind::Objection) {
+            let mut with = base.clone();
+            with.push(o.statement.clone());
+            let falsum = l.konst("F").map_err(err)?;
+            if l.prove(&with, &target).map_err(err)?.is_some()
+                && l.prove(&with, &falsum).map_err(err)?.is_none()
+            {
+                via_objection = true;
+                break;
+            }
+        }
+        if via_objection {
+            continue;
+        }
+        let Outcome::Model(_) =
+            countermodel(l, &base, &target, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?
+        else {
+            continue;
+        };
+        reported.insert(rule.label.clone());
+        writeln!(
+            out,
+            "TRANSLATION: rule {} can never apply: nothing stated establishes its condition (certified: everything stated holds in a model where it fails).",
+            rule.label
+        )
+        .ok();
+        if vars.is_empty() {
+            let mut parts = Vec::new();
+            conjuncts(&cond, &mut parts);
+            writeln!(out, "  Missing (state it, or argue for it with a rule):").ok();
+            for c in parts {
+                if l.prove(&base, &c).map_err(err)?.is_none() {
+                    writeln!(out, "  - {}{}", l.print_plain(&c), say(l, g, &c)).ok();
+                }
+            }
+        } else {
+            writeln!(
+                out,
+                "  Missing: {}{}",
+                l.print_plain(&target),
+                say(l, g, &target)
+            )
+            .ok();
+        }
+    }
+    Ok(())
 }
 
 /// The audit's view of a declared premise: reading-specific labels say so.
@@ -1612,6 +1843,60 @@ mod tests {
         assert!(
             !out.contains("too small"),
             "the contested question is not open: {out}"
+        );
+    }
+
+    /// X18 R20: a rule whose condition nothing states is reported with the
+    /// missing part in English; claim words no premise mentions, idle
+    /// premises, and core-notation formulas echoed in English.
+    #[test]
+    fn translation_checks() {
+        let src = "sentence risk: smokers produce hormone X nine times as often\n\
+                   sentence noncausal: smoke is not a cause of lung cancer\n\
+                   sentence ratio: the ratio is at least nine\n\
+                   sentence other: the moon is round\n\
+                   premise Risk: risk\n\
+                   premise Moon: other\n\
+                   rule Bound: risk /\\ noncausal ==> ratio\n\
+                   assess C: ratio\n\
+                   question Q: \"The ratio is at least nine.\"\n";
+        let mut out = String::new();
+        check_mode(src, &mut out, false).unwrap();
+        assert!(out.contains("rule Bound can never apply"), "{out}");
+        assert!(
+            out.contains("  - noncausal\n      Smoke is not a cause of lung cancer."),
+            "{out}"
+        );
+        assert!(
+            !out.contains("  - risk"),
+            "stated parts are not missing: {out}"
+        );
+        assert!(
+            out.contains("line 7: risk /\\ noncausal ==> ratio reads as: If"),
+            "{out}"
+        );
+        // Satisfiable rule, used premise: no dead-rule report, no idle note
+        // for Risk once the rule can fire.
+        let fixed = src.replace(
+            "premise Moon: other",
+            "premise Moon: other\npremise N: noncausal",
+        );
+        let mut out = String::new();
+        check_mode(&fixed, &mut out, false).unwrap();
+        assert!(!out.contains("can never apply"), "{out}");
+        assert!(
+            out.contains("NOTE: no proof or argument in this file uses: Moon."),
+            "{out}"
+        );
+        // A claim about something no premise mentions.
+        let src = "sentence a: it rains\nsentence b: the match is cancelled\npremise A: a\nquestion Q: b\n";
+        let mut out = String::new();
+        check_mode(src, &mut out, false).unwrap();
+        assert!(
+            out.contains(
+                "the claim mentions `b` (the match is cancelled), which no premise mentions"
+            ),
+            "{out}"
         );
     }
 

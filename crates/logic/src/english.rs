@@ -43,7 +43,8 @@
 //! `it is not the case that ...`. Glosses follow ADR 0014.
 //!
 //! The first word of a bool sentence is capitalized when it is a lowercase
-//! word of two or more letters, and the sentence ends with a period.
+//! word of two or more letters, or the article `a` (not a symbol named `a`), and the sentence ends
+//! with a period.
 
 use crate::Logic;
 use canon_kernel::{Term, Type, TypeKind, View};
@@ -68,16 +69,20 @@ pub fn english(l: &Logic, t: &Term, g: &Glosses) -> String {
         scope: Vec::new(),
     };
     if t.ty().is_bool() {
-        finish(&cx.sent(t).s)
+        let symbol_a = cx.frees.iter().any(|f| f == "a");
+        finish(&cx.sent(t).s, symbol_a)
     } else {
         cx.text(t)
     }
 }
 
-fn finish(s: &str) -> String {
+/// `symbol_a`: the formula has a symbol named `a`, so a leading `a` may be
+/// that symbol (kept as written) rather than the article.
+fn finish(s: &str, symbol_a: bool) -> String {
     let first: String = s.chars().take_while(|c| !c.is_whitespace()).collect();
-    let cap =
-        first.chars().count() >= 2 && first.chars().all(|c| c.is_alphabetic() && c.is_lowercase());
+    let cap = first == "a" && !symbol_a
+        || first.chars().count() >= 2
+            && first.chars().all(|c| c.is_alphabetic() && c.is_lowercase());
     let mut out = String::with_capacity(s.len() + 1);
     let mut cs = s.chars();
     if let (true, Some(c)) = (cap, cs.next()) {

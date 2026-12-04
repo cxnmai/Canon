@@ -124,6 +124,13 @@ Background Step: if the pipes run down every street, neighbours have different s
   company supplies rich and poor alike, then the groups differ only in water supply.
 ⟦ Proved. Rests on: Pipes, Mixed, Classes, Step (background). ⟧
 
+-- 8d. Translation checks.  [works: every `canon check`; experiment X18 R20]
+--     Every core-notation formula is echoed in English. A rule whose condition nothing stated
+--     establishes is reported with the missing parts (certified by a model of everything stated);
+--     so are claim words no premise mentions and premises no proof or argument uses.
+Rule Bound: if smokers produce hormone X nine times as often and smoke is not a cause, the ratio is at least nine.
+⟦ TRANSLATION: rule Bound can never apply. Missing: smoke is not a cause of lung cancer. ⟧
+
 -- 9. Objections and replies: defeasible, outside the kernel (ADR 0004).  [planned M10 for the English below;
 --    works in core notation (ADR 0015): `rule`, `unless`, `objection`, `defend`/`assess` with grounded
 --    semantics, every argument and attack a kernel theorem (examples/corpus/e11-snow-inhofe-defeasible.cn).

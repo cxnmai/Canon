@@ -553,3 +553,19 @@ Template:
   - The defeasible goal is undecided with 2 open questions. It is accepted when the neg's answers and the TVA preference are given, and rejected because of Exclusion when exclusion is preferred.
   - argue 14/14, CLI 13/13; stored experiment verdicts unchanged since the previous entry; `bash scripts/ci.sh` passes.
 - **Lesson:** the formalizer (me) put the disputed claim among the premises. Canon's premise report showed it as needed, but nothing flagged it as contested. Candidate translation check: a premise that an objection or rule in the same file attacks, or that the source text argues for, should not be strict.
+
+## 2026-12-05: Translation checks
+- **Who:** omp agent (claude-opus-5-5)
+- **Why:** X18 found that translation, not logic, is the bottleneck. R20's sound argument was lost because a rule's supposition was never asserted.
+- **Did:** `canon check` now reports four kinds of translation slip:
+  - **English echo** of every core-notation premise, rule, objection and exception (`line n: φ reads as: …`; off in `canon questions`).
+  - **Dead rules** (`TRANSLATION: rule R can never apply`): the rule's condition (∃-closed for quantified rules) is not entailed by the premises, background and rules, nor by those plus any single consistent objection. Reported only when the kernel-certified model finder exhibits a model of everything stated where the condition fails, so prover incompleteness cannot raise it. Propositional rules list the missing conjuncts in English.
+  - **New words:** a failed claim that mentions a symbol no premise mentions.
+  - **Idle items:** premises, rules and objections that no proof, argument or answered question uses.
+  - Also: the verbalizer capitalizes a sentence starting with the article "a".
+- **Evidence:**
+  - CLI test `translation_checks`; CLI 14/14, argue 14/14, logic and English tests pass.
+  - Over the 80 stored experiment files the dead-rule check fires on exactly 4, each a real gap: x18 R20 (`smoke_not_causal`, the known failure), x15 and x18 R25 (Singer's principle with none of its facts stated), and x18 R28 (`refusal_signals` never stated, a hidden premise; R28 is an invalid-form item).
+  - Over the corpus, the new-words and idle notes fire only on deliberate fixtures (`Idle` premises, the barber, `god_exists`, `Rain`) and on e12's three unused definition cards.
+  - `bash scripts/ci.sh` passes.
+- **Next:** equivocation and ambiguity at the objection stage (ROADMAP). Contested-premise detection stays open: it needs the source text.

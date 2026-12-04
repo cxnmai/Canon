@@ -112,6 +112,21 @@ Other forms:
 - `background B: statement` is a fact nobody disputes; it cannot be attacked.
 - `defend` is like `assess` but expects the conclusion to be accepted.
 
+## Did I write down what I meant? Translation checks
+Most wrong verdicts come from the translation, not the logic: a premise that says something slightly different from what the source says. Canon flags four kinds of slip:
+- **English echo:** every formula written in core notation is read back in English (`line 7: p ==> q reads as: If …`). English sentences are echoed as the formula Canon understood.
+- **A rule that can never apply:** nothing stated establishes its condition, so the rule supports nothing. Canon lists the missing parts in English and certifies that they are missing with a model of everything stated where they fail:
+  ```
+  TRANSLATION: rule Bound can never apply: nothing stated establishes its condition (...).
+    Missing (state it, or argue for it with a rule):
+    - noncausal
+        Smoke is not a cause of lung cancer.
+  ```
+- **A claim about something no premise mentions:** the claim cannot follow, whatever else is true.
+- **Idle premises:** `NOTE: no proof or argument in this file uses: …`. These either play no part in the goals or were translated so that they cannot connect.
+
+One slip Canon cannot catch: stating a disputed claim as a plain `premise`. If the source *argues* for something, make it the conclusion of a `rule` so it can be attacked.
+
 ## What Canon does and does not do
 - **It does:** check every deductive step and counterexample with a small trusted kernel; find missing assumptions and alternative readings; say which objections decide an outcome.
 - **It does not:** judge whether a premise is true or an objection is right. Those are your statements, and Canon treats them as attackable claims. It does no arithmetic or probability: "1 in 73 million" is just text inside a sentence.
