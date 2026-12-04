@@ -113,7 +113,7 @@ pub struct Assessment {
     /// `(attacker, attacked)`, sorted.
     pub attacks: Vec<(usize, usize)>,
     pub standing_exceptions: Vec<String>,
-    /// Exceptions of rules used by IN claim arguments that the accepted
+    /// Exceptions of rules used by IN or UNDEC claim arguments that the accepted
     /// material refutes, with the item and background labels the refutation uses.
     pub answered_exceptions: Vec<(String, Vec<String>)>,
     pub truncated: bool,
@@ -227,7 +227,20 @@ fn arguments_for(
             .iter()
             .any(|(r, clause)| s.contains(r) && th.hyps().contains(clause))
     });
-    Ok(found)
+    // Only consistent assumption sets make arguments (ASPIC+ c-consistency):
+    // an objection together with its reply contradicts itself and would
+    // otherwise "prove" attacks on everything (explosion). Such sets, too,
+    // are search scaffolding only.
+    let falsum = l.konst("F").map_err(logic_err)?;
+    let mut consistent = Vec::with_capacity(found.len());
+    for (s, th) in found {
+        let mut premises = strict.to_vec();
+        premises.extend(s.iter().map(|&i| atoms[i].clone()));
+        if l.prove(&premises, &falsum).map_err(logic_err)?.is_none() {
+            consistent.push((s, th));
+        }
+    }
+    Ok(consistent)
 }
 
 /// Assess `claim` against the theory under grounded semantics (ADR 0015).
@@ -439,8 +452,10 @@ pub fn assess(
         Status::Undec
     };
 
-    // Standing exceptions: for rules used by IN claim arguments.
-    let in_claim: Vec<usize> = (0..n_claim).filter(|&i| status[i] == Status::In).collect();
+    // Standing and answered exceptions: for rules used by claim arguments
+    // still in play (IN or UNDEC), so an undecided argument also shows which
+    // of its critical questions are open and which are answered.
+    let in_claim: Vec<usize> = (0..n_claim).filter(|&i| status[i] != Status::Out).collect();
     // Items no IN or UNDEC argument attacks are accepted (grounded).
     let accepted: Vec<usize> = (0..th.items.len())
         .filter(|&r| {

@@ -1,0 +1,43 @@
+-- e12: policy-debate topicality (the "T Framework" 1NC, Fairness + Clash shell). The tags are
+-- premises; the cards (Merriam-Webster, LGS 16, U.S. Legal 16, Budinova 17, Cambridge 24,
+-- WIPO 18) back them. Part 1 is deductive; part 2, the framework clash, is defeasible.
+
+sentence aff_ballot: the affirmative deserves the ballot
+sentence neg_ballot: the negative deserves the ballot
+sentence proves_res: the affirmative proves the resolution true
+sentence defends_policy: the affirmative defends a legislative policy statement
+sentence defends_usfg: the affirmative defends action by the federal government
+sentence defends_hypo: the affirmative defends a hypothetical world in which the action is taken
+sentence defends_ip: the affirmative defends legal measures that make intellectual property protection more effective
+
+-- PART 1: the definitional core ("Voting affirmative demands they prove the resolution true.
+-- They've failed that burden.")
+premise Affirmative: aff_ballot ==> proves_res                  -- tag on Merriam-Webster "affirmative"
+premise Resolved: proves_res ==> defends_policy                 -- LGS 16: a resolution is a legislative instrument
+premise USfg: proves_res ==> defends_usfg                       -- U.S. Legal 16: the three branches
+premise Should: proves_res ==> defends_hypo                     -- Budinova 17: a putative, hypothetical world
+premise StrengthenProtection: proves_res ==> defends_ip         -- Cambridge 24 + WIPO 18
+premise Link: ~ defends_usfg                                    -- "They've failed that burden"
+
+claim NotAff: ~ aff_ballot
+question VoteNeg: neg_ballot
+
+-- PART 2: the framework debate. Why the ballot should turn on that burden, the affirmative's
+-- standard answers (the file's own "AT:" blocks), and the negative's replies.
+sentence predictable: the resolution is the only predictable stasis for the negative
+sentence exclusion: requiring federal action excludes the affirmative's perspective from debate
+sentence tva: a topical version of the affirmative could discuss the same literature
+sentence ci_predictable: the affirmative's counter-interpretation is also a predictable stasis
+sentence game_bad: debate as a competitive game is bad, so fairness is not an impact
+
+premise Predictable: predictable                                -- 1NC "prerequisite to engagement"
+rule Ballot: "If the resolution is the only predictable stasis for the negative and it is not the case that the affirmative defends action by the federal government, then the negative deserves the ballot."
+unless Ballot: ci_predictable                                   -- 2NC "CI" blocks answer this
+unless Ballot: game_bad                                         -- 2NC "Fairness---AT: Game is Bad"
+
+-- The affirmative's main offense, and the negative's 2NC answer ("T---TVA").
+objection Exclusion against Ballot: exclusion
+premise TVA: tva
+premise TVASolves: "If a topical version of the affirmative could discuss the same literature, then it is not the case that requiring federal action excludes the affirmative's perspective from debate."
+
+assess Round: neg_ballot

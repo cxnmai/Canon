@@ -57,3 +57,20 @@ ADR 0004 reserved a defeasible layer (L3) outside the kernel. Research 04 recomm
   - No other preference rule is used: an engine draft added one, and it was reverted because it is not part of ABA+.
   - Facts that should not be attackable belong in `background`; attackable facts with no ranking correctly stay undecided.
 
+
+## Amendment (2026-12-05): arguments need consistent assumptions
+**Change:** an argument's assumption set (its items, plus the background) must be consistent. Sets that prove falsity are dropped after the hitting-set search, like the contraposed-undercutter sets above. This is the support condition of Besnard and Hunter's deductive argumentation and of the classical-logic instantiation of ASPIC+ (Modgil and Prakken 2013, "A general account of argumentation with preferences", *Artificial Intelligence* 195, §6).
+
+**Why:** observed while formalizing a debate file (topicality, `T Framework.docx`). An objection and its reply (`O: e`, `D: ~ e`), or an objection that denies a premise, prove anything together. Plain ABA over classical logic counts that as an argument attacking every item. Under grounded semantics the stand-off left that argument undecided, which made *every* other item undecided too:
+- an unopposed objection could not defeat its rule;
+- an unattacked second line of support could not be accepted;
+- a premise answering a critical question was not credited.
+
+**Completeness:** every consistent minimal argument is still found. Any subset of a consistent set is consistent, so each such argument is a minimal support that the Reiter tree enumerates.
+
+**Effect on recorded results:** 6 of 80 stored verdicts changed, each a correction of the pattern above.
+- X18 R15: undecided became rejected.
+- X17: C03 undecided became accepted; C04, C14, C19 and C20 undecided became rejected.
+- No scored metric changed. X17 scores objection text only. R15 is a false-premise item, and P4 counts rejected and undecided alike. X15 and X16 are unchanged.
+
+**Also:** standing and answered exceptions are now reported for undecided claim arguments, not only accepted ones, so `canon questions` lists the open questions of an undecided argument.

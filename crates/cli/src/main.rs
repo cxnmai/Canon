@@ -530,6 +530,48 @@ fn run_goal(
     }
 }
 
+/// Arguments for the claim that are the argument's own lines of support:
+/// built from its rules and premises, not from a party's objections.
+fn support_args(a: &canon_argue::Assessment) -> Vec<usize> {
+    let objection = |u: &String| {
+        a.kinds
+            .iter()
+            .any(|(k, kind)| k == u && *kind == Kind::Objection)
+    };
+    a.for_claim
+        .iter()
+        .copied()
+        .filter(|&i| !a.arguments[i].uses.iter().any(objection))
+        .collect()
+}
+
+/// Critical questions still open: exceptions of rules used by a line of
+/// support that is still in play (not rejected), which nothing stated
+/// answers, and which no live attack (accepted or undecided) uses. They count
+/// in the argument's favour until someone answers them.
+fn open_questions<'e>(
+    a: &canon_argue::Assessment,
+    exceptions: &'e [Exception],
+) -> Vec<&'e Exception> {
+    let in_play: Vec<&String> = support_args(a)
+        .into_iter()
+        .filter(|&i| a.arguments[i].status != Status::Out)
+        .flat_map(|i| a.arguments[i].uses.iter())
+        .collect();
+    let live: Vec<&String> = a
+        .arguments
+        .iter()
+        .filter(|g| g.status != Status::Out)
+        .flat_map(|g| g.exceptions.iter())
+        .collect();
+    exceptions
+        .iter()
+        .filter(|e| in_play.contains(&&e.rule))
+        .filter(|e| !a.answered_exceptions.iter().any(|(x, _)| *x == e.label))
+        .filter(|e| !live.contains(&&e.label))
+        .collect()
+}
+
 /// The open critical questions of a defeasible goal as a checklist: each
 /// standing exception, in English, with the exact line that answers it either
 /// way. Open questions are presumed answered in the argument's favour, so the
@@ -549,10 +591,7 @@ fn write_questions(
         Status::Out => "rejected",
         Status::Undec => "undecided",
     };
-    let open: Vec<&Exception> = exceptions
-        .iter()
-        .filter(|e| a.standing_exceptions.contains(&e.label))
-        .collect();
+    let open = open_questions(a, exceptions);
     writeln!(out, "== questions for {label} (line {n}) ==").ok();
     if open.is_empty() {
         writeln!(out, "Verdict: {verdict}. No open questions: every critical question is answered by what the file states.\n").ok();
@@ -593,20 +632,6 @@ fn write_questions(
     writeln!(out).ok();
 }
 
-/// Whether argument `x` rests on assumptions that attack each other: some
-/// attacker of `x` uses only assumptions `x` itself uses. Such an argument
-/// is an artefact of an inconsistent set (an objection together with its
-/// reply proves anything) and is not shown as a line or an attacker.
-fn self_attacking(a: &canon_argue::Assessment, x: usize) -> bool {
-    let mine = &a.arguments[x].uses;
-    a.attacks.iter().any(|(y, t)| {
-        *t == x && {
-            let theirs = &a.arguments[*y].uses;
-            !theirs.is_empty() && theirs.iter().all(|u| mine.contains(u))
-        }
-    })
-}
-
 /// After a defeasible assessment (X17): which line of support each
 /// objection takes out, and which objections decide the outcome. An
 /// objection is decisive when removing it (and its preferences) changes the
@@ -616,6 +641,7 @@ fn report_lines_and_decisiveness(
     theory: &Theory,
     claim: &Term,
     a: &canon_argue::Assessment,
+    exceptions: &[Exception],
     out: &mut String,
 ) -> Result<(), String> {
     use std::fmt::Write;
@@ -628,17 +654,7 @@ fn report_lines_and_decisiveness(
     // Lines of support: each argument for the claim, by the rules it uses.
     // Arguments that rest on an objection are ex falso artifacts (an
     // objection plus its denial prove anything) and are not lines of support.
-    let support: Vec<usize> = a
-        .for_claim
-        .iter()
-        .copied()
-        .filter(|&i| {
-            !a.arguments[i]
-                .uses
-                .iter()
-                .any(|u| kind(u) == Some(Kind::Objection))
-        })
-        .collect();
+    let support = support_args(a);
     if support.len() > 1 || support.iter().any(|&i| a.arguments[i].status != Status::In) {
         let lines: Vec<String> = support
             .iter()
@@ -657,7 +673,6 @@ fn report_lines_and_decisiveness(
                     // UNDEC line is contested by UNDEC ones.
                     .filter(|(x, y)| {
                         *y == i
-                            && !self_attacking(a, *x)
                             && a.arguments[*x].status
                                 == if arg.status == Status::Out {
                                     Status::In
@@ -756,7 +771,7 @@ fn report_lines_and_decisiveness(
         }
     }
     // One plain sentence to end on.
-    let open = match a.standing_exceptions.len() {
+    let open = match open_questions(a, exceptions).len() {
         0 => String::new(),
         1 => " 1 critical question is still open and counts in its favour (`canon questions` lists it).".to_string(),
         k => format!(" {k} critical questions are still open and count in its favour (`canon questions` lists them)."),
@@ -772,10 +787,14 @@ fn report_lines_and_decisiveness(
             if alive == 1 { "s" } else { "" }
         ),
         Status::Out if support.is_empty() => "rejected: nothing stated supports it.".to_string(),
-        Status::Out if !decisive.is_empty() => format!("rejected because of {}.", decisive.join(", ")),
+        Status::Out if !decisive.is_empty() => {
+            format!("rejected because of {}.", decisive.join(", "))
+        }
         Status::Out if joint => "rejected because of the objections taken together.".to_string(),
         Status::Out => "rejected: every line of support is taken out.".to_string(),
-        Status::Undec => "undecided: objections and replies stand off, and no preference settles them (`prefer A over B` would).".to_string(),
+        Status::Undec => format!(
+            "undecided: objections and replies stand off, and no preference settles them (`prefer A over B` would).{open}"
+        ),
     };
     writeln!(out, "Bottom line: {why}").ok();
     Ok(())
@@ -1236,7 +1255,7 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                         }
                     }
                 }
-                report_lines_and_decisiveness(&mut l, &theory, &claim, &a, out)
+                report_lines_and_decisiveness(&mut l, &theory, &claim, &a, &exceptions, out)
                     .map_err(|e| format!("line {n}: {e}"))?;
                 if defend && a.status != Status::In {
                     all_ok = false;
@@ -1584,6 +1603,30 @@ mod tests {
         );
         let err = check("property p of thing: is a thing\n", &mut String::new()).unwrap_err();
         assert!(err.contains("unknown kind `thing`"), "{err}");
+    }
+
+    /// Open questions are listed for undecided arguments too, not only for
+    /// accepted ones; a contested question is not open.
+    #[test]
+    fn open_questions_of_undecided_arguments() {
+        let src = format!(
+            "{TUTOR}sentence other: something else explains the result\nunless Works: other\n\
+             objection O: small\nobjection R: ~ small\nassess C: \"Our school benefits from tutoring.\"\n"
+        );
+        let mut out = String::new();
+        assert!(check_mode(&src, &mut out, true).unwrap(), "{out}");
+        assert!(
+            out.contains("Verdict: undecided, but only while this question stays open"),
+            "{out}"
+        );
+        assert!(
+            out.contains("Q1 (rule Works): Something else explains the result."),
+            "{out}"
+        );
+        assert!(
+            !out.contains("too small"),
+            "the contested question is not open: {out}"
+        );
     }
 
     #[test]

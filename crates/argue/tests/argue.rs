@@ -470,3 +470,33 @@ fn preference_errors() {
         Err(ArgueError::UnknownPreference(n)) if n == "Nope"
     ));
 }
+
+/// X18 R15: an objection and its denial contradict each other. Together they
+/// prove anything, but that is not an argument (its assumptions are
+/// inconsistent), so it must not shield an unopposed objection: O2 defeats
+/// the rule, while the O1/D1 stand-off alone would leave it undecided.
+#[test]
+fn contradictory_pair_does_not_contaminate() {
+    let mut l = Logic::new_classical().unwrap();
+    let mut th = Theory {
+        preferences: vec![],
+        background: vec![],
+        items: vec![
+            item(&l, "Plan", Kind::Rule, "(goal : bool) ==> (adopt : bool)"),
+            item(&l, "Goal", Kind::Premise, "(goal : bool)"),
+            item(&l, "O1", Kind::Objection, "(sidefx : bool)"),
+            item(&l, "D1", Kind::Objection, "~ (sidefx : bool)"),
+        ],
+        exceptions: vec![
+            exc(&l, "Plan#1", "Plan", "(sidefx : bool)"),
+            exc(&l, "Plan#2", "Plan", "(impractical : bool)"),
+        ],
+    };
+    let claim = l.parse("(adopt : bool)").unwrap();
+    let a = assess(&mut l, &th, &claim, 3).unwrap();
+    assert_eq!(a.status, Status::Undec, "{}", explain(&l, &a));
+    th.items
+        .push(item(&l, "O2", Kind::Objection, "(impractical : bool)"));
+    let a = assess(&mut l, &th, &claim, 3).unwrap();
+    assert_eq!(a.status, Status::Out, "{}", explain(&l, &a));
+}

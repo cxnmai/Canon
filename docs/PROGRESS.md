@@ -529,3 +529,16 @@ Template:
   - **`docs/TUTORIAL.md`:** three steps (does it follow; presumably, unless; objections, replies and preferences), with `examples/tutorial/*.cn`, now run by `scripts/ci.sh`. README status, principles and crate map updated; showcase §1 tag.
 - **Evidence:** CLI test `plain_declarations_questions_and_answers` covers the full loop (checklist → paste answer → verdict flips); CLI 12/12; `bash scripts/ci.sh` passes, including the tutorial files.
 - **Next (resume here):** the owner tries Canon on 3–5 arguments of their choice (ROADMAP: "First human use"); then translation checks, then equivocation.
+
+## 2026-12-05: Defeasible engine: arguments need consistent assumptions
+- **Who:** omp agent (claude-opus-5-5)
+- **Why:** formalizing a real debate argument (the 1NC topicality shell in the owner's `T Framework.docx`) exposed contamination. An objection and its reply prove anything together, and that undecided "argument" kept every other item undecided. Answers in the checklist were not credited, and preferences could not settle the clash.
+- **Did:**
+  - `crates/argue`: arguments with inconsistent assumption sets are dropped (Besnard–Hunter / ASPIC+ classical support condition); open and answered exceptions are computed for undecided claim arguments too. ADR 0015 amended.
+  - CLI: `canon questions` and the bottom line list open questions for undecided arguments; the now-dead self-attack filter is removed.
+  - Errata in X17 and X18.
+- **Evidence:**
+  - New test `contradictory_pair_does_not_contaminate` fails on the previous engine (Undec, expected Out) and passes now. argue 14/14, CLI 13/13.
+  - Rerun of all stored experiment files: 6/80 verdicts changed (X18 R15; X17 C03, C04, C14, C19, C20), each an unopposed objection or unattacked line that had been shielded. No scored metric changed.
+  - `bash scripts/ci.sh` passes.
+- **Next:** the owner's own arguments (ROADMAP "First human use"); translation checks.
