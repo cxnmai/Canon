@@ -58,7 +58,7 @@ ADR 0004 reserved a defeasible layer (L3) outside the kernel. Research 04 recomm
   - Facts that should not be attackable belong in `background`; attackable facts with no ranking correctly stay undecided.
 
 
-## Amendment (2026-12-05): arguments need consistent assumptions
+## Amendment (2026-12-04): arguments need consistent assumptions
 **Change:** an argument's assumption set (its items, plus the background) must be consistent. Sets that prove falsity are dropped after the hitting-set search, like the contraposed-undercutter sets above. This is the support condition of Besnard and Hunter's deductive argumentation and of the classical-logic instantiation of ASPIC+ (Modgil and Prakken 2013, "A general account of argumentation with preferences", *Artificial Intelligence* 195, §6).
 
 **Why:** observed while formalizing a debate file (topicality, `T Framework.docx`). An objection and its reply (`O: e`, `D: ~ e`), or an objection that denies a premise, prove anything together. Plain ABA over classical logic counts that as an argument attacking every item. Under grounded semantics the stand-off left that argument undecided, which made *every* other item undecided too:

@@ -65,5 +65,5 @@ Against X15, on the same 30 arguments, the full pipeline improved:
 3. One sound argument was lost to formalization: translation quality is now the main bottleneck on sound arguments.
 4. Equivocation and ambiguity (R03, R04, R05, R25, R26) are still 0/5. No sourced critical question targets a term that shifts meaning, and the objector raised none.
 
-## Erratum (2026-12-05)
-R15 moves from undecided to rejected after an engine fix: its unopposed objection O2 ("the plan cannot practically be carried out") was shielded by the contradictory pair O1/D1 ([ADR 0015, amendment 2026-12-05](../decisions/0015-defeasible-layer-v1.md)). The other 29 statuses are unchanged. No score changes: R15 is a false-premise item, and P4 counts rejected and undecided alike.
+## Erratum (2026-12-04)
+R15 moves from undecided to rejected after an engine fix: its unopposed objection O2 ("the plan cannot practically be carried out") was shielded by the contradictory pair O1/D1 ([ADR 0015, amendment 2026-12-04](../decisions/0015-defeasible-layer-v1.md)). The other 29 statuses are unchanged. No score changes: R15 is a false-premise item, and P4 counts rejected and undecided alike.

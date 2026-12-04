@@ -89,8 +89,8 @@ A prover bug affected some statuses in this experiment.
 - **Unaffected:** the registered metrics (coverage, specificity, P3) compare objection text with replies and do not depend on statuses. The X15 and X16 statuses were rerun too and are unchanged.
 
 
-## Erratum 2 (2026-12-05)
-An engine bug affected statuses: an objection together with a contradicting reply or premise proved anything, and the resulting argument kept unopposed objections and unattacked lines undecided. It is fixed by requiring consistent assumption sets ([ADR 0015, amendment 2026-12-05](../decisions/0015-defeasible-layer-v1.md)). Statuses were rerun (`x17/statuses-after-consistency-fix.txt`):
+## Erratum 2 (2026-12-04)
+An engine bug affected statuses: an objection together with a contradicting reply or premise proved anything, and the resulting argument kept unopposed objections and unattacked lines undecided. It is fixed by requiring consistent assumption sets ([ADR 0015, amendment 2026-12-04](../decisions/0015-defeasible-layer-v1.md)). Statuses were rerun (`x17/statuses-after-consistency-fix.txt`):
 - C03: undecided became accepted (four rules nobody attacked);
 - C04, C14, C20: undecided became rejected (an unopposed objection);
 - C19: undecided became rejected (the translation states the exception as a premise, `Ans_vr`).

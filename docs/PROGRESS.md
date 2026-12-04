@@ -530,7 +530,7 @@ Template:
 - **Evidence:** CLI test `plain_declarations_questions_and_answers` covers the full loop (checklist → paste answer → verdict flips); CLI 12/12; `bash scripts/ci.sh` passes, including the tutorial files.
 - **Next (resume here):** the owner tries Canon on 3–5 arguments of their choice (ROADMAP: "First human use"); then translation checks, then equivocation.
 
-## 2026-12-05: Defeasible engine: arguments need consistent assumptions
+## 2026-12-04: Defeasible engine: arguments need consistent assumptions
 - **Who:** omp agent (claude-opus-5-5)
 - **Why:** formalizing a real debate argument (the 1NC topicality shell in the owner's `T Framework.docx`) exposed contamination. An objection and its reply prove anything together, and that undecided "argument" kept every other item undecided. Answers in the checklist were not credited, and preferences could not settle the clash.
 - **Did:**
@@ -543,7 +543,7 @@ Template:
   - `bash scripts/ci.sh` passes.
 - **Next:** the owner's own arguments (ROADMAP "First human use"); translation checks.
 
-## 2026-12-05: e12 corrected: the framework premise is the contested claim
+## 2026-12-04: e12 corrected: the framework premise is the contested claim
 - **Who:** omp agent (claude-opus-5-5), after review by the owner
 - **Did:**
   - **Owner's review:** e12 had stated "voting affirmative demands proving the resolution true" as a strict premise. But whether the judge should hold the affirmative to the resolution's definitions is what a framework debate decides, so that premise assumed the outcome. Now `binding` (the definitions bind the judge) is the conclusion of the defeasible `Framework` rule, which the counter-interpretation, game-bad and exclusion attack. The definitional core proves only `binding ==> neg_ballot`.
@@ -554,7 +554,7 @@ Template:
   - argue 14/14, CLI 13/13; stored experiment verdicts unchanged since the previous entry; `bash scripts/ci.sh` passes.
 - **Lesson:** the formalizer (me) put the disputed claim among the premises. Canon's premise report showed it as needed, but nothing flagged it as contested. Candidate translation check: a premise that an objection or rule in the same file attacks, or that the source text argues for, should not be strict.
 
-## 2026-12-05: Translation checks
+## 2026-12-04: Translation checks
 - **Who:** omp agent (claude-opus-5-5)
 - **Why:** X18 found that translation, not logic, is the bottleneck. R20's sound argument was lost because a rule's supposition was never asserted.
 - **Did:** `canon check` now reports four kinds of translation slip:
