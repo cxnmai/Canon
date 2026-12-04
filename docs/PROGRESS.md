@@ -542,3 +542,14 @@ Template:
   - Rerun of all stored experiment files: 6/80 verdicts changed (X18 R15; X17 C03, C04, C14, C19, C20), each an unopposed objection or unattacked line that had been shielded. No scored metric changed.
   - `bash scripts/ci.sh` passes.
 - **Next:** the owner's own arguments (ROADMAP "First human use"); translation checks.
+
+## 2026-12-05: e12 corrected: the framework premise is the contested claim
+- **Who:** omp agent (claude-opus-5-5), after review by the owner
+- **Did:**
+  - **Owner's review:** e12 had stated "voting affirmative demands proving the resolution true" as a strict premise. But whether the judge should hold the affirmative to the resolution's definitions is what a framework debate decides, so that premise assumed the outcome. Now `binding` (the definitions bind the judge) is the conclusion of the defeasible `Framework` rule, which the counter-interpretation, game-bad and exclusion attack. The definitional core proves only `binding ==> neg_ballot`.
+  - **Engine:** a contested exception (one a live argument establishes) is no longer listed as standing. The CLI's open questions now come straight from `standing_exceptions`.
+- **Evidence:**
+  - e12: `IfBinding` is proved, resting on OneWinner, Affirmative, USfg and Link; `neg_ballot` alone does not follow, and the missing step reported is `~ binding ==> neg_ballot`.
+  - The defeasible goal is undecided with 2 open questions. It is accepted when the neg's answers and the TVA preference are given, and rejected because of Exclusion when exclusion is preferred.
+  - argue 14/14, CLI 13/13; stored experiment verdicts unchanged since the previous entry; `bash scripts/ci.sh` passes.
+- **Lesson:** the formalizer (me) put the disputed claim among the premises. Canon's premise report showed it as needed, but nothing flagged it as contested. Candidate translation check: a premise that an objection or rule in the same file attacks, or that the source text argues for, should not be strict.

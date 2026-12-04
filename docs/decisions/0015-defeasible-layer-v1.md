@@ -73,4 +73,4 @@ ADR 0004 reserved a defeasible layer (L3) outside the kernel. Research 04 recomm
 - X17: C03 undecided became accepted; C04, C14, C19 and C20 undecided became rejected.
 - No scored metric changed. X17 scores objection text only. R15 is a false-premise item, and P4 counts rejected and undecided alike. X15 and X16 are unchanged.
 
-**Also:** standing and answered exceptions are now reported for undecided claim arguments, not only accepted ones, so `canon questions` lists the open questions of an undecided argument.
+**Also:** standing and answered exceptions are now reported for undecided claim arguments, not only accepted ones, so `canon questions` lists the open questions of an undecided argument. An exception that a live (IN or UNDEC) argument establishes is contested, not open, and is not listed as standing.

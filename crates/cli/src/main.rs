@@ -545,30 +545,16 @@ fn support_args(a: &canon_argue::Assessment) -> Vec<usize> {
         .collect()
 }
 
-/// Critical questions still open: exceptions of rules used by a line of
-/// support that is still in play (not rejected), which nothing stated
-/// answers, and which no live attack (accepted or undecided) uses. They count
-/// in the argument's favour until someone answers them.
+/// Critical questions still open: the engine's standing exceptions (rules in
+/// play, nothing stated answers them, no live argument contests them). They
+/// count in the argument's favour until someone answers them.
 fn open_questions<'e>(
     a: &canon_argue::Assessment,
     exceptions: &'e [Exception],
 ) -> Vec<&'e Exception> {
-    let in_play: Vec<&String> = support_args(a)
-        .into_iter()
-        .filter(|&i| a.arguments[i].status != Status::Out)
-        .flat_map(|i| a.arguments[i].uses.iter())
-        .collect();
-    let live: Vec<&String> = a
-        .arguments
-        .iter()
-        .filter(|g| g.status != Status::Out)
-        .flat_map(|g| g.exceptions.iter())
-        .collect();
     exceptions
         .iter()
-        .filter(|e| in_play.contains(&&e.rule))
-        .filter(|e| !a.answered_exceptions.iter().any(|(x, _)| *x == e.label))
-        .filter(|e| !live.contains(&&e.label))
+        .filter(|e| a.standing_exceptions.contains(&e.label))
         .collect()
 }
 

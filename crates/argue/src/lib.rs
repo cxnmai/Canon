@@ -112,6 +112,8 @@ pub struct Assessment {
     pub for_claim: Vec<usize>,
     /// `(attacker, attacked)`, sorted.
     pub attacks: Vec<(usize, usize)>,
+    /// Exceptions of rules used by IN or UNDEC claim arguments that nothing
+    /// accepted settles and no live argument establishes: the open questions.
     pub standing_exceptions: Vec<String>,
     /// Exceptions of rules used by IN or UNDEC claim arguments that the accepted
     /// material refutes, with the item and background labels the refutation uses.
@@ -478,10 +480,22 @@ pub fn assess(
                 .filter(|&&a| a != r)
                 .map(|&a| atoms[a].clone()),
         );
-        for ex in th.exceptions.iter().filter(|e| e.rule == it.label) {
+        for (ex, clause) in th.exceptions.iter().zip(&ex_clauses) {
+            if ex.rule != it.label {
+                continue;
+            }
             if l.prove(&premises, &ex.statement)
                 .map_err(logic_err)?
                 .is_some()
+            {
+                continue;
+            }
+            // Contested: a live argument (IN or UNDEC) establishes it. That is
+            // an objection in play, not an open question.
+            if nodes
+                .iter()
+                .zip(&status)
+                .any(|(n, &st)| st != Status::Out && n.proof.hyps().contains(clause))
             {
                 continue;
             }
