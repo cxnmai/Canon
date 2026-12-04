@@ -198,6 +198,13 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [x] X15: an objector role answers critical questions as `objection`s. Supported with caveats: first discrimination (sound 5/5 accepted, others 76% down); likely recall bias
 - [x] X16: objector on unfamiliar (freshly written) arguments. Supported: sound 8/8, flawed 14/16 down; X15 not mainly recall
 - [x] Objection vocabulary: `objection L against R: E`, plus derived statistical CQs (S8)
+- [x] Usability v1:
+  - plain declarations (`kind`, `individual`, `property`, `relation`, `sentence`);
+  - `canon questions` (open critical questions as a checklist, with the line that answers each);
+  - brief defeasible reports with a bottom line (`--full` for the argument tree), hiding self-attacking artefact arguments;
+  - `docs/TUTORIAL.md` with CI-checked examples.
+- [ ] First human use: the owner audits 3–5 arguments of their choice; record where it breaks
+- [ ] Translation checks (X18/R20): unused premises, rules whose condition is never met, conclusion words no premise mentions
 - [ ] Equivocation and ambiguity at the objection stage (0/5 in X18): a sourced verbal-classification scheme (Walton & Macagno, "Reasoning from classifications and definitions") or a term-shift question
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
 - [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)

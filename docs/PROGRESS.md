@@ -518,3 +518,14 @@ Template:
   - Equivocation and ambiguity at the objection stage: a sourced verbal-classification scheme, or term-shift questions.
   - Translation quality (R20).
   - A cross-model-family run if any other model becomes available.
+
+## 2026-12-04: Usability v1: plain declarations, `canon questions`, brief reports, tutorial
+- **Who:** omp agent (claude-opus-5-5)
+- **Why:** every result so far used AI agents in the human roles. The claim is that Canon makes the deciding judgement explicit *for a person*, which needs a workflow a person can follow.
+- **Did:**
+  - **Plain declarations:** `kind person`, `individual dana of person: Dana`, `property p of person: …`, `relation r of person: …`, `sentence s: …` (var plus gloss in one line; an unknown kind is an error).
+  - **`canon questions file.cn`:** for defeasible goals, the verdict and the open critical questions as a checklist in English. Each question comes with the two lines that answer it, yes (`objection Qk: …`) or no (`premise Ak: ~ …`).
+  - **Brief defeasible reports by default:** the verdict, open and answered questions (exceptions named with their rule), lines of support, decisive objections and a one-sentence **bottom line**. The argument tree moves behind `--full`. Self-attacking arguments (assumptions that attack each other, e.g. an objection plus its reply) are no longer shown as attackers.
+  - **`docs/TUTORIAL.md`:** three steps (does it follow; presumably, unless; objections, replies and preferences), with `examples/tutorial/*.cn`, now run by `scripts/ci.sh`. README status, principles and crate map updated; showcase §1 tag.
+- **Evidence:** CLI test `plain_declarations_questions_and_answers` covers the full loop (checklist → paste answer → verdict flips); CLI 12/12; `bash scripts/ci.sh` passes, including the tutorial files.
+- **Next (resume here):** the owner tries Canon on 3–5 arguments of their choice (ROADMAP: "First human use"); then translation checks, then equivocation.

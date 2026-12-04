@@ -18,9 +18,10 @@ Note: The false-promise example (Groundwork 4:422), with every premise
   explicit and typed. Notes are commentary and are not checked.
 
 -- 1. Vocabulary. Every word is declared with typed slots. Unknown words are errors.  [planned M5 for the English
---    block below; works in core notation as `var` plus `gloss symbol: phrase` (ADR 0014): with glosses,
+--    block below; works today as `kind person`, `individual dana of person: Dana`, `property p of person:
+--    verb phrase`, `relation r of person: verb`, `sentence s: statement` (or `var` plus `gloss`, ADR 0014);
 --    canon check prints claims, suggested assumptions and alternative readings in English
---    (examples/corpus/e2-enthymeme-pow.cn)]
+--    (docs/TUTORIAL.md, examples/tutorial/)]
 Vocabulary.
   Kind: agent.
   Adjective: rational.
