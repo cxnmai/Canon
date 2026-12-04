@@ -29,6 +29,9 @@ Canon can find mechanically where an argument depends on that presumption. A **p
 4. **The check is what helps:** arm A's `yes`/`partly` count on term-shift items exceeds arm B's by **≥ 2**. Refuted if A ≤ B.
 5. **Exploratory:** on controls, how often each arm raises a same-meaning objection, and the judge's match on the control critic's point in each arm. A cost of the check would show as arm A losing matches on controls.
 
+### Scoring clarification (2026-12-04, before any data was collected or any item formalized)
+Translators often write a whole clause as one sentence symbol, so the critic's word can sit inside a listed pivot rather than be one (in X18 R03, "ban" is inside the atom "section 441b is a ban on corporate speech"). For P1, a hit is a listed pivot whose word or phrase (its gloss, or its name if it has none) contains the critic's term. P2 counts pivots as listed, whatever their size.
+
 ## Caveats known in advance
 - The same model family plays every role.
 - 10 items per group: one item is 10 points.

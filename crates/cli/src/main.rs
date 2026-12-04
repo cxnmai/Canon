@@ -544,6 +544,114 @@ fn run_goal(
     }
 }
 
+/// Same-meaning presumptions (Walton 2000, Rule 5: a term that occurs
+/// twice is presumed to mean the same at both occurrences). A pivot is a
+/// symbol the argument needs to mean the same in several statements:
+/// renaming it in one of them alone, keeping the others, leaves a certified
+/// countermodel. Equivocation is that presumption failing on a pivot.
+/// `sites`: the statements of one proof or line of support, with labels;
+/// the claim is a site too. Returns each pivot with the sites it links.
+fn pivots(
+    l: &mut Logic,
+    sites: &[(String, Term)],
+    claim: &Term,
+) -> Result<Vec<(String, Vec<String>)>, String> {
+    let err = |e: canon_logic::LogicError| format!("{e:?}");
+    let kerr = |e: canon_kernel::KernelError| format!("{e:?}");
+    let mut all: Vec<(String, Term)> = sites.to_vec();
+    all.push(("the claim".to_string(), claim.clone()));
+    let mut symbols = std::collections::BTreeSet::new();
+    for (_, t) in &all {
+        t.free_vars(&mut symbols);
+    }
+    let mut found = Vec::new();
+    for (name, ty) in symbols {
+        let var = Term::free(&name, ty.clone()).map_err(kerr)?;
+        let holding: Vec<usize> = (0..all.len())
+            .filter(|&i| all[i].1.has_free(&name, &ty))
+            .collect();
+        if holding.len() < 2 {
+            continue;
+        }
+        let other = Term::free(&format!("{name}·other sense"), ty.clone()).map_err(kerr)?;
+        let mut needed = Vec::new();
+        for &i in &holding {
+            let assumed = l.thy.assume(&all[i].1).map_err(kerr)?;
+            let renamed = l
+                .thy
+                .inst(&[(var.clone(), other.clone())], &assumed)
+                .map_err(kerr)?
+                .concl()
+                .clone();
+            let mut premises: Vec<Term> = all[..all.len() - 1]
+                .iter()
+                .map(|(_, t)| t.clone())
+                .collect();
+            let mut goal = claim.clone();
+            if i == all.len() - 1 {
+                goal = renamed;
+            } else {
+                premises[i] = renamed;
+            }
+            if l.prove(&premises, &goal).map_err(err)?.is_some() {
+                continue;
+            }
+            if let Outcome::Model(_) =
+                countermodel(l, &premises, &goal, MAX_DOMAIN).map_err(|e| format!("{e:?}"))?
+            {
+                needed.push(i);
+            }
+        }
+        if needed.is_empty() {
+            continue;
+        }
+        // The sites the presumption links: the ones that each need it, or,
+        // if only one does, every site that uses the term.
+        let linked = if needed.len() >= 2 { needed } else { holding };
+        found.push((
+            name.to_string(),
+            linked.iter().map(|&i| all[i].0.clone()).collect(),
+        ));
+    }
+    Ok(found)
+}
+
+/// Print the pivots of a proof or line of support.
+fn write_pivots(pv: &[(String, Vec<String>)], g: &Glosses, out: &mut String) {
+    use std::fmt::Write;
+    if pv.is_empty() {
+        return;
+    }
+    writeln!(
+        out,
+        "Same meaning presumed (Walton 2000, rule 5): the argument needs each word below to mean the same wherever it occurs. If it shifts between these places (equivocation), the argument fails:"
+    )
+    .ok();
+    for (name, sites) in pv {
+        let word = match g.0.get(name) {
+            Some(phrase) => format!("`{name}` ({phrase})"),
+            None => format!("`{name}`"),
+        };
+        writeln!(out, "  = {word}: in {}", sites.join(", ")).ok();
+    }
+}
+
+/// Merge pivots of several lines of support (by word; sites unioned).
+fn merge_pivots(into: &mut Vec<(String, Vec<String>)>, more: Vec<(String, Vec<String>)>) {
+    for (name, sites) in more {
+        match into.iter_mut().find(|(n, _)| *n == name) {
+            Some((_, have)) => {
+                for s in sites {
+                    if !have.contains(&s) {
+                        have.push(s);
+                    }
+                }
+            }
+            None => into.push((name, sites)),
+        }
+    }
+}
+
 /// Arguments for the claim that are the argument's own lines of support:
 /// built from its rules and premises, not from a party's objections.
 fn support_args(a: &canon_argue::Assessment) -> Vec<usize> {
@@ -575,12 +683,15 @@ fn open_questions<'e>(
 /// The open critical questions of a defeasible goal as a checklist: each
 /// standing exception, in English, with the exact line that answers it either
 /// way. Open questions are presumed answered in the argument's favour, so the
-/// current verdict holds only until someone answers them.
+/// current verdict holds only until someone answers them. Then the
+/// same-meaning questions: one per pivot word (Walton 2000, rule 5).
+#[allow(clippy::too_many_arguments)]
 fn write_questions(
     l: &Logic,
     a: &canon_argue::Assessment,
     exceptions: &[Exception],
     glosses: &Glosses,
+    pivots: &[(String, Vec<String>)],
     label: &str,
     n: usize,
     out: &mut String,
@@ -594,7 +705,9 @@ fn write_questions(
     let open = open_questions(a, exceptions);
     writeln!(out, "== questions for {label} (line {n}) ==").ok();
     if open.is_empty() {
-        writeln!(out, "Verdict: {verdict}. No open questions: every critical question is answered by what the file states.\n").ok();
+        writeln!(out, "Verdict: {verdict}. No open questions: every critical question is answered by what the file states.").ok();
+        write_same_meaning(pivots, glosses, out);
+        writeln!(out).ok();
         return;
     }
     let which = if open.len() == 1 {
@@ -629,7 +742,45 @@ fn write_questions(
         writeln!(out, "      yes, it holds  ->  objection Q{q}: {f}").ok();
         writeln!(out, "      no, it fails   ->  premise A{q}: {neg}").ok();
     }
+    write_same_meaning(pivots, glosses, out);
     writeln!(out).ok();
+}
+
+/// One question per pivot word: is there one sense in which every statement
+/// that uses it is true? (Walton 2000, pp. 264-265: equivocation is each
+/// premise being plausible only under a different sense.)
+fn write_same_meaning(pivots: &[(String, Vec<String>)], glosses: &Glosses, out: &mut String) {
+    use std::fmt::Write;
+    if pivots.is_empty() {
+        return;
+    }
+    writeln!(
+        out,
+        "Same meaning? The argument presumes each word below means the same in every place it is used:"
+    )
+    .ok();
+    for (k, (name, sites)) in pivots.iter().enumerate() {
+        let word = match glosses.0.get(name) {
+            Some(phrase) => format!("\"{phrase}\" (`{name}`)"),
+            None => format!("`{name}`"),
+        };
+        let places = match sites.as_slice() {
+            [a, b] => format!("{a} and {b} are both"),
+            [init @ .., last] => format!("{} and {last} are all", init.join(", ")),
+            [] => continue,
+        };
+        writeln!(
+            out,
+            "[ ] M{}: is there one sense of {word} in which {places} true?",
+            k + 1
+        )
+        .ok();
+        writeln!(
+            out,
+            "      if not: name the senses with different words, rewrite the statements, and check again"
+        )
+        .ok();
+    }
 }
 
 /// After a defeasible assessment (X17): which line of support each
@@ -1080,6 +1231,14 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                     if v == Verdict::Proved {
                         any_support = true;
                         used.extend(rests_on.iter().map(|u| bare_label(u).to_string()));
+                        let sites: Vec<(String, Term)> = selected
+                            .iter()
+                            .filter(|p| rests_on.contains(&p.label))
+                            .map(|p| (p.label.clone(), p.statement.clone()))
+                            .collect();
+                        let pv =
+                            pivots(&mut l, &sites, &goal).map_err(|e| format!("line {n}: {e}"))?;
+                        write_pivots(&pv, &glosses, out);
                     } else {
                         let stated: Vec<&Term> = selected.iter().map(|p| &p.statement).collect();
                         new_words(&goal, &stated, &glosses, out);
@@ -1272,6 +1431,36 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 for (_, by) in &a.answered_exceptions {
                     used.extend(by.iter().cloned());
                 }
+                // Same-meaning presumptions of every line of support still
+                // in play.
+                let mut pv = Vec::new();
+                for i in support_args(&a) {
+                    let arg = &a.arguments[i];
+                    if arg.status == Status::Out {
+                        continue;
+                    }
+                    let mut sites: Vec<(String, Term)> = theory
+                        .items
+                        .iter()
+                        .filter(|it| arg.uses.contains(&it.label))
+                        .map(|it| (it.label.clone(), it.statement.clone()))
+                        .chain(
+                            theory
+                                .background
+                                .iter()
+                                .filter(|(b, _)| arg.background.contains(b))
+                                .cloned(),
+                        )
+                        .collect();
+                    // In declaration order, as the file reads.
+                    sites
+                        .sort_by_key(|(label, _)| declared_at.iter().position(|(_, d)| d == label));
+                    merge_pivots(
+                        &mut pv,
+                        pivots(&mut l, &sites, &claim).map_err(|e| format!("line {n}: {e}"))?,
+                    );
+                }
+                write_pivots(&pv, &glosses, out);
                 for arg in &a.arguments {
                     any_support = true;
                     used.extend(arg.uses.iter().cloned());
@@ -1296,7 +1485,16 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                     .ok();
                 }
                 if questions {
-                    write_questions(&l, &a, &exceptions, &glosses, &label, n, &mut checklist);
+                    write_questions(
+                        &l,
+                        &a,
+                        &exceptions,
+                        &glosses,
+                        &pv,
+                        &label,
+                        n,
+                        &mut checklist,
+                    );
                 }
                 writeln!(out).ok();
             }
@@ -1896,6 +2094,36 @@ mod tests {
             out.contains(
                 "the claim mentions `b` (the match is cancelled), which no premise mentions"
             ),
+            "{out}"
+        );
+    }
+
+    /// Walton 2000, p. 264: "Every good law should be obeyed; the law of
+    /// gravitation is a good law." The proof needs `law` to mean the same in
+    /// both premises; a word used in one statement only is not a pivot.
+    #[test]
+    fn same_meaning_pivots() {
+        let src = "var gravity : 'a\nvar law good obeyed heavy : 'a -> bool\n\
+                   gloss law: is a law\n\
+                   premise Every: ! x : 'a. good x /\\ law x ==> obeyed x\n\
+                   premise GoodLaw: good gravity /\\ law gravity /\\ heavy gravity\n\
+                   claim Obey: obeyed gravity\n";
+        let mut out = String::new();
+        assert!(check_mode(src, &mut out, false).unwrap(), "{out}");
+        assert!(
+            out.contains("  = `law` (is a law): in Every, GoodLaw\n"),
+            "{out}"
+        );
+        assert!(out.contains("  = `obeyed`: in Every, the claim\n"), "{out}");
+        assert!(!out.contains("`heavy`"), "{out}");
+        // In the checklist of a defeasible goal.
+        let src = src
+            .replace("premise Every", "rule Every")
+            .replace("claim Obey", "assess Obey");
+        let mut out = String::new();
+        check_mode(&src, &mut out, true).unwrap();
+        assert!(
+            out.contains("is there one sense of \"is a law\" (`law`) in which Every and GoodLaw are both true?"),
             "{out}"
         );
     }

@@ -127,7 +127,9 @@ Background Step: if the pipes run down every street, neighbours have different s
 -- 8d. Translation checks.  [works: every `canon check`; experiment X18 R20]
 --     Every core-notation formula is echoed in English. A rule whose condition nothing stated
 --     establishes is reported with the missing parts (certified by a model of everything stated);
---     so are claim words no premise mentions and premises no proof or argument uses.
+--     so are claim words no premise mentions and premises no proof or argument uses. Words the
+--     proof needs to mean the same in several statements are listed (same-meaning presumptions,
+--     Walton 2000 rule 5): equivocation is one of them shifting. Being tested in experiment X19.
 Rule Bound: if smokers produce hormone X nine times as often and smoke is not a cause, the ratio is at least nine.
 ⟦ TRANSLATION: rule Bound can never apply. Missing: smoke is not a cause of lung cancer. ⟧
 

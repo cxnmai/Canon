@@ -569,3 +569,13 @@ Template:
   - Over the corpus, the new-words and idle notes fire only on deliberate fixtures (`Idle` premises, the barber, `god_exists`, `Rain`) and on e12's three unused definition cards.
   - `bash scripts/ci.sh` passes.
 - **Next:** equivocation and ambiguity at the objection stage (ROADMAP). Contested-premise detection stays open: it needs the source text.
+
+## 2026-12-04: Same-meaning presumptions (equivocation, part 1); X19 registered
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - **Sources read:** Walton 2000, "New Dialectical Rules for Ambiguity" (Informal Logic 20(3)). Rule 5 (p. 268) is the presumption that a repeated term keeps its meaning; equivocation is each premise being plausible only under a different sense (pp. 264–265). Walton & Macagno 2010, "Defeasible Classifications and Inferences from Definitions" (Informal Logic 30(1)), gives the verbal-classification scheme. Scheme library v3 (`x19/schemes.md`) adds S9 (verbal classification) and E (same meaning), with derived questions labelled as derived.
+  - **`canon check`:** for every proof and every line of support still in play, lists the **pivot words**: symbols the argument needs to mean the same in several statements. A word counts when renaming it in one statement alone leaves a kernel-certified countermodel.
+  - **`canon questions`:** asks, for each pivot, whether one sense makes all those statements true.
+  - **X19 registered** before data, then given a scoring clarification (a P1 hit is the critic's term inside a pivot's phrase), also before data. A separate agent is collecting 20 fresh items.
+- **Evidence:** on Walton's own example ("every good law should be obeyed; the law of gravitation is a good law"), Canon lists `law` in Every and GoodLaw, his diagnosis. CLI test `same_meaning_pivots`; `bash scripts/ci.sh` passes. Pivot counts so far: tutorial 02 has 4, e12 6, X18 R03 3.
+- **Next:** run X19 when the data is in (translator, Canon, objector arms A and B, judge).

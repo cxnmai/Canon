@@ -206,7 +206,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] First human use: the owner audits 3–5 arguments of their choice; record where it breaks
 - [x] Translation checks (X18/R20): English echo of core-notation formulas; rules whose condition nothing stated establishes (certified, with the missing parts); claim words no premise mentions; premises no proof or argument uses. On the 80 stored experiment files the dead-rule check fires on 4: R20 plus R25 (x15, x18) and R28, all real gaps
 - [ ] Contested premises: flag a strict premise that the source argues for (the e12 mistake); not mechanically detectable from the file alone, needs the source text or the objector
-- [ ] Equivocation and ambiguity at the objection stage (0/5 in X18): a sourced verbal-classification scheme (Walton & Macagno, "Reasoning from classifications and definitions") or a term-shift question
+- [ ] Equivocation and ambiguity at the objection stage. In progress: same-meaning presumptions (pivot words, Walton 2000 rule 5) in `canon check` and `canon questions`, scheme library v3 (S9, E); experiment X19 registered, data being collected (0/5 in X18): a sourced verbal-classification scheme (Walton & Macagno, "Reasoning from classifications and definitions") or a term-shift question
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
 - [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)
 - [x] Scheme library v2 (`x18/schemes.md`): S8 probabilistic evidence, questions derived from sourced principles; X18 statistical items 3/4

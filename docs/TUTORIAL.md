@@ -125,6 +125,8 @@ Most wrong verdicts come from the translation, not the logic: a premise that say
 - **A claim about something no premise mentions:** the claim cannot follow, whatever else is true.
 - **Idle premises:** `NOTE: no proof or argument in this file uses: …`. These either play no part in the goals or were translated so that they cannot connect.
 
+- **Same meaning presumed:** for every proof and line of support, Canon lists the words the argument needs to mean the same in several places (Walton's Rule 5: a repeated term is presumed to mean the same). If one of them shifts meaning between those places, the argument equivocates. In "every good law should be obeyed; the law of gravitation is a good law", it lists `law` in both premises. `canon questions` asks, for each such word, whether one sense makes all those statements true.
+
 One slip Canon cannot catch: stating a disputed claim as a plain `premise`. If the source *argues* for something, make it the conclusion of a `rule` so it can be attacked.
 
 ## What Canon does and does not do
