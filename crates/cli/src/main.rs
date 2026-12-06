@@ -35,7 +35,11 @@
 //! `objection L against R: E` an undercutter: `E` defeats rule `R`, and the
 //! attack stands or falls with `L` (X16). `prefer A over B` makes item `A`
 //! strictly stronger than `B`: an attack from weaker on stronger is reversed
-//! (ABA+). `defend L: φ` expects
+//! (ABA+). `equivocation O: word in A and B` objects that `word` means one
+//! thing in statement `A` and another in `B` (X19): defeasible goals then
+//! read `word` in `B` as its own symbol, linked to `word` by the attackable
+//! rule `Same(word)`, which `O` undercuts with `shift_word`; reply with
+//! `objection D: ~ shift_word`. `defend L: φ` expects
 //! the claim to be accepted under grounded semantics; `assess L: φ` just
 //! reports. Ordinary premises are attackable there, `background` is not.
 //! Deductive goals (`claim`, `refute`, `question`) ignore rules, exceptions and
@@ -117,6 +121,16 @@ enum Stmt {
     Unless {
         rule: String,
         body: String,
+    },
+    /// `equivocation O: word in A and B`: objection `O` says `word` means
+    /// one thing in statement `A` and another in `B` (X19). For defeasible
+    /// goals, `word` in `B` becomes its own symbol, linked to `word` by an
+    /// attackable rule `Same(word)` that `O` undercuts.
+    Equivocation {
+        label: String,
+        word: String,
+        first: String,
+        second: String,
     },
     /// `prefer A over B`: item `A` is strictly stronger than item `B` (ABA+).
     Prefer {
@@ -316,6 +330,30 @@ fn statements(src: &str) -> Result<Vec<(usize, Stmt)>, String> {
                 "unless" => {
                     let (rule, body) = labelled(rest)?;
                     Stmt::Unless { rule, body }
+                }
+                "equivocation" => {
+                    let (label, body) = labelled(rest)?;
+                    let bad = || format!("line {n}: expected `equivocation O: word in A and B`");
+                    let (word, sites) = body.split_once(" in ").ok_or_else(bad)?;
+                    let (first, second) = sites.split_once(" and ").ok_or_else(bad)?;
+                    let (word, first, second) = (word.trim(), first.trim(), second.trim());
+                    if [word, first, second]
+                        .iter()
+                        .any(|s| s.is_empty() || s.contains(char::is_whitespace))
+                    {
+                        return Err(bad());
+                    }
+                    if first == second {
+                        return Err(format!(
+                            "line {n}: `equivocation`: name two different statements"
+                        ));
+                    }
+                    Stmt::Equivocation {
+                        label,
+                        word: word.to_string(),
+                        first: first.to_string(),
+                        second: second.to_string(),
+                    }
                 }
                 "prefer" => {
                     let (stronger, weaker) = rest
@@ -576,13 +614,7 @@ fn pivots(
         let other = Term::free(&format!("{name}·other sense"), ty.clone()).map_err(kerr)?;
         let mut needed = Vec::new();
         for &i in &holding {
-            let assumed = l.thy.assume(&all[i].1).map_err(kerr)?;
-            let renamed = l
-                .thy
-                .inst(&[(var.clone(), other.clone())], &assumed)
-                .map_err(kerr)?
-                .concl()
-                .clone();
+            let renamed = rename(l, &all[i].1, &var, &other).map_err(kerr)?;
             let mut premises: Vec<Term> = all[..all.len() - 1]
                 .iter()
                 .map(|(_, t)| t.clone())
@@ -634,6 +666,11 @@ fn write_pivots(pv: &[(String, Vec<String>)], g: &Glosses, out: &mut String) {
         };
         writeln!(out, "  = {word}: in {}", sites.join(", ")).ok();
     }
+    writeln!(
+        out,
+        "  (To object that a word shifts: `equivocation O: word in A and B`.)"
+    )
+    .ok();
 }
 
 /// Merge pivots of several lines of support (by word; sites unioned).
@@ -775,11 +812,23 @@ fn write_same_meaning(pivots: &[(String, Vec<String>)], glosses: &Glosses, out: 
             k + 1
         )
         .ok();
-        writeln!(
-            out,
-            "      if not: name the senses with different words, rewrite the statements, and check again"
-        )
-        .ok();
+        // An objection the reader can paste: the word shifts between the
+        // first two statements (the claim cannot be renamed).
+        let named: Vec<&String> = sites.iter().filter(|s| *s != "the claim").collect();
+        if let [a, b, ..] = named.as_slice() {
+            writeln!(
+                out,
+                "      if not  ->  equivocation M{}: {name} in {a} and {b}",
+                k + 1
+            )
+            .ok();
+        } else {
+            writeln!(
+                out,
+                "      if not: the claim uses it in another sense; state the claim in the sense the premises support"
+            )
+            .ok();
+        }
     }
 }
 
@@ -1048,6 +1097,8 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
     let mut defeasible: Vec<Item> = Vec::new();
     let mut exceptions: Vec<Exception> = Vec::new();
     let mut preferences: Vec<(String, String)> = Vec::new();
+    // Equivocations: (statement label, word, the word's other sense).
+    let mut shifts: Vec<(String, Term, Term)> = Vec::new();
     // Goals see only what is declared before them; remember the last goal
     // and later declarations, which no goal ever considers (X15).
     let mut last_goal = 0;
@@ -1064,6 +1115,7 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 declared_at.push((n, label.clone()))
             }
             Stmt::Unless { rule, .. } => declared_at.push((n, format!("unless {rule}"))),
+            Stmt::Equivocation { label, .. } => declared_at.push((n, label.clone())),
             _ => {}
         }
         let parse = |l: &Logic, frees: &[(String, Type)], body: &str| -> Result<Term, String> {
@@ -1316,6 +1368,93 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                     statement,
                 });
             }
+            Stmt::Equivocation {
+                label,
+                word,
+                first,
+                second,
+            } => {
+                let taken = |name: &str, frees: &[(String, Type)]| {
+                    frees.iter().any(|(f, _)| f == name)
+                        || premises.iter().any(|p| p.label == name)
+                        || defeasible.iter().any(|d| d.label == name)
+                };
+                if taken(&label, &[]) {
+                    return Err(format!("line {n}: `{label}` is already declared"));
+                }
+                let Some((_, ty)) = frees.iter().find(|(f, _)| *f == word).cloned() else {
+                    return Err(format!(
+                        "line {n}: `equivocation`: `{word}` is not a declared word"
+                    ));
+                };
+                let var = Term::free(&word, ty.clone()).map_err(|e| format!("line {n}: {e:?}"))?;
+                for site in [&first, &second] {
+                    let stmt = premises
+                        .iter()
+                        .find(|p| p.label == *site)
+                        .map(|p| &p.statement)
+                        .or_else(|| {
+                            defeasible
+                                .iter()
+                                .find(|d| d.label == *site)
+                                .map(|d| &d.statement)
+                        })
+                        .ok_or_else(|| {
+                            format!("line {n}: `equivocation`: no statement `{site}` declared before this line")
+                        })?;
+                    if !stmt.has_free(&var_name(&var), &ty) {
+                        return Err(format!(
+                            "line {n}: `equivocation`: `{word}` does not occur in `{site}`"
+                        ));
+                    }
+                }
+                let link = format!("Same({word})");
+                if defeasible.iter().any(|d| d.label == link) {
+                    return Err(format!(
+                        "line {n}: `{word}` already has an equivocation objection; v1 allows one per word"
+                    ));
+                }
+                let fresh_name = format!("{word}_in_{second}");
+                let shift_name = format!("shift_{word}");
+                for name in [&fresh_name, &shift_name] {
+                    if taken(name, &frees) {
+                        return Err(format!("line {n}: `{name}` is already declared"));
+                    }
+                }
+                let err = |e: canon_kernel::KernelError| format!("line {n}: {e:?}");
+                let fresh = Term::free(&fresh_name, ty.clone()).map_err(err)?;
+                let shift = Term::free(&shift_name, Type::bool()).map_err(err)?;
+                frees.push((fresh_name.clone(), ty.clone()));
+                frees.push((shift_name.clone(), Type::bool()));
+                let said = glosses.0.get(&word).cloned();
+                if let Some(phrase) = &said {
+                    glosses.0.insert(
+                        fresh_name.clone(),
+                        format!("{phrase} in the sense of {second}"),
+                    );
+                }
+                let shown = said.unwrap_or_else(|| word.clone());
+                glosses.0.insert(
+                    shift_name.clone(),
+                    format!("\"{shown}\" means one thing in {first} and another in {second}"),
+                );
+                defeasible.push(Item {
+                    label: link.clone(),
+                    kind: Kind::Rule,
+                    statement: same_meaning(&fresh, &var).map_err(err)?,
+                });
+                exceptions.push(Exception {
+                    label: format!("{link}#1"),
+                    rule: link,
+                    statement: shift.clone(),
+                });
+                defeasible.push(Item {
+                    label,
+                    kind: Kind::Objection,
+                    statement: shift,
+                });
+                shifts.push((second, var, fresh));
+            }
             Stmt::Prefer { stronger, weaker } => {
                 for label in [&stronger, &weaker] {
                     if !premises.iter().any(|p| p.label == *label && !p.background)
@@ -1370,26 +1509,42 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 if !glosses.0.is_empty() {
                     writeln!(out, "In English: {}", english(&l, &claim, &glosses)).ok();
                 }
+                // Equivocations: the word takes its other sense in the
+                // statement the objection names.
+                let sense = |label: &str, t: &Term| -> Result<Term, String> {
+                    let mut t = t.clone();
+                    for (site, var, fresh) in &shifts {
+                        if site == label {
+                            t = rename(&l, &t, var, fresh)
+                                .map_err(|e| format!("line {n}: {e:?}"))?;
+                        }
+                    }
+                    Ok(t)
+                };
                 let theory = Theory {
                     background: premises
                         .iter()
                         .filter(|p| p.background)
-                        .map(|p| (p.label.clone(), p.statement.clone()))
-                        .collect(),
+                        .map(|p| Ok((p.label.clone(), sense(&p.label, &p.statement)?)))
+                        .collect::<Result<_, String>>()?,
                     items: premises
                         .iter()
                         .filter(|p| !p.background)
-                        .map(|p| Item {
-                            label: p.label.clone(),
-                            kind: Kind::Premise,
-                            statement: p.statement.clone(),
+                        .map(|p| {
+                            Ok(Item {
+                                label: p.label.clone(),
+                                kind: Kind::Premise,
+                                statement: sense(&p.label, &p.statement)?,
+                            })
                         })
-                        .chain(defeasible.iter().map(|d| Item {
-                            label: d.label.clone(),
-                            kind: d.kind,
-                            statement: d.statement.clone(),
+                        .chain(defeasible.iter().map(|d| {
+                            Ok(Item {
+                                label: d.label.clone(),
+                                kind: d.kind,
+                                statement: sense(&d.label, &d.statement)?,
+                            })
                         }))
-                        .collect(),
+                        .collect::<Result<_, String>>()?,
                     exceptions: exceptions.clone(),
                     preferences: preferences.clone(),
                 };
@@ -1547,6 +1702,50 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
         .ok();
     }
     Ok(all_ok)
+}
+
+/// The name of a free variable.
+fn var_name(v: &Term) -> canon_kernel::Name {
+    match v.view() {
+        canon_kernel::View::Free(n, _) => n.clone(),
+        _ => unreachable!("var_name: not a variable"),
+    }
+}
+
+/// `t` with the free variable `var` replaced by `by` (kernel instantiation
+/// of an assumed `t`; the result's conclusion is the renamed term).
+fn rename(l: &Logic, t: &Term, var: &Term, by: &Term) -> Result<Term, canon_kernel::KernelError> {
+    let assumed = l.thy.assume(t)?;
+    Ok(l.thy
+        .inst(&[(var.clone(), by.clone())], &assumed)?
+        .concl()
+        .clone())
+}
+
+/// `! x1 .. xk. a x1 .. xk = b x1 .. xk` for two symbols of one type (`a = b`
+/// when the type takes no arguments): the two senses of a word coincide.
+fn same_meaning(a: &Term, b: &Term) -> Result<Term, canon_kernel::KernelError> {
+    let mut args = Vec::new();
+    let mut ty = a.ty().clone();
+    while let Some((dom, cod)) = ty.dest_fun().map(|(d, c)| (d.clone(), c.clone())) {
+        args.push(Term::free(&format!("x{}", args.len() + 1), dom)?);
+        ty = cod;
+    }
+    let (mut lhs, mut rhs) = (a.clone(), b.clone());
+    for x in &args {
+        lhs = Term::comb(&lhs, x)?;
+        rhs = Term::comb(&rhs, x)?;
+    }
+    let mut body = Term::mk_eq(&lhs, &rhs)?;
+    for x in args.iter().rev() {
+        let lam = Term::abs(x, &body)?;
+        let all = Term::constant(
+            "forall",
+            Type::fun(Type::fun(x.ty().clone(), Type::bool())?, Type::bool())?,
+        )?;
+        body = Term::comb(&all, &lam)?;
+    }
+    Ok(body)
 }
 
 /// A report label without its reading or background marker.
@@ -2126,6 +2325,67 @@ mod tests {
             out.contains("is there one sense of \"is a law\" (`law`) in which Every and GoodLaw are both true?"),
             "{out}"
         );
+    }
+
+    /// An equivocation objection defeats the argument through the link it
+    /// cuts; a reply makes it undecided, and a preference settles it.
+    #[test]
+    fn equivocation_objection() {
+        let base = "var gravity : 'a\nvar law good obeyed : 'a -> bool\ngloss law: is a law\n\
+                    rule Every: ! x : 'a. good x /\\ law x ==> obeyed x\n\
+                    premise GoodLaw: good gravity /\\ law gravity\n";
+        let cases = [
+            ("", "Accepted"),
+            ("equivocation O: law in Every and GoodLaw\n", "Rejected"),
+            (
+                "equivocation O: law in Every and GoodLaw\nobjection D: ~ shift_law\n",
+                "Undecided",
+            ),
+            (
+                "equivocation O: law in Every and GoodLaw\nobjection D: ~ shift_law\nprefer D over O\n",
+                "Accepted",
+            ),
+        ];
+        for (extra, verdict) in cases {
+            let src = format!("{base}{extra}assess C: obeyed gravity\n");
+            let mut out = String::new();
+            check_mode(&src, &mut out, false).unwrap();
+            assert!(
+                out.contains(&format!("\n{verdict} (grounded")),
+                "{extra}: {out}"
+            );
+        }
+        let src =
+            format!("{base}equivocation O: law in Every and GoodLaw\nassess C: obeyed gravity\n");
+        let mut out = String::new();
+        check_mode(&src, &mut out, false).unwrap();
+        assert!(
+            out.contains("\"is a law\" means one thing in Every and another in GoodLaw."),
+            "{out}"
+        );
+        assert!(out.contains("Bottom line: rejected because of O."), "{out}");
+        // The checklist offers the line.
+        let mut out = String::new();
+        check_mode(&format!("{base}assess C: obeyed gravity\n"), &mut out, true).unwrap();
+        assert!(out.contains("if not  ->  equivocation M"), "{out}");
+        assert!(out.contains(": law in Every and GoodLaw"), "{out}");
+        for (bad, msg) in [
+            (
+                "equivocation O: good in Every and Nope\n",
+                "no statement `Nope`",
+            ),
+            (
+                "equivocation O: obeyed in Every and GoodLaw\n",
+                "`obeyed` does not occur in `GoodLaw`",
+            ),
+            (
+                "equivocation O: law in Every\n",
+                "expected `equivocation O: word in A and B`",
+            ),
+        ] {
+            let err = check(&format!("{base}{bad}"), &mut String::new()).unwrap_err();
+            assert!(err.contains(msg), "{bad}: {err}");
+        }
     }
 
     #[test]

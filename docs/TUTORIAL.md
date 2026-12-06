@@ -125,7 +125,11 @@ Most wrong verdicts come from the translation, not the logic: a premise that say
 - **A claim about something no premise mentions:** the claim cannot follow, whatever else is true.
 - **Idle premises:** `NOTE: no proof or argument in this file uses: …`. These either play no part in the goals or were translated so that they cannot connect.
 
-- **Same meaning presumed:** for every proof and line of support, Canon lists the words the argument needs to mean the same in several places (Walton's Rule 5: a repeated term is presumed to mean the same). If one of them shifts meaning between those places, the argument equivocates. In "every good law should be obeyed; the law of gravitation is a good law", it lists `law` in both premises. `canon questions` asks, for each such word, whether one sense makes all those statements true.
+- **Same meaning presumed:** for every proof and line of support, Canon lists the words the argument needs to mean the same in several places (Walton's Rule 5: a repeated term is presumed to mean the same). If one of them shifts meaning between those places, the argument equivocates. In "every good law should be obeyed; the law of gravitation is a good law", it lists `law` in both premises. `canon questions` asks, for each such word, whether one sense makes all those statements true. If not, object with the line it offers:
+  ```
+  equivocation O: law in Every and GoodLaw     -- "is a law" means one thing in Every and another in GoodLaw
+  ```
+  Canon then reads `law` in GoodLaw as a word of its own, linked to `law` by an attackable rule `Same(law)` that the objection defeats. The author can reply `objection D: ~ shift_law` ("it means the same in both"), and `prefer` settles the clash as usual. This applies to `assess` and `defend` goals.
 
 One slip Canon cannot catch: stating a disputed claim as a plain `premise`. If the source *argues* for something, make it the conclusion of a `rule` so it can be attacked.
 

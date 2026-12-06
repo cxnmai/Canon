@@ -74,3 +74,13 @@ ADR 0004 reserved a defeasible layer (L3) outside the kernel. Research 04 recomm
 - No scored metric changed. X17 scores objection text only. R15 is a false-premise item, and P4 counts rejected and undecided alike. X15 and X16 are unchanged.
 
 **Also:** standing and answered exceptions are now reported for undecided claim arguments, not only accepted ones, so `canon questions` lists the open questions of an undecided argument. An exception that a live (IN or UNDEC) argument establishes is contested, not open, and is not listed as standing.
+
+## Amendment (2026-12-05): equivocation objections
+**Change:** `equivocation O: word in A and B` is an objection that `word` means one thing in statement `A` and another in `B`. It is a source-level transformation into existing ABA items, so the engine is unchanged.
+- `word` in `B` becomes its own symbol, `word_in_B`.
+- A rule `Same(word)`, `! xs. word_in_B xs = word xs`, links the two senses.
+- An exception `Same(word)#1` and the objection `O` both state `shift_word`, glossed "*word* means one thing in A and another in B".
+
+Deductive goals are unaffected. The author replies with `objection D: ~ shift_word` and preferences settle the clash as usual.
+
+**Why:** in X19 an objector shown the same-meaning questions had no line they could write to raise one (the suggested fix, renaming and rewriting, is not an insertion). The same-meaning checklist now offers the `equivocation` line. **Limit (v1):** one equivocation per word, between two named statements. A shift between a premise and the claim is not expressible yet.

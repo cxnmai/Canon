@@ -203,11 +203,12 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
   - `canon questions` (open critical questions as a checklist, with the line that answers each);
   - brief defeasible reports with a bottom line (`--full` for the argument tree), hiding self-attacking artefact arguments;
   - `docs/TUTORIAL.md` with CI-checked examples.
-- [ ] First human use: the owner audits 3–5 arguments of their choice; record where it breaks
+- [-] First human use: dropped (2026-12-05); the owner prefers not to audit their own arguments. Usability is judged through agent-run experiments instead
 - [x] Translation checks (X18/R20): English echo of core-notation formulas; rules whose condition nothing stated establishes (certified, with the missing parts); claim words no premise mentions; premises no proof or argument uses. On the 80 stored experiment files the dead-rule check fires on 4: R20 plus R25 (x15, x18) and R28, all real gaps
 - [ ] Contested premises: flag a strict premise that the source argues for (the e12 mistake); not mechanically detectable from the file alone, needs the source text or the objector
 - [x] Equivocation, part 1 (X19): same-meaning presumptions (pivot words) in `canon check` and `canon questions`; scheme library v3 (S9 verbal classification, E same meaning). Mechanical recall 9/10 (5/10 as a word of its own); as an objector aid, refuted (4/10 with and without). Matches came from S9's definition questions
-- [ ] Equivocation, part 2: an attackable form for "T means one thing in A and another in B" that defeats the rule through Canon; then a registered test of S9 vs no S9 on fresh items
+- [x] Equivocation, part 2a: `equivocation O: word in A and B`, an attackable objection that defeats the argument through a `Same(word)` link (ADR 0015 amendment); the same-meaning checklist offers the line. Limit: not between a premise and the claim
+- [ ] Equivocation, part 2b: registered test (X20) on fresh items: does the equivocation form plus scheme S9 let an objector state the critic's point more often than X19's arms?
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
 - [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)
 - [x] Scheme library v2 (`x18/schemes.md`): S8 probabilistic evidence, questions derived from sourced principles; X18 statistical items 3/4

@@ -594,3 +594,15 @@ Template:
   - P5: controls A 5/10, B 6/10.
   - Exploratory: every term-shift match in both arms came through S9's definition questions (and S3 analogy for Q18), not through the pivot list.
 - **Next:** equivocation part 2 (ROADMAP): an attackable equivocation objection, then a registered S9 test on fresh items. Still waiting on the owner's first use.
+
+## 2026-12-05: Equivocation objections (part 2a)
+- **Who:** omp agent (claude-opus-5-5)
+- **Why:** X19 showed the objector had no way to raise a same-meaning problem, because Canon's suggestion ("rename and rewrite") is not an insertion. The owner prefers not to run Canon on their own arguments, so "first human use" is dropped from the ROADMAP.
+- **Did:**
+  - `equivocation O: word in A and B` (ADR 0015 amendment). For defeasible goals, `word` in B becomes `word_in_B`, linked by an attackable rule `Same(word)` that `O` undercuts with `shift_word`. The author replies with `objection D: ~ shift_word`.
+  - The same-meaning checklist offers the line, `if not -> equivocation Mk: word in A and B`. `canon check` mentions the form under the pivot list.
+  - `pivots` reuses the new `rename` helper.
+- **Evidence:**
+  - CLI test `equivocation_objection` covers four cases on Walton's "law of gravitation" example: no objection gives accepted, the equivocation gives rejected ("because of O"), adding the reply gives undecided, and `prefer D over O` gives accepted. It also covers three error messages and the checklist line.
+  - `bash scripts/ci.sh` passes.
+- **Next:** register and run X20, the equivocation form plus S9 on fresh items.
