@@ -39,6 +39,19 @@ impl<'a> Eval<'a> {
             Ast::If(a, b) => self.pair("imp", a, b),
             Ast::And(a, b) => self.pair("and", a, b),
             Ast::Or(a, b) => self.pair("or", a, b),
+            Ast::Iff(a, b) => {
+                let (ra, rb) = (self.readings(a)?, self.readings(b)?);
+                let mut out = Vec::new();
+                for x in &ra {
+                    for y in &rb {
+                        out.push(
+                            Term::mk_eq(x, y)
+                                .map_err(|e| EnglishError::Unsupported(format!("{e:?}")))?,
+                        );
+                    }
+                }
+                Ok(out)
+            }
         }
     }
 

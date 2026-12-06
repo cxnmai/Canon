@@ -29,6 +29,7 @@ Kant's categorical imperative was the original target; it is now one case study 
 | Path | Purpose |
 |---|---|
 | [`docs/TUTORIAL.md`](docs/TUTORIAL.md) | **Start here** to use Canon: three short examples |
+| [`docs/language/spec.md`](docs/language/spec.md) | Language reference: every statement, the English fragment, and how to read reports (examples checked in CI) |
 | [`AGENTS.md`](AGENTS.md) | **Start here** if you are a contributor (human or AI agent): working protocol and rules |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Milestones, tasks, acceptance criteria, and current status |
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Append-only dated work log |

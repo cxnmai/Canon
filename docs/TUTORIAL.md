@@ -11,6 +11,8 @@ The examples are in [`examples/tutorial/`](../examples/tutorial/); CI runs them,
 - `canon check file.cn` reports on every goal in the file. Add `--full` to see the whole argument tree.
 - `canon questions file.cn` lists the critical questions you still need to answer.
 
+The [language reference](language/spec.md) lists every statement and English pattern.
+
 ## Vocabulary
 Declare each word once, in plain terms. The phrase after the colon is how Canon reads and writes the word in English.
 

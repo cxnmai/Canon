@@ -15,4 +15,5 @@ for f in examples/corpus/*.cn examples/tutorial/*.cn; do
     exit 1
   fi
 done
+bash scripts/check-spec.sh
 echo "ci.sh: all checks passed"

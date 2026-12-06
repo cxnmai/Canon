@@ -104,6 +104,12 @@ fn round_trip() {
         "(theory \\/ count) /\\ seen",
         "theory /\\ count /\\ seen",
         "theory \\/ count \\/ seen",
+        // biconditionals between sentences (`A exactly when B`)
+        "theory = seen",
+        "(theory /\\ count) = seen",
+        "theory = (count /\\ seen)",
+        "(theory \\/ count) = ~ seen",
+        "(theory = seen) /\\ count",
         "(theory ==> seen) /\\ count",
         "~ (theory ==> seen)",
         "theory ==> ! x : 'p. detainee x ==> pow x",
@@ -221,13 +227,12 @@ fn biconditionals_round_trip_up_to_equivalence() {
 
 // Known gaps: forms the verbalizer prints that v0 does not read back.
 
-/// `A exactly when B` and `for every N x, ...` / `there is some x such that ...`
-/// (a relation between two bound variables), and set / default renderings are outside v0.
+/// `for every N x, ...` / `there is some x such that ...` (a relation between
+/// two bound variables), and set / default renderings are outside v0.
 #[test]
 fn gap_outside_fragment() {
     let w = world();
     for src in [
-        "theory = seen",
         "! x : 'p. ? y : 'p. shaves x y",
         "! x : 'p. detainee x ==> ? y : 'p. detainee y /\\ shaves x y",
     ] {

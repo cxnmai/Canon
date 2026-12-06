@@ -628,3 +628,12 @@ Template:
   - Six of X20's twenty translations had failed their first parse on exactly this.
   - New tests: syntax `type_abbreviations` and CLI `kind_names_in_core_notation`. Syntax 17/17 and CLI 15/15 pass.
   - Measured: 0/287 stored files give an undecided deductive verdict, so automation is not the bottleneck.
+
+## 2026-12-05: Language reference; `S exactly when S`
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - `docs/language/spec.md`: commands and exit codes, lines, vocabulary, premises and goals, core notation (operators, binding, types), the English fragment as a pattern table, the defeasible statements, and a table of report lines.
+  - Every `cn` block is a complete file, checked by `scripts/check-spec.sh` (now part of `scripts/ci.sh`).
+  - Testing the pattern table found that `S exactly when S` was reserved but never parsed, although the verbalizer prints it. Added to the English parser (left operand a unit, right operand a conjunction), and the known-gap test moved into the round-trip list with compound cases.
+  - ADR 0014 amended; README and tutorial link the reference.
+- **Evidence:** every listed English pattern parsed in a scratch file; `check-spec.sh` checks 5 examples; English tests pass; `bash scripts/ci.sh` passes.

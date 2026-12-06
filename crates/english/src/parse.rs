@@ -52,6 +52,8 @@ pub(crate) enum Ast {
     If(Box<Ast>, Box<Ast>),
     And(Box<Ast>, Box<Ast>),
     Or(Box<Ast>, Box<Ast>),
+    /// `A exactly when B`, as the verbalizer prints `A = B` on sentences.
+    Iff(Box<Ast>, Box<Ast>),
     Not(Box<Ast>),
 }
 
@@ -271,6 +273,22 @@ impl P<'_> {
             let p = self.kw(p, "then")?;
             let (c, p) = self.expr(p)?;
             return Some((Ast::If(Box::new(a), Box::new(c)), p));
+        }
+        // `A exactly when B`: the verbalizer parenthesizes a compound left
+        // side and leaves a conjunction on the right bare. Checked without
+        // recording expectations, so other errors read as before.
+        if let Some((a, p)) = self.unit(pos)
+            && self
+                .toks
+                .get(p)
+                .is_some_and(|(t, _)| t.eq_ignore_ascii_case("exactly"))
+            && self
+                .toks
+                .get(p + 1)
+                .is_some_and(|(t, _)| t.eq_ignore_ascii_case("when"))
+        {
+            let (b, q) = self.conj(p + 2, true)?;
+            return Some((Ast::Iff(Box::new(a), Box::new(b)), q));
         }
         self.conj(pos, true)
     }

@@ -26,7 +26,7 @@ This is the single source of truth for "what next". Milestones run in order unle
   - pivot lists and the equivocation form add no detection over S9 (X19, X20, both refuted on the comparison).
 
 Next, in order:
-1. **A language reference** (`docs/language/spec.md`) whose examples CI runs. Translating agents keep hitting syntax errors; X20's translator failed its first parse on 6/20 files.
+1. ~~A language reference~~: done (`docs/language/spec.md`, CI-checked examples). Kind names now work as types (6/20 X20 first-parse failures), and `S exactly when S` reads back what the verbalizer prints.
 2. **Translation fidelity:** translation is the main bottleneck (X18 R20, the e12 mistake). Open items:
    - contested premises stated as strict;
    - structure-preservation checks (X8/A4);
@@ -146,7 +146,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 
 ## M5. Controlled English v0: ADR 0007, ADR 0014, survey 02
 
-- [ ] `docs/language/spec.md` (about 10 pages) with a one-page interpretation-rule table, each rule with a test
+- [x] `docs/language/spec.md`: every statement, the English fragment and the report lines, with examples run in CI (`scripts/check-spec.sh`). The interpretation-rule table with a test per rule is still open
 - [~] Typed vocabulary declarations: `var` plus `gloss symbol: phrase` (ADR 0014; one lexicon for both directions); unknown word = error with near-match hints. Still to do: plurals and morphology beyond the singular, sorts as nouns.
 - [~] Sentence parser (`crates/english`, recursive descent, not Earley) with an ambiguity report that shows each reading in English and as a formula. Covers:
   - quantified subjects (every/no/some/everything/…), names, negated verb phrases;

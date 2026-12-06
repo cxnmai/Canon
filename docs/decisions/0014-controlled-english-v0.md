@@ -41,3 +41,13 @@ Research 03 and prior systems (ACE, GF) show that the parser itself is engineeri
 - Fidelity is not solved. The author still chooses the reading, but explicitly, and Canon's automatic readings and bridges then work on that choice.
 - Glosses are a second, informal description of each symbol. A wrong gloss misleads silently, the same way a misnamed variable does. Printing the formula next to the English limits the damage.
 - Plurals, tense, modals and generics are out of v0. Modals come with the M4 `def` library.
+
+## Amendment (2026-12-05): fragment additions
+**Added since v0:**
+- the forms `both S and S`, `all of S, S, and S`, `at least one of S, S, or S`;
+- `There is a N [that VP]`, and reflexive objects;
+- `S exactly when S`, which closes the round-trip gap where the verbalizer printed biconditionals it could not read back.
+
+**Rules for `exactly when`:** the left operand is one unit (parenthesized if compound, as the verbalizer prints it), and the right operand may be a conjunction.
+
+The plain declarations (`kind`, `individual`, `property`, `relation`, `sentence`) are glosses with their declarations. The full list is in `docs/language/spec.md`, and its examples are checked in CI.
