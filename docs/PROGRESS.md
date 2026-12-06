@@ -606,3 +606,15 @@ Template:
   - CLI test `equivocation_objection` covers four cases on Walton's "law of gravitation" example: no objection gives accepted, the equivocation gives rejected ("because of O"), adding the reply gives undecided, and `prefer D over O` gives accepted. It also covers three error messages and the checklist line.
   - `bash scripts/ci.sh` passes.
 - **Next:** register and run X20, the equivocation form plus S9 on fresh items.
+
+## 2026-12-05: X20 run: equivocation objections
+- **Who:** omp agent (claude-opus-5-5); collector, translator, two objectors and judge were separate agents.
+- **Evidence (`x20/`, `harness.py score`):**
+  - P1 strict recall 5/10: not met, not refuted.
+  - P2 held: arm A 6/10 yes/partly, 3 yes.
+  - **P3 refuted:** A 6 = B 6.
+  - P4 held: 1 equivocation on 10 controls, and controls A 8 vs B 7.
+  - P5: the one term-shift equivocation (Q08) flipped accepted → rejected.
+  - Deviations: B used memory on control Q16 (judged `no`). The judge re-read every packet in full before scoring, with no change.
+- **Conclusion:** across X19 and X20, catches of a shifting word come from S9's definition questions, not from the pivot list or the equivocation form. Equivocation work is closed (ROADMAP).
+- **Next:** pick the next ROADMAP priority.

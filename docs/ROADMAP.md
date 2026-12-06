@@ -208,7 +208,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] Contested premises: flag a strict premise that the source argues for (the e12 mistake); not mechanically detectable from the file alone, needs the source text or the objector
 - [x] Equivocation, part 1 (X19): same-meaning presumptions (pivot words) in `canon check` and `canon questions`; scheme library v3 (S9 verbal classification, E same meaning). Mechanical recall 9/10 (5/10 as a word of its own); as an objector aid, refuted (4/10 with and without). Matches came from S9's definition questions
 - [x] Equivocation, part 2a: `equivocation O: word in A and B`, an attackable objection that defeats the argument through a `Same(word)` link (ADR 0015 amendment); the same-meaning checklist offers the line. Limit: not between a premise and the claim
-- [ ] Equivocation, part 2b: registered test (X20) on fresh items: does the equivocation form plus scheme S9 let an objector state the critic's point more often than X19's arms?
+- [x] Equivocation, part 2b (X20): refuted on the comparison. The form adds no detection over S9's definition questions (6/10 vs 6/10). Equivocation work is closed: keep the form and pivot list, build no more detection aids
 - [x] Preferences: `prefer A over B`, faithful ABA+ attack reversal (ADR 0015 amendment)
 - [x] Defender role in a messy real-argument test (X17, r/changemyview). Refuted on specificity: objections are relevant but not the persuasive ones. The defender answered exactly the persuasive points (4/4, exploratory)
 - [x] Scheme library v2 (`x18/schemes.md`): S8 probabilistic evidence, questions derived from sourced principles; X18 statistical items 3/4
