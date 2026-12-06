@@ -1,0 +1,8 @@
+kind exchange
+individual federal of exchange: a Federal Exchange
+property qualified of exchange: has qualified individuals
+sentence natural: the phrase the State that established the Exchange has its most natural meaning
+sentence ambiguous: the phrase an Exchange established by the State is ambiguous
+premise Natural: natural ==> ~ qualified federal
+premise Contemplates: ! x : exchange. qualified x
+question Conclusion: ambiguous

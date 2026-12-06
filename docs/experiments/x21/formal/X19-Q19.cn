@@ -1,0 +1,12 @@
+sentence touted: the Obama administration touted 2014, 2015 and 2016 as the hottest years on record
+sentence noaa: in 2016 NOAA said the Earth warmed by 0.04 degrees Celsius
+sentence british: in 2016 the British Government pegged the warming at 0.01 degrees Celsius
+sentence margin: the margin of error is 0.1 degree
+sentence within: the increases are well within the margin of error
+sentence meaningless: the increases are statistically meaningless
+premise Touted: touted
+premise NOAA: noaa
+premise British: british
+premise Margin: margin
+premise Within: within
+question Conclusion: meaningless

@@ -1,0 +1,7 @@
+sentence innocent: there is no logical impossibility in a man's freely choosing the good on one occasion
+sentence everyoccasion: there is no logical impossibility in a man's freely choosing the good on every occasion
+sentence open: there was open to God the possibility of making beings who would act freely but always go right
+sentence better: making beings who would act freely but always go right is obviously better than making innocent automata or beings who sometimes go wrong
+premise One: innocent
+premise Implication: innocent ==> everyoccasion
+question Conclusion: open

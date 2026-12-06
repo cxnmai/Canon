@@ -1,0 +1,10 @@
+sentence fall18: crime began to fall roughly eighteen years after abortion legalization
+sentence early: the five states that allowed abortion in 1970 experienced crime declines earlier than the rest of the nation
+sentence high: states with high abortion rates in the 1970s and 1980s experienced greater crime reductions in the 1990s
+sentence arrests: in high abortion states only arrests of those born after abortion legalization fall relative to low abortion states
+sentence contributed: legalized abortion has contributed significantly to recent crime reductions
+premise Fall18: fall18
+premise Early: early
+premise High: high
+premise Arrests: arrests
+question Conclusion: contributed

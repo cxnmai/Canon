@@ -1,0 +1,8 @@
+sentence majority: the great majority of subjects rank the conjunctions A&J and T&F as more probable than their less representative constituents J and T
+sentence indirect: in the indirect tests one group of subjects evaluates the probability of the conjunction and another group evaluates the probability of its constituents
+sentence tests: the indirect procedure tests whether probability judgments conform to the conjunction rule
+sentence conform: the probability judgments of the subjects conform to the conjunction rule
+premise Majority: majority
+premise Indirect: indirect
+premise Tests: tests
+question Conclusion: ~ conform

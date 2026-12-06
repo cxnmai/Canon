@@ -637,3 +637,16 @@ Template:
   - Testing the pattern table found that `S exactly when S` was reserved but never parsed, although the verbalizer prints it. Added to the English parser (left operand a unit, right operand a conjunction), and the known-gap test moved into the round-trip list with compound cases.
   - ADR 0014 amended; README and tutorial link the reference.
 - **Evidence:** every listed English pattern parsed in a scratch file; `check-spec.sh` checks 5 examples; English tests pass; `bash scripts/ci.sh` passes.
+
+## 2026-12-05: X21 (auto-readings precision) and goal-antecedent quantifiers
+- **Who:** omp agent (claude-opus-5-5); the translator was a separate agent.
+- **Did:**
+  - Registered and ran X21. A fresh agent made deductive translations of the 40 X19/X20 excerpts.
+  - Wrote a harness with decoy readings to check judge validity; it was not needed in the end.
+  - `Logic::prove` gains `prove_intro`, for goals with a quantifier in an implication's antecedent.
+- **Evidence:**
+  - AUTO-READINGS fired on 0/40 files, so P1 is underpowered by the registered rule. As in X12 (0/30), the generators stay silent on ordinary arguments.
+  - X20-Q14 went from undecided to proved, resting on exactly Binney. New logic test `quantifier_in_goal_antecedent`: 10/10 prover tests pass, including X3's registered valid and invalid sets.
+  - No stored verdict changed across X15–X20.
+  - `bash scripts/ci.sh` passes.
+- **Next:** translation fidelity, the remaining ROADMAP item 2.

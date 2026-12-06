@@ -1,0 +1,12 @@
+sentence data: the cross-sectional time-series data for U.S. counties from 1977 to 1992 show that states with right-to-carry concealed gun provisions have fewer violent crimes
+sentence accidental: allowing citizens to carry concealed weapons does not increase accidental deaths
+sentence murders: approximately 1,500 murders would have been avoided yearly if states without right-to-carry provisions had adopted them in 1992
+sentence substitution: criminals substitute into property crimes involving stealth
+sentence arrests: higher arrest and conviction rates reduce crime
+sentence deters: allowing citizens to carry concealed weapons deters violent crimes
+premise Data: data
+premise Accidental: accidental
+premise Murders: murders
+premise Substitution: substitution
+premise Arrests: arrests
+question Conclusion: deters

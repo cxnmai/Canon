@@ -1,0 +1,8 @@
+sentence sixelements: life is mostly composed of carbon, hydrogen, nitrogen, oxygen, sulfur and phosphorus
+sentence possible: it is theoretically possible that some other elements could serve the same functions
+sentence data: our data show evidence for arsenate in macromolecules that normally contain phosphate
+sentence substitutes: strain GFAJ-1 substitutes arsenic for phosphorus to sustain its growth
+premise SixElements: sixelements
+premise Possible: possible
+premise Data: data
+question Conclusion: substitutes

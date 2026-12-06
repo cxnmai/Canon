@@ -499,3 +499,44 @@ fn many_atoms_with_a_small_relevant_core_are_proved() {
     assert_eq!(hyps, want);
     assert!(l.prove(&premises, &p("(m0 : bool)")).unwrap().is_none());
 }
+
+/// X21 (Wong Kim Ark): a quantifier below an implication in the goal. The
+/// introduction step strips `! y`, assumes the antecedent's conjuncts (the
+/// existential one is then opened like any premise), proves the consequent,
+/// and discharges and generalizes in the kernel.
+#[test]
+fn quantifier_in_goal_antecedent() {
+    let l = Logic::new_classical().unwrap();
+    let p = |s: &str| l.parse(s).unwrap();
+    let binney = p(
+        "! x : 'a. ! y : 'a. (par : 'a -> 'a -> bool) x y /\\ (alien : 'a -> bool) x /\\ (born : 'a -> bool) y ==> (cit : 'a -> bool) y",
+    );
+    let idle = p("! x : 'a. (alien : 'a -> bool) x ==> (subj : 'a -> bool) x");
+    let goal = p(
+        "! y : 'a. (? x : 'a. (par : 'a -> 'a -> bool) x y /\\ (alien : 'a -> bool) x) /\\ (born : 'a -> bool) y ==> (cit : 'a -> bool) y",
+    );
+    let th = l
+        .prove(&[binney.clone(), idle.clone()], &goal)
+        .unwrap()
+        .expect("proved");
+    assert_eq!(th.concl(), &goal);
+    assert_eq!(
+        th.hyps(),
+        &[binney.clone()][..],
+        "exactly the needed premise"
+    );
+    // A universal in the antecedent.
+    let all = p(
+        "(! x : 'a. (alien : 'a -> bool) x) /\\ (par : 'a -> 'a -> bool) (k : 'a) (j : 'a) /\\ (born : 'a -> bool) (j : 'a) ==> (cit : 'a -> bool) (j : 'a)",
+    );
+    let th = l
+        .prove(std::slice::from_ref(&binney), &all)
+        .unwrap()
+        .expect("proved");
+    assert_eq!(th.concl(), &all);
+    // Must not prove what does not follow: Binney needs the parent to be an alien.
+    let weak = p(
+        "! y : 'a. (? x : 'a. (par : 'a -> 'a -> bool) x y) /\\ (born : 'a -> bool) y ==> (cit : 'a -> bool) y",
+    );
+    assert!(l.prove(&[binney, idle], &weak).unwrap().is_none());
+}

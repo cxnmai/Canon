@@ -1,0 +1,10 @@
+sentence stimuli: fiscal stimuli based upon tax cuts are more likely to increase growth than those based upon spending increases
+sentence deficits: fiscal adjustments based upon spending cuts and no tax increases are more likely to reduce deficits and debt over GDP ratios than those based upon tax increases
+sentence recessions: adjustments on the spending side rather than on the tax side are less likely to create recessions
+sentence regression: simple regression analysis confirms these results
+sentence spendingbetter: fiscal adjustments should be made on the spending side rather than the tax side
+premise Stimuli: stimuli
+premise Deficits: deficits
+premise Recessions: recessions
+premise Regression: regression
+question Conclusion: spendingbetter

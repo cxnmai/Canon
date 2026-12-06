@@ -1,0 +1,10 @@
+kind activity
+property economic of activity: is economic
+property pdc of activity: is the production, distribution or consumption of commodities
+property csa of activity: is regulated by the CSA
+property market of activity: concerns commodities for which there is an established and lucrative interstate market
+sentence rational: prohibiting the intrastate possession or manufacture of an article of commerce is a rational means of regulating commerce in that product
+premise Definition: ! x : activity. economic x = pdc x
+premise Regulates: ! x : activity. csa x ==> pdc x /\ market x
+premise Rational: rational
+question Conclusion: ! x : activity. csa x ==> economic x

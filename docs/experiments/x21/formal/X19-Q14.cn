@@ -1,0 +1,14 @@
+kind thing
+individual me of thing: I
+individual body of thing: my body
+relation apart of thing: can be vividly and clearly thought of apart from
+relation separable of thing: can be separated by God from
+relation distinct of thing: is distinct from
+property thinking of thing: is a thinking thing
+property extended of thing: is extended
+premise Created: ! x : thing. ! y : thing. apart x y ==> separable x y
+premise Distinct: ! x : thing. ! y : thing. separable x y ==> distinct x y
+premise MyIdea: thinking me /\ ~ extended me
+premise BodyIdea: extended body /\ ~ thinking body
+premise Apart: apart me body
+question Conclusion: distinct me body

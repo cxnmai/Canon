@@ -1,0 +1,10 @@
+sentence referenda: three of the four 2016 state gun-law referendums passed
+sentence senate: the winners of the New Hampshire, Pennsylvania and Nevada Senate races all won with the support of the anti-gun-violence movement
+sentence even: the gun lobby loses as many races as it wins
+sentence powerful: the gun lobby is politically powerful
+sentence unsustainable: the position of Republicans who call for gun-safety laws is politically unsustainable
+premise Referenda: referenda
+premise Senate: senate
+premise Powerful: powerful
+premise Even: even
+question Conclusion: ~ unsustainable

@@ -1,0 +1,12 @@
+kind thing
+individual darwin of thing: Darwin's Theory
+property theory of thing: is a theory
+property tested of thing: continues to be tested as new evidence is discovered
+property fact of thing: is a fact
+property welltested of thing: is a well-tested explanation that unifies a broad range of observations
+sentence gaps: gaps in the Theory exist for which there is no evidence
+premise IsTheory: theory darwin
+premise Tested: theory darwin ==> tested darwin
+premise Gaps: gaps
+premise Definition: ! x : thing. theory x = welltested x
+question Conclusion: ~ fact darwin

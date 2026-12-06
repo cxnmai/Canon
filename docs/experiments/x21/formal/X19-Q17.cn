@@ -1,0 +1,12 @@
+sentence impossible: it is almost impossible for insurance companies to compete in different states
+sentence popular: crossing state lines is in a popular bill
+sentence cross: we are going to cross state lines
+sentence bidding: insurance companies will be bidding
+sentence competition: there will be tremendous competition
+sentence down: your premiums will be down 60 and 70 percent
+premise Impossible: impossible
+premise Popular: popular
+premise Cross: cross
+premise Bidding: cross ==> bidding
+premise Competition: bidding ==> competition
+question Conclusion: down

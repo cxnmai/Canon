@@ -1,0 +1,14 @@
+kind entity
+property corporation of entity: is a corporation
+property person of entity: is a person under FOIA
+property human of entity: is a human being
+property privacy of entity: has personal privacy
+sentence adjectival: personal is the adjectival form of person
+sentence used: Congress used the phrase personal privacy in Exemption 7(C)
+sentence refers: personal refers back to the defined term person
+premise Defined: ! x : entity. corporation x ==> person x
+premise Humans: ! x : entity. human x ==> privacy x
+premise Adjectival: adjectival
+premise Used: used
+premise Odd: adjectival /\ used ==> refers
+question Conclusion: ! x : entity. corporation x ==> privacy x

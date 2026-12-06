@@ -13,8 +13,12 @@
 //!   for the final, minimized problem, so the theorem's hypotheses are exactly
 //!   the premises it needs.
 //!
-//! Not covered (yet): equality reasoning (substituting equals), existential
-//! premises, quantifiers below connectives, higher-order instantiation.
+//! - A goal `! xs. A1 /\ .. /\ An ==> C` with a quantified `Ai` is proved by
+//!   introduction: assume the conjuncts, prove `C`, discharge, generalize (X21).
+//!
+//! Not covered (yet): quantifiers below other connectives (e.g. a universal
+//! inside a disjunctive premise), higher-order instantiation. Equality is
+//! handled by ground substitution lemmas, existential premises by `choose`.
 
 use crate::{Logic, LogicError, R, shape};
 use canon_kernel::{Term, Thm, Type, View};
@@ -251,7 +255,7 @@ impl Logic {
             return Ok(Some(th));
         }
         let Some((a, b)) = self.dest_conj(goal) else {
-            return Ok(None);
+            return self.prove_intro(premises, goal);
         };
         let (Some(ta), Some(tb)) = (self.prove(premises, &a)?, self.prove(premises, &b)?) else {
             return Ok(None);
@@ -271,6 +275,87 @@ impl Logic {
             }
         }
         Ok(Some(th))
+    }
+
+    /// A goal `! xs. A1 /\ .. /\ An ==> C` with a quantified `Ai` (a
+    /// quantifier below a connective, which the direct search does not
+    /// open; X21): strip the universals with fresh variables, assume the
+    /// conjuncts as premises (leading existentials are then opened as for
+    /// any premise), prove `C`, derive each used conjunct from `A`,
+    /// discharge `A` and generalize. Every step is a kernel rule.
+    fn prove_intro(&self, premises: &[Term], goal: &Term) -> R<Option<Thm>> {
+        let mut avoid: Vec<Term> = premises.to_vec();
+        avoid.push(goal.clone());
+        let mut vars = Vec::new();
+        let mut g = goal.clone();
+        loop {
+            let refs: Vec<&Term> = avoid.iter().collect();
+            let Some((v, body)) = self.open_forall(&g, &refs)? else {
+                break;
+            };
+            vars.push(v);
+            g = body;
+            avoid.push(g.clone());
+        }
+        let Some((a, c)) = Self::dest_imp(&g).map(|(a, c)| (a.clone(), c.clone())) else {
+            return Ok(None);
+        };
+        let mut parts = Vec::new();
+        self.conjuncts(&a, &mut parts);
+        if !parts
+            .iter()
+            .any(|p| self.forall_type(p).is_some() || self.dest_exists(p).is_some())
+        {
+            return Ok(None);
+        }
+        let mut extended = premises.to_vec();
+        for p in &parts {
+            if !extended.contains(p) {
+                extended.push(p.clone());
+            }
+        }
+        let Some(mut th) = self.prove(&extended, &c)? else {
+            return Ok(None);
+        };
+        let ha = self.thy.assume(&a)?;
+        for p in &parts {
+            if th.hyps().contains(p) {
+                let dp = self
+                    .conjunct_of(&ha, p)?
+                    .ok_or(LogicError::Shape("prove_intro: conjunct not found"))?;
+                th = self.prove_hyp(&dp, &th)?;
+            }
+        }
+        let mut th = self.disch(&a, &th)?;
+        for v in vars.iter().rev() {
+            th = self.generalize(v, &th)?;
+        }
+        Ok(Some(th))
+    }
+
+    /// The conjuncts of a right- or left-nested conjunction.
+    fn conjuncts(&self, t: &Term, out: &mut Vec<Term>) {
+        match self.dest_conj(t) {
+            Some((a, b)) => {
+                self.conjuncts(&a, out);
+                self.conjuncts(&b, out);
+            }
+            None => out.push(t.clone()),
+        }
+    }
+
+    /// From `Γ ⊢ A` (a conjunction), `Γ ⊢ p` for a conjunct `p` of `A`.
+    fn conjunct_of(&self, th: &Thm, p: &Term) -> R<Option<Thm>> {
+        if th.concl() == p {
+            return Ok(Some(th.clone()));
+        }
+        if self.dest_conj(th.concl()).is_none() {
+            return Ok(None);
+        }
+        if let Some(x) = self.conjunct_of(&self.conjunct1(th)?, p)? {
+            return Ok(Some(x));
+        }
+        self.conjunct_of(&self.conjunct2(th)?, p)
     }
 
     /// `(a, b)` for `a /\ b`.

@@ -1,0 +1,19 @@
+kind act
+individual involvement of act: the State's involvement in the school prayers
+property coerces of act: coerces anyone to support or participate in religion
+property establishes of act: establishes a state religion or religious faith, or tends to do so
+property violates of act: violates the Constitution's central principles
+sentence decided: the principal decided that an invocation and a benediction should be given
+sentence chose: the principal chose the religious participant
+sentence directed: the principal directed and controlled the content of the prayer
+sentence attributable: the choices are attributable to the State
+sentence obliged: students are for all practical purposes obliged to attend the ceremony
+sentence pressure: subtle coercive pressures exist in the school setting
+premise Guarantee: ! x : act. coerces x \/ establishes x ==> violates x
+premise Decided: decided
+premise Chose: chose
+premise Directed: directed
+premise Attributable: decided /\ chose ==> attributable
+premise Obliged: obliged
+premise Pressure: pressure
+question Conclusion: violates involvement

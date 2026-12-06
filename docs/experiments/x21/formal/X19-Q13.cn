@@ -1,0 +1,16 @@
+sentence hostility: Korematsu was excluded because of hostility to him or his race
+sentence war: we are at war with the Japanese Empire
+sentence feared: the military authorities feared an invasion of our West Coast
+sentence urgency: the military authorities decided that the military urgency demanded that all citizens of Japanese ancestry be segregated from the West Coast temporarily
+sentence congress: Congress determined that the military leaders should have the power to do just this
+sentence disloyalty: there was evidence of disloyalty on the part of some
+sentence short: the need for action was great and time was short
+sentence unjustified: the exclusion actions were unjustified at that time
+premise Hostility: ~ hostility
+premise War: war
+premise Feared: feared
+premise Urgency: urgency
+premise Congress: congress
+premise Disloyalty: disloyalty
+premise Short: short
+question Conclusion: ~ unjustified

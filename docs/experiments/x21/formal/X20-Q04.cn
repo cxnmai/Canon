@@ -1,0 +1,6 @@
+sentence trump: the last guy had a monthly average loss of 57,000 jobs
+sentence biden: Biden's presidency had a monthly average growth of 409,000 jobs
+sentence worst: the last guy had the worst jobs record since the Great Depression
+premise Trump: trump
+premise Biden: biden
+question Conclusion: worst

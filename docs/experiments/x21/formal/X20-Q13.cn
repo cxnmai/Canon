@@ -1,0 +1,6 @@
+sentence lessdisfavor: at common law, at the time of the adoption of our Constitution, and throughout the major portion of the 19th century, abortion was viewed with less disfavor than under most American statutes currently in effect
+sentence broader: a woman enjoyed a substantially broader right to terminate a pregnancy than she does in most States today
+sentence early: at least with respect to the early stage of pregnancy the opportunity to make this choice was present in this country well into the 19th century
+premise LessDisfavor: lessdisfavor
+premise Early: early
+question Conclusion: broader

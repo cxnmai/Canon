@@ -1,0 +1,12 @@
+kind occupation
+individual baker of occupation: the trade of a baker
+property unhealthy of occupation: is regarded as an unhealthy trade
+property perfect of occupation: is absolutely and perfectly healthy
+property controllable of occupation: may come under the power of the legislature to control the hours of working
+relation healthier of occupation: is more healthy than
+sentence beyond: the limit of the police power has been reached and passed in this case
+sentence conferred: the mere fact that an occupation is not absolutely and perfectly healthy confers on the legislature the right to control its hours
+premise Baker: ~ unhealthy baker
+premise Some: ? x : occupation. ? y : occupation. healthier x y
+premise Reductio: conferred ==> (! x : occupation. controllable x)
+question Conclusion: beyond

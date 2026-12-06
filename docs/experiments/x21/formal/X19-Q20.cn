@@ -1,0 +1,12 @@
+kind being
+individual fetus of being: the fetus
+property humanparents of being: is conceived by human parents
+property humancode of being: has a human genetic code
+property conceived of being: is conceived
+property receivescode of being: receives the genetic code at conception
+property human of being: is human
+premise Criterion: ! x : being. humanparents x ==> human x
+premise Code: ! x : being. humancode x ==> human x
+premise Conception: ! x : being. conceived x ==> receivescode x
+premise Fetus: conceived fetus
+question Conclusion: human fetus

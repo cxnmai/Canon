@@ -1,0 +1,10 @@
+kind person
+property slaveclass of person: belongs to the class of persons imported as slaves or their descendants
+property people of person: is acknowledged as a part of the people
+property included of person: is included under the word citizens in the Constitution
+property member of person: is a constituent member of the sovereignty
+property claims of person: can claim the rights and privileges of citizens of the United States
+premise People: ! x : person. slaveclass x ==> ~ people x
+premise Included: ! x : person. slaveclass x ==> ~ included x
+premise Member: ! x : person. slaveclass x ==> ~ member x
+question Conclusion: ! x : person. slaveclass x ==> ~ claims x

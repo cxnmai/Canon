@@ -32,7 +32,8 @@ Next, in order:
    - structure-preservation checks (X8/A4);
    - a fresh test of X10's precision;
    - a test with translators from another model family.
-3. **Automation** only when a real file needs it. On 2026-12-05, 0 of 287 stored files gave an undecided deductive verdict, and 1 defeasible search was truncated (X17 C03).
+3. **Automation** only when a real file needs it. On 2026-12-05, 0 of 287 stored files gave an undecided deductive verdict, and 1 defeasible search was truncated (X17 C03). X21's fresh files produced one (a quantifier in a goal's antecedent), now handled.
+   - X21: automatic readings fired on 0/40 fresh arguments, so their precision is unmeasurable on ordinary text. No further work on reading generators.
 4. **Modal/deontic library (M4)** as `def` files; corpus entries C3 (Gödel) and C4 (Chisholm).
 
 **Corpus track (C)** regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
@@ -115,7 +116,7 @@ Original results that go beyond the surveys. Every claim is labelled `proof`, `l
 - [ ] `ETA_AX`, `SELECT_AX` (with the `@` constant) and `INFINITY_AX`, each added only when a proof first needs it (ADR 0012)
 - [x] Untrusted automation that produces kernel proofs: `Logic::taut` (classical tautologies over atoms), `Logic::prove_intuitionistic` (G4ip), and `Logic::prove` (ground instantiation, native minimization, one kernel proof); experiments X3 and X4
 - [x] Automation: existential premises (`choose`), equality (ground substitution and symmetry lemmas, iterated, minimized), universals inside conjunctive premises
-- [ ] Automation: quantifiers below implications and disjunctions (a tableau, per research 09)
+- [ ] Automation: quantifiers below implications and disjunctions (a tableau, per research 09). Done for a goal's antecedent (`prove_intro`, X21); open for quantifiers inside disjunctive or nested premises
 - [x] Readings in `canon check`: `premise L [R]`, goals checked under every reading, `question` goals, INTERPRETATION-SENSITIVE when verdicts differ (`examples/corpus/c1-fatalism-readings.cn`)
 - [x] Finite enumerated types (`Logic::new_enum`): defined through `new_basic_type_definition` (no postulate); exhaustiveness `cases`, distinctness `distinct`, quantifiers and `=` over them in `eval`
 - [ ] Definitional packages: records (needed for `Maxim`); naturals only if needed

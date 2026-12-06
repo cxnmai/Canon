@@ -1,0 +1,10 @@
+sentence machines: we and all other animals are machines created by our genes
+sentence survived: our genes have survived, in some cases for millions of years, in a highly competitive world
+sentence gangsters: successful Chicago gangsters are ruthlessly selfish
+sentence expect: the fact that our genes have survived in a highly competitive world entitles us to expect certain qualities in our genes
+sentence ruthless: a predominant quality to be expected in a successful gene is ruthless selfishness
+premise Machines: machines
+premise Survived: survived
+premise Gangsters: gangsters
+premise Expect: survived ==> expect
+question Conclusion: ruthless

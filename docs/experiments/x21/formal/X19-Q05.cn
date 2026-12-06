@@ -1,0 +1,9 @@
+kind thing
+property capital of thing: is capital
+property wealth of thing: is wealth
+sentence rg: the average annual rate of return on capital exceeds the rate of growth of the economy
+sentence grows: wealth accumulated in the past grows more rapidly than output and wages
+premise Synonyms: ! x : thing. capital x = wealth x
+premise Inequality: rg
+premise Implies: rg ==> grows
+question Conclusion: grows

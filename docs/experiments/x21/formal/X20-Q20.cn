@@ -1,0 +1,9 @@
+kind substance
+individual bondcrime of substance: the chemicals Bond used
+individual detergent of substance: the detergent under the kitchen sink
+property ordinary of substance: would ordinarily be described as a chemical weapon
+property covered of substance: is covered by section 229
+premise Limit: ! x : substance. covered x ==> ordinary x
+premise Bond: ~ ordinary bondcrime
+premise Detergent: ~ ordinary detergent
+question Conclusion: ~ covered bondcrime

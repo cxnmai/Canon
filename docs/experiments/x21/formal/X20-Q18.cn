@@ -1,0 +1,10 @@
+sentence highmort: in places where Europeans faced high mortality rates they could not settle and were more likely to set up extractive institutions
+sentence persisted: these institutions persisted to the present
+sentence instrument: European mortality rates are an instrument for current institutions
+sentence estimate: we estimate large effects of institutions on income per capita
+sentence effect: institutions have a large effect on income per capita
+premise HighMort: highmort
+premise Persisted: persisted
+premise Instrument: instrument
+premise Estimate: estimate
+question Conclusion: effect

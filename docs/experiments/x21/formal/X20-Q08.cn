@@ -1,0 +1,10 @@
+sentence old: the question why is there something rather than nothing has been around since people have been around
+sentence plausible: we can plausibly argue that a universe full of stuff came from nothing
+sentence unstable: nothing, namely empty space, is unstable
+sentence properties: nothing is almost everything and has properties
+sentence science: science is beginning to address the question why is there something rather than nothing
+premise Old: old
+premise Plausible: plausible
+premise Unstable: unstable
+premise Properties: properties
+question Conclusion: science

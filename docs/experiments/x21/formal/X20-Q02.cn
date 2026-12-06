@@ -1,0 +1,6 @@
+sentence cuts: the president cut $716 billion from Medicare
+sentence romney: Romney becomes president
+sentence ryan: Paul Ryan becomes vice president
+sentence restored: the cuts are restored
+premise Cuts: cuts
+question Conclusion: romney /\ ryan ==> restored

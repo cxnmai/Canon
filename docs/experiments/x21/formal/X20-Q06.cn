@@ -1,0 +1,6 @@
+sentence lowest: Black unemployment has just been reported to be at the lowest rate ever recorded
+sentence policies: my policies are in effect
+sentence because: Black unemployment is at the lowest rate ever recorded because of my policies
+premise Lowest: lowest
+premise Policies: policies
+question Conclusion: because

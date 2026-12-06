@@ -1,0 +1,13 @@
+kind thing
+property rep of thing: is a representative
+property winner of thing: has prevailed in a popular election
+property candidate of thing: is seeking an office
+property exec of thing: is an elected executive officer
+property judge of thing: is an elected judge
+sentence covermore: Congress intended the amendment to cover more than legislative elections
+premise Covermore: covermore
+premise Winners: ! x : thing. rep x = winner x
+premise Candidates: ! x : thing. candidate x ==> ~ winner x
+premise Exec: ! x : thing. exec x ==> rep x
+premise Same: (! x : thing. exec x ==> rep x) ==> (! x : thing. judge x ==> rep x)
+question Conclusion: ! x : thing. judge x ==> rep x

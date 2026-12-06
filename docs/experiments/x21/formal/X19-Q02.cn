@@ -1,0 +1,12 @@
+sentence anytaxpenalty: there is an immediate reason to think that a statute applying to any tax applies to a penalty
+sentence labelpenalty: Congress labeled this exaction a penalty rather than a tax
+sentence othertaxes: the Affordable Care Act describes many other exactions it creates as taxes
+sentence significant: Congress's decision to label this exaction a penalty is significant
+sentence aia: the Anti-Injunction Act applies to this payment
+sentence labeldetermines: the penalty label determines whether the payment may be viewed as an exercise of Congress's taxing power
+premise NoReason: ~ anytaxpenalty
+premise Label: labelpenalty
+premise Others: othertaxes
+premise Significant: labelpenalty /\ othertaxes ==> significant
+premise Fatal: labelpenalty ==> ~ aia
+question Conclusion: ~ labeldetermines

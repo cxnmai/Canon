@@ -1,0 +1,10 @@
+sentence nowant: no one that I know of wants to sunset Medicare or Social Security
+sentence silent: we do not even talk about it
+sentence medicare: Medicare goes bankrupt in four years
+sentence socsec: Social Security goes bankrupt in 12 years
+sentence ought: we ought to figure out how we preserve those programs
+premise NoWant: nowant
+premise Silent: silent
+premise Medicare: medicare
+premise SocSec: socsec
+question Conclusion: ought

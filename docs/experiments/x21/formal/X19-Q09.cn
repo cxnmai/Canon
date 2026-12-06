@@ -1,0 +1,10 @@
+sentence eroded: the narrow view of public use as use by the public steadily eroded over time
+sentence embraced: when this Court began applying the Fifth Amendment to the States it embraced the broader and more natural interpretation of public use as public purpose
+sentence broad: without exception our cases have defined public purpose broadly
+sentence deference: there is a longstanding policy of deference to legislative judgments in this field
+sentence turns: the disposition of this case turns on whether the City's development plan serves a public purpose
+premise Eroded: eroded
+premise Embraced: embraced
+premise Broad: broad
+premise Deference: deference
+question Conclusion: turns

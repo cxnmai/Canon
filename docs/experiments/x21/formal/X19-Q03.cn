@@ -1,0 +1,14 @@
+kind behavior
+property penfield of behavior: is a behavior in the Penfield cases
+property normalb of behavior: is normal human conscious behavior
+property conscious of behavior: involves consciousness
+property goaldirected of behavior: is apparently goal-directed
+property routine of behavior: is habitual, routine and memorized
+property flexible of behavior: has flexibility and creativity
+sentence advantage: consciousness confers an evolutionary advantage
+premise Penfield1: ! x : behavior. penfield x ==> goaldirected x /\ ~ conscious x
+premise Penfield2: ! x : behavior. penfield x ==> routine x
+premise Penfield3: ! x : behavior. penfield x ==> ~ flexible x
+premise Normal: ! x : behavior. normalb x ==> conscious x /\ flexible x
+premise Adds: ! x : behavior. conscious x ==> flexible x
+question Conclusion: advantage

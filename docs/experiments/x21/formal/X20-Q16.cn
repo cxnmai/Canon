@@ -1,0 +1,8 @@
+sentence measured: OPERA measured the velocity of neutrinos from the CERN CNGS beam over a baseline of about 730 km
+sentence accuracy: the measurement reached comparable systematic and statistical accuracies
+sentence early: an early arrival time of CNGS muon neutrinos of 60.7 ns with respect to the speed of light in vacuum was measured
+sentence faster: the muon neutrino velocity exceeds the speed of light in vacuum
+premise Measured: measured
+premise Accuracy: accuracy
+premise Early: early
+question Conclusion: faster

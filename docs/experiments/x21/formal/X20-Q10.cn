@@ -1,0 +1,8 @@
+sentence ninety: ninety-three million people are not working
+sentence adding: if you start adding it up, our real unemployment rate is 42%
+sentence want: we have a lot of people who want to work
+sentence real: our real unemployment rate is 42%
+premise Ninety: ninety
+premise Adding: ninety ==> real
+premise Want: want
+question Conclusion: real

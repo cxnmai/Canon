@@ -1,0 +1,15 @@
+sentence reasondecides: reason can decide whether God is
+sentence goddoes: God is
+sentence gainall: if you wager that God is and God is, you gain all
+sentence losenothing: if you wager that God is and God is not, you lose nothing
+sentence infinite: there is an infinity of an infinitely happy life to gain
+sentence finite: what you stake is finite
+sentence chances: there is a chance of gain against a finite number of chances of loss
+sentence wager: you should wager that God is
+premise Reason: ~ reasondecides
+premise Gain: gainall
+premise Lose: losenothing
+premise Infinite: infinite
+premise Finite: finite
+premise Chances: chances
+question Conclusion: wager

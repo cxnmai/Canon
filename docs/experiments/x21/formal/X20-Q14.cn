@@ -1,0 +1,14 @@
+kind person
+property bornus of person: is born in the United States
+property subject of person: is subject to the jurisdiction of the United States
+property citizen of person: is a citizen of the United States
+property alien of person: is a domiciled citizen or subject of another country
+property hostile of person: is a child born of alien enemies in hostile occupation
+property diplomat of person: is a child of diplomatic representatives of a foreign state
+property tribe of person: is a child of a member of the Indian tribes
+relation parentof of person: is a parent of
+premise Amendment: ! x : person. bornus x /\ subject x ==> citizen x
+premise Exclusion: ! x : person. bornus x /\ ~ subject x ==> hostile x \/ diplomat x \/ tribe x
+premise Allegiance: ! x : person. alien x ==> subject x
+premise Binney: ! x : person. ! y : person. parentof x y /\ alien x /\ bornus y ==> citizen y
+question Conclusion: ! y : person. (? x : person. parentof x y /\ alien x) /\ bornus y ==> citizen y

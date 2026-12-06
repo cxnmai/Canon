@@ -1,0 +1,10 @@
+kind individual
+property flourishing of individual: is in flourishing mental health
+property high of individual: has a ratio of positive to negative affect at or above 2.9
+sentence meanabove: the mean ratio of positive to negative affect was above 2.9 for individuals classified as flourishing
+sentence meanbelow: the mean ratio of positive to negative affect was below 2.9 for individuals not classified as flourishing
+sentence sample: participants (N=188) provided daily reports of experienced positive and negative emotions over 28 days
+premise MeanAbove: meanabove
+premise MeanBelow: meanbelow
+premise Sample: sample
+question Conclusion: ! x : individual. flourishing x = high x

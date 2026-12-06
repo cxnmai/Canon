@@ -1,0 +1,13 @@
+sentence geometric: unchecked population increases in a geometrical ratio
+sentence arithmetic: subsistence increases only in an arithmetical ratio
+sentence unequal: the power of population is indefinitely greater than the power in the earth to produce subsistence
+sentence food: food is necessary to the life of man
+sentence equal: the effects of these two unequal powers must be kept equal
+sentence check: there is a strong and constantly operating check on population from the difficulty of subsistence
+premise Geometric: geometric
+premise Arithmetic: arithmetic
+premise Unequal: geometric /\ arithmetic ==> unequal
+premise Food: food
+premise Equal: unequal /\ food ==> equal
+premise Implies: equal ==> check
+question Conclusion: check
