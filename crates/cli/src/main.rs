@@ -45,6 +45,8 @@
 //! Deductive goals (`claim`, `refute`, `question`) ignore rules, exceptions and
 //! objections.
 //!
+//! After `kind person`, core notation may write `person` for the type
+//! `'person` (`! x : person. ...`, `var x : person`).
 //! Predicates are free variables too: `var employee may_enter : 'person -> bool`.
 //! `gloss employee: is an employee` says how to read a symbol in English
 //! (ADR 0014): a verb phrase for a predicate or relation, a name for an
@@ -64,7 +66,7 @@ use canon_english::{EnglishError, Lexicon, parse_sentence};
 use canon_kernel::{Term, Type};
 use canon_logic::Logic;
 use canon_logic::english::{Glosses, english};
-use canon_syntax::parse_type;
+use canon_syntax::parse_type_with;
 use std::process::ExitCode;
 
 /// Bridge suggestions shown for a claim that does not follow.
@@ -1124,7 +1126,8 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
         };
         match stmt {
             Stmt::Var(names, ty) => {
-                let ty = parse_type(&ty, &l.thy).map_err(|e| format!("line {n}: {e}"))?;
+                let ty =
+                    parse_type_with(&ty, &l.thy, &l.nota).map_err(|e| format!("line {n}: {e}"))?;
                 for name in names {
                     if frees.iter().any(|(f, _)| *f == name) {
                         return Err(format!("line {n}: `{name}` is already declared"));
@@ -1136,6 +1139,8 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 if !kinds.insert(k.clone()) {
                     return Err(format!("line {n}: kind `{k}` is already declared"));
                 }
+                // In core notation, `person` then means the type `'person`.
+                l.nota.types.push((k.clone(), Type::var(&k)));
             }
             Stmt::Word {
                 name,
@@ -1153,7 +1158,8 @@ fn check_with(src: &str, out: &mut String, questions: bool, full: bool) -> Resul
                 if frees.iter().any(|(f, _)| *f == name) {
                     return Err(format!("line {n}: `{name}` is already declared"));
                 }
-                let ty = parse_type(&ty, &l.thy).map_err(|e| format!("line {n}: {e}"))?;
+                let ty =
+                    parse_type_with(&ty, &l.thy, &l.nota).map_err(|e| format!("line {n}: {e}"))?;
                 frees.push((name.clone(), ty));
                 glosses.0.insert(name, gloss);
             }
@@ -2386,6 +2392,20 @@ mod tests {
             let err = check(&format!("{base}{bad}"), &mut String::new()).unwrap_err();
             assert!(err.contains(msg), "{bad}: {err}");
         }
+    }
+
+    /// X20: after `kind person`, core notation may write `person` for
+    /// `'person`, in quantifiers and in `var` declarations.
+    #[test]
+    fn kind_names_in_core_notation() {
+        let src = "kind person\nvar bob : person\nproperty citizen of person: is a citizen\n\
+                   property voter of person: votes\n\
+                   premise All: ! x : person. citizen x ==> voter x\npremise Bob: citizen bob\n\
+                   claim BobVotes: voter bob\n";
+        let mut out = String::new();
+        assert!(check(src, &mut out).unwrap(), "{out}");
+        let err = check("var bob : person\n", &mut String::new()).unwrap_err();
+        assert!(err.contains("unknown type operator person"), "{err}");
     }
 
     #[test]

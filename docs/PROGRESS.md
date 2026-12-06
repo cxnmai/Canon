@@ -618,3 +618,13 @@ Template:
   - Deviations: B used memory on control Q16 (judged `no`). The judge re-read every packet in full before scoring, with no change.
 - **Conclusion:** across X19 and X20, catches of a shifting word come from S9's definition questions, not from the pivot list or the equivocation form. Equivocation work is closed (ROADMAP).
 - **Next:** pick the next ROADMAP priority.
+
+## 2026-12-05: Kind names as types in core notation; ROADMAP focus refreshed
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:**
+  - `canon-syntax` `Notation` gains type abbreviations (`types`, used by the term and type parsers; a real type operator of the same name wins), plus `parse_type_with`. After `kind person`, the CLI lets core notation write `! x : person.` and `var bob : person`.
+  - ROADMAP "Current focus" rewritten to match what exists. Next: a language reference with CI-run examples.
+- **Evidence:**
+  - Six of X20's twenty translations had failed their first parse on exactly this.
+  - New tests: syntax `type_abbreviations` and CLI `kind_names_in_core_notation`. Syntax 17/17 and CLI 15/15 pass.
+  - Measured: 0/287 stored files give an undecided deductive verdict, so automation is not the bottleneck.

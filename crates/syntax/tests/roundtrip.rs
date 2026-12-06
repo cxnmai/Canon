@@ -197,3 +197,26 @@ fn several_names_abbreviate_nested_binders() {
     // Inner names shadow outer ones in order: in `\x x : bool. x` the body is the inner x.
     assert_eq!(p("\\x x : bool. x"), p("\\y : bool. \\x : bool. x"));
 }
+
+/// A type abbreviation stands for its type; a real type operator of the
+/// same name wins over it; without the abbreviation the name is unknown.
+#[test]
+fn type_abbreviations() {
+    let (mut thy, mut nota) = setup();
+    assert!(parse_type("person", &thy).is_err());
+    nota.types.push(("person".into(), Type::var("person")));
+    assert_eq!(
+        canon_syntax::parse_type_with("person -> bool", &thy, &nota).unwrap(),
+        fun(Type::var("person"), b())
+    );
+    let t = parse_term("all (\\x : person. T)", &thy, &nota).unwrap();
+    assert_eq!(
+        t,
+        parse_term("all (\\x : 'person. T)", &thy, &Notation::default()).unwrap()
+    );
+    thy.new_type("person", 0).unwrap();
+    assert_eq!(
+        canon_syntax::parse_type_with("person", &thy, &nota).unwrap(),
+        Type::app("person", Vec::new()).unwrap()
+    );
+}

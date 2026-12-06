@@ -154,6 +154,18 @@ impl<'a> Parser<'a> {
 
     // ---- types ----
 
+    /// A type abbreviation for `name`, unless a type operator has that name.
+    fn abbreviation(&self, name: &str) -> Option<Type> {
+        if self.thy.type_arity(name).is_some() {
+            return None;
+        }
+        self.nota
+            .types
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, t)| t.clone())
+    }
+
     fn ty(&mut self) -> R<Type> {
         self.enter()?;
         let dom = self.ty_app()?;
@@ -171,6 +183,10 @@ impl<'a> Parser<'a> {
     fn ty_app(&mut self) -> R<Type> {
         if let Some(Tok::Ident(op)) = self.peek() {
             let op = op.clone();
+            if let Some(t) = self.abbreviation(&op) {
+                self.pos += 1;
+                return Ok(t);
+            }
             let Some(arity) = self.thy.type_arity(&op) else {
                 return self.err(format!("unknown type operator {op}"));
             };
@@ -188,6 +204,10 @@ impl<'a> Parser<'a> {
                 Ok(Type::var(&v))
             }
             Some(Tok::Ident(op)) => {
+                if let Some(t) = self.abbreviation(&op) {
+                    self.pos += 1;
+                    return Ok(t);
+                }
                 if self.thy.type_arity(&op) != Some(0) {
                     return self.err(format!(
                         "type operator {op} needs arguments; parenthesize it"
@@ -448,8 +468,12 @@ pub fn parse_term_with(
 }
 
 pub fn parse_type(src: &str, thy: &Theory) -> R<Type> {
-    let nota = Notation::default();
-    let mut p = parser(src, thy, &nota, &[])?;
+    parse_type_with(src, thy, &Notation::default())
+}
+
+/// A type, with the notation's type abbreviations.
+pub fn parse_type_with(src: &str, thy: &Theory, nota: &Notation) -> R<Type> {
+    let mut p = parser(src, thy, nota, &[])?;
     let t = p.ty()?;
     if p.pos != p.toks.len() {
         return p.err("unexpected input after the type");

@@ -5,37 +5,37 @@ This is the single source of truth for "what next". Milestones run in order unle
 ## Current focus
 
 **Scope (ADR 0013): a general language for auditing arguments.** Kant is one case study and is parked. Done so far:
-- the kernel (M1);
-- core notation with declared free variables, the bool library with tracked classical logic, and finite types (M2);
-- **automation**: Gilmore-style `prove` with native search and minimization, an intuitionistic-first G4ip search, and a classical tautology fallback (experiments X3, X4);
-- the **`canon check` CLI** over core-notation `.cn` files, run on `examples/corpus/` in CI;
-- the certified audit (M3): countermodels, consistency of *all* declared premises, and roles needed/replaceable/undecided relative to all declared premises (research 07);
-- **hidden-assumption finding** (X11): for a claim that does not follow, certified bridge premises, ranked by how much of the stated argument they complete;
-- **automatic readings** (X10): standard alternative readings (if/iff, modal scope, quantifier order) that flip a certified verdict are reported without being declared.
+- **The trusted base:** the kernel (M1); core notation and the bool library with tracked classical logic (M2); SAT-backed automation (`prove`, minimization) and model search (X3, X4, X7).
+- **The certified audit (M3):**
+  - countermodels, consistency and premise roles;
+  - hidden assumptions and the step an argument takes (X11, X13);
+  - automatic alternative readings (X10).
+- **Controlled English v0 (ADR 0014):**
+  - plain declarations (`kind`, `individual`, `property`, `relation`, `sentence`); kind names usable as types in core notation;
+  - an English echo of every formula.
+- **The defeasible layer (ADR 0015 and amendments):**
+  - rules with exceptions, objections, undercutters, ABA+ preferences;
+  - consistent-assumption arguments; per-objection decisiveness and a bottom line;
+  - `canon questions` checklists; equivocation objections.
+- **Translation checks:**
+  - rules that can never apply, claim words no premise mentions, idle items;
+  - same-meaning presumptions (pivot words).
+- **Experiments through X20:**
+  - an objector pipeline with sourced critical questions discriminates sound from flawed real arguments (X15, X16, X18);
+  - the S9 definition questions catch about half of published term shifts (X19, X20);
+  - pivot lists and the equivocation form add no detection over S9 (X19, X20, both refuted on the comparison).
 
-Next, in order (driven by the experiments in [`experiments/`](experiments/)):
-1. **Fidelity:**
-   - X6, X8, X9 show silent interpretive choices are the main failure, and same-model redundancy does not catch them (X9). Declared readings (X8) and Canon's own generated readings (X10) do, for scope and closed-world choices.
-   - X12 (30 real arguments): Canon locates the critic's weak point in about half of the logical-gap cases. It cannot tell harmless enthymemes from contested ones, and structural readings fired on 0/30.
-   - Next:
-     - ~~rank certified bridges by contestedness~~: tried in X13/X13b and refuted. Good real arguments are defeasible, so a deductive step is rightly contested. Kept from it: the CLI prints *the step the argument takes*, and `background` lets the author grant it explicitly;
-     - **a defeasible/strength layer** (M10 argumentation, probability coherence): the way to tell a strong inductive step (Snow) from a weak one (Inhofe), per X13b. v1 engine works (ADR 0015). X14 (sourced critical questions) accepted everything: no one answered the questions. X15 and X16 (an explicit objector) discriminate: X16, on unfamiliar arguments, accepted sound 8/8 and brought down flawed 14/16. Next: objection vocabulary, defender replies and preferences, then a messy real-argument test with a non-Anthropic objector;
-     - **ambiguity elicitation at translation time** for lexical and referential ambiguity (X8 worked, X12 readings 0/30);
-     - a fresh test set to measure X10's precision (its converse filter was chosen post hoc);
-     - relevance ranking for bridges (distractor predicates, X11b);
-     - equivocation, which structural generators cannot detect (X10/A3);
-     - a test with translators from different model families.
-2. **Loss of logical form** (X8/A4: a reflexive relation flattened into an unrelated predicate): structure-preservation checks between text and formalization. Open problem.
-3. **Automation gaps:**
-   - quantifiers below implications and disjunctions;
-   - the kernel/logic caching from research 09;
-   - ~~the propositional-atom cap in `Logic::prove`~~: search and minimization are now SAT-based (varisat), so the cap (20) applies only to the kernel proof of the minimized core. The old cap silently returned "no proof" (X16/U10, X17 erratum).
-4. **Model search:** symmetry breaking and a solver-effort limit (X7 open items).
-5. **Report gap from research 07:** split conjunctive premises into separately labelled conjuncts.
-6. **Modal/deontic library (M4)** as `def` files, then the rest of **controlled English (M5)** (v0 works, ADR 0014), then **argumentation (M10)**.
-7. Corpus entries still open: C3 Gödel (needs quantification over properties), C4 Chisholm (seriality + deontic `def` file), class-C entries of research 08.
+Next, in order:
+1. **A language reference** (`docs/language/spec.md`) whose examples CI runs. Translating agents keep hitting syntax errors; X20's translator failed its first parse on 6/20 files.
+2. **Translation fidelity:** translation is the main bottleneck (X18 R20, the e12 mistake). Open items:
+   - contested premises stated as strict;
+   - structure-preservation checks (X8/A4);
+   - a fresh test of X10's precision;
+   - a test with translators from another model family.
+3. **Automation** only when a real file needs it. On 2026-12-05, 0 of 287 stored files gave an undecided deductive verdict, and 1 defeasible search was truncated (X17 C03).
+4. **Modal/deontic library (M4)** as `def` files; corpus entries C3 (Gödel) and C4 (Chisholm).
 
-**Corpus track (C)** drives and regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
+**Corpus track (C)** regression-tests all of this. **Parked:** the theory track (T), K0, and Kant milestones M6–M9.
 
 ```mermaid
 flowchart LR

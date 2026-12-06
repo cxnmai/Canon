@@ -25,7 +25,7 @@
 mod parse;
 mod print;
 
-pub use parse::{ParseError, parse_term, parse_term_with, parse_type};
+pub use parse::{ParseError, parse_term, parse_term_with, parse_type, parse_type_with};
 pub use print::{print_term, print_term_plain, print_type};
 
 /// Associativity of an infix operator.
@@ -45,6 +45,9 @@ pub struct Notation {
     pub prefix: Vec<(String, String, u8)>,
     /// (symbol, constant) for binders: `SYM x : ty. body` means `c (\x : ty. body)`.
     pub binders: Vec<(String, String)>,
+    /// Type abbreviations: a bare name that stands for a type (`person` for
+    /// `'person` after `kind person`). Parsing only; types print unabbreviated.
+    pub types: Vec<(String, canon_kernel::Type)>,
 }
 
 impl Default for Notation {
@@ -53,6 +56,7 @@ impl Default for Notation {
             infix: vec![("=".into(), "=".into(), 40, Assoc::None)],
             prefix: Vec::new(),
             binders: Vec::new(),
+            types: Vec::new(),
         }
     }
 }
