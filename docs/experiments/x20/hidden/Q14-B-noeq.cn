@@ -1,0 +1,28 @@
+-- Q14 Wong Kim Ark: S9 verbal classification of "subject to the jurisdiction thereof" (two lines of support).
+kind person
+individual child of person: a child born in the United States of an alien domiciled here
+property born_us of person: is born in the United States
+property domiciled_parent of person: is a child of a citizen or subject of another country domiciled in the United States
+property subject of person: is subject to the jurisdiction of the United States
+property citizen of person: is a citizen of the United States
+sentence only_exclusions: the real object of the words 'and subject to the jurisdiction thereof' was to exclude only children of Indian tribes' members, of alien enemies in hostile occupation, and of diplomatic representatives
+sentence misfit_allegiance: the child does not in fact fit: the parent's allegiance is not direct and immediate
+sentence contested_allegiance: being within a domiciled parent's allegiance and protection is a definition of 'subject to the jurisdiction' stipulated or contested for this dispute
+sentence sign_allegiance: being within a domiciled parent's allegiance and protection is only a sign or part of being subject to the jurisdiction, not convertible with it
+sentence misfit_exclusions: the child does not in fact fit: it belongs to one of the excluded classes
+sentence contested_exclusions: being outside the excluded classes is a definition of 'subject to the jurisdiction' stipulated or contested for this dispute
+sentence sign_exclusions: being outside the excluded classes is only a sign or part of being subject to the jurisdiction, not convertible with it
+
+premise Born: born_us child
+premise Domiciled: domiciled_parent child
+premise Exclusions: only_exclusions
+premise Fundamental: ! x : 'person. born_us x /\ subject x ==> citizen x
+rule Allegiance: ! x : 'person. born_us x /\ domiciled_parent x ==> subject x
+unless Allegiance: misfit_allegiance
+unless Allegiance: contested_allegiance
+unless Allegiance: sign_allegiance
+rule Exceptions: ! x : 'person. only_exclusions /\ born_us x ==> subject x
+unless Exceptions: misfit_exclusions
+unless Exceptions: contested_exclusions
+unless Exceptions: sign_exclusions
+assess Conclusion: citizen child

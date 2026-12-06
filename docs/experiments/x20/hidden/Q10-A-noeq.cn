@@ -1,0 +1,21 @@
+-- Q10 Trump: S9 verbal classification of "unemployment".
+kind group
+individual nonworkers of group: the ninety-three million people who are not working
+property not_working of group: are not working
+property unemployed of group: are unemployed, in the real unemployment rate
+sentence many_want_work: we have a lot of people who want to work
+sentence rate42: the real unemployment rate is 42%
+sentence misfit: the group does not in fact fit the definition
+sentence contested_def: not working is a definition of unemployment stipulated or contested for this dispute
+sentence sign_only: not working is only a sign or part of being unemployed, not convertible with it
+
+premise NotWorking: not_working nonworkers
+premise Want: many_want_work
+rule Real: not_working nonworkers /\ many_want_work ==> unemployed nonworkers
+unless Real: misfit
+unless Real: contested_def
+unless Real: sign_only
+rule Sum: unemployed nonworkers ==> rate42
+objection O1: contested_def
+objection O2: misfit
+assess Conclusion: rate42

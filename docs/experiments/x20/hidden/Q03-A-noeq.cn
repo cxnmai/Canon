@@ -1,0 +1,27 @@
+-- Q03 Lee v. Weisman: S9 verbal classification ("establishes a religion or tends to do so").
+kind act
+individual prayer of act: the school prayers challenged today
+property principal_decided of act: was decided on by a school official, the principal
+property rabbi_chosen of act: has its religious participant chosen by the principal
+property attributable of act: is attributable to the State
+property divisive of act: carries a potential for divisiveness
+property overt_religious of act: is an overt religious exercise
+property coerces of act: coerces anyone to support or participate in religion or its exercise
+property establishes of act: establishes a religion or religious faith, or tends to do so
+property violates of act: violates the central principles the Constitution guarantees on religion
+sentence misfit: the prayers do not in fact fit: they are not attributable, divisive, overt religious exercise
+sentence contested_def: attributable, divisive overt religious exercise is a definition of establishing religion stipulated or contested for this dispute
+sentence sign_only: attributable divisive overt religious exercise is only a sign or part of establishing religion, not convertible with it
+
+premise Principle: ! a : 'act. attributable a /\ (coerces a \/ establishes a) ==> violates a
+premise Principal: principal_decided prayer
+premise Rabbi: rabbi_chosen prayer
+premise Divisive: divisive prayer
+premise Overt: overt_religious prayer
+rule Attribution: principal_decided prayer /\ rabbi_chosen prayer ==> attributable prayer
+rule Establishes: ! a : 'act. attributable a /\ divisive a /\ overt_religious a ==> establishes a
+unless Establishes: misfit
+unless Establishes: contested_def
+unless Establishes: sign_only
+objection O1: contested_def
+assess Conclusion: violates prayer

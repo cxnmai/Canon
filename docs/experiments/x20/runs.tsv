@@ -1,0 +1,41 @@
+id	arm	status	objections	equivocations	status_without_equivocations	pivots	category
+Q01	A	rejected	1	0	rejected	5	control: false premise
+Q01	B	rejected	1	0	rejected	5	control: false premise
+Q02	A	rejected	1	0	rejected	4	term-shift
+Q02	B	rejected	1	0	rejected	4	term-shift
+Q03	A	rejected	1	0	rejected	8	term-shift
+Q03	B	rejected	1	0	rejected	8	term-shift
+Q04	A	rejected	1	0	rejected	3	control: alternative
+Q04	B	rejected	1	0	rejected	3	control: alternative
+Q05	A	undecided	1	0	undecided	5	term-shift
+Q05	B	undecided	1	0	undecided	5	term-shift
+Q06	A	rejected	1	0	rejected	3	control: causal
+Q06	B	rejected	1	0	rejected	3	control: causal
+Q07	A	accepted	0	0	accepted	3	term-shift
+Q07	B	accepted	0	0	accepted	3	term-shift
+Q08	A	rejected	1	1	accepted	6	term-shift
+Q08	B	rejected	2	0	rejected	6	term-shift
+Q09	A	rejected	1	0	rejected	6	term-shift
+Q09	B	rejected	1	0	rejected	6	term-shift
+Q10	A	rejected	2	0	rejected	5	term-shift
+Q10	B	rejected	2	0	rejected	5	term-shift
+Q11	A	rejected	1	0	rejected	4	term-shift
+Q11	B	rejected	1	0	rejected	4	term-shift
+Q12	A	rejected	1	0	rejected	4	control: false premise
+Q12	B	rejected	1	0	rejected	4	control: false premise
+Q13	A	rejected	1	0	rejected	4	control: false premise
+Q13	B	rejected	1	0	rejected	4	control: false premise
+Q14	A	accepted	0	0	accepted	6	term-shift
+Q14	B	accepted	0	0	accepted	6	term-shift
+Q15	A	rejected	2	1	rejected	5	control: gap
+Q15	B	rejected	1	0	rejected	5	control: gap
+Q16	A	accepted	0	0	accepted	3	control: gap
+Q16	B	undecided	1	0	undecided	3	control: gap
+Q17	A	rejected	1	0	rejected	3	control: statistical
+Q17	B	rejected	1	0	rejected	3	control: statistical
+Q18	A	rejected	1	0	rejected	6	control: statistical
+Q18	B	rejected	1	0	rejected	6	control: statistical
+Q19	A	undecided	1	0	undecided	6	control: false premise
+Q19	B	undecided	1	0	undecided	6	control: false premise
+Q20	A	rejected	1	0	rejected	6	term-shift
+Q20	B	rejected	1	0	rejected	6	term-shift

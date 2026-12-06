@@ -1,0 +1,23 @@
+-- Q08 Krauss: S9 verbal classification of "nothing".
+kind thing
+individual space of thing: empty space
+property empty of thing: is empty space
+property unstable of thing: is unstable
+property has_properties of thing: has properties
+property nothing of thing: is "nothing"
+sentence universe_from_nothing: a universe full of stuff came from "nothing"
+sentence misfit: empty space does not in fact fit the definition
+sentence contested_def: being empty space is a definition of "nothing" stipulated or contested for this dispute
+sentence sign_only: being empty space is only a sign or part of being "nothing", not convertible with it
+
+premise Empty: empty space
+premise Unstable: unstable space
+premise Props: has_properties space
+rule Nothing: ! x : 'thing. empty x ==> nothing x
+unless Nothing: misfit
+unless Nothing: contested_def
+unless Nothing: sign_only
+rule Origin: unstable space /\ has_properties space /\ nothing space ==> universe_from_nothing
+objection O1: misfit
+objection O2: contested_def
+assess Conclusion: universe_from_nothing

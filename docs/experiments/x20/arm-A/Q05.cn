@@ -22,4 +22,5 @@ unless Preserve: impractical
 unless Preserve: plan_undefined
 unless Preserve: side_effects
 unless Preserve: better_alternative
+objection O1: ~ medicare_bankrupt
 assess Conclusion: ought_figure_out

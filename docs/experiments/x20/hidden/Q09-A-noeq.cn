@@ -1,0 +1,24 @@
+-- Q09 Griswold: S7 generalizing.
+kind amendment
+individual first of amendment: the right of association in the penumbra of the First Amendment
+individual third of amendment: the Third Amendment's prohibition against quartering soldiers in any house in peacetime without the owner's consent
+individual fourth of amendment: the Fourth Amendment's right of the people to be secure against unreasonable searches and seizures
+individual fifth of amendment: the Fifth Amendment's Self-Incrimination Clause
+property creates_privacy of amendment: creates a zone of privacy
+sentence privacy_right: the Constitution's guarantees together create a right of privacy
+sentence unsupported: the attributes are not really true of each case, or are poorly supported impressions
+sentence irrelevant: the cases do not bear on the conclusion about the group, or are not typical
+sentence insufficient: the attributes could be true and relevant yet the conclusion wrong; more needs to be known
+sentence counter_cases: the cases have other attributes, or there are counter-cases, so the conclusion is too strong or too weak
+
+premise First: creates_privacy first
+premise Third: creates_privacy third
+premise Fourth: creates_privacy fourth
+premise Fifth: creates_privacy fifth
+rule Penumbra: creates_privacy first /\ creates_privacy third /\ creates_privacy fourth /\ creates_privacy fifth ==> privacy_right
+unless Penumbra: unsupported
+unless Penumbra: irrelevant
+unless Penumbra: insufficient
+unless Penumbra: counter_cases
+objection O1: insufficient
+assess Conclusion: privacy_right

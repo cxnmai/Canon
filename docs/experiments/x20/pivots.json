@@ -1,0 +1,137 @@
+{
+ "Q01": {
+  "citizen": "is included under the word 'citizens' in the Constitution",
+  "descendant": "was imported as a slave or descends from one who was",
+  "history": "the legislation and histories of the times, and the language used in the Declaration of Independence, are the evidence",
+  "people_member": "is a portion of the people and a constituent member of the sovereignty",
+  "plaintiff": "the class of persons described in the plea in abatement"
+ },
+ "Q02": {
+  "cuts_made": "the president has made cuts of $716 billion to Medicare",
+  "restored": "the cuts of $716 billion to Medicare are restored",
+  "romney_pres": "Romney becomes president",
+  "ryan_vp": "Paul Ryan becomes vice president"
+ },
+ "Q03": {
+  "attributable": "is attributable to the State",
+  "divisive": "carries a potential for divisiveness",
+  "establishes": "establishes a religion or religious faith, or tends to do so",
+  "overt_religious": "is an overt religious exercise",
+  "prayer": "the school prayers challenged today",
+  "principal_decided": "was decided on by a school official, the principal",
+  "rabbi_chosen": "has its religious participant chosen by the principal",
+  "violates": "violates the central principles the Constitution guarantees on religion"
+ },
+ "Q04": {
+  "biden_growth": "the monthly average under Biden's presidency was a growth of 409,000 jobs",
+  "trump_loss": "the monthly average under Trump was a loss of 57,000 jobs",
+  "worst": "the last guy (Trump) had the worst jobs record since the Great Depression"
+ },
+ "Q05": {
+  "medicare_bankrupt": "Medicare goes bankrupt in four years",
+  "no_sunset": "no one that Scott knows of wants to sunset Medicare or Social Security",
+  "not_discussed": "we do not even talk about it",
+  "ought_figure_out": "we ought to figure out how to preserve those programs",
+  "ss_bankrupt": "Social Security goes bankrupt in 12 years"
+ },
+ "Q06": {
+  "due_to_policies": "Black unemployment is at the lowest rate ever recorded because of Trump's policies",
+  "lowest_reported": "Black unemployment has just been reported to be at the lowest rate ever recorded",
+  "policies": "Trump's policies are in force"
+ },
+ "Q07": {
+  "indirect_design": "in the indirect tests one group of subjects evaluates the probability of the conjunction and another group evaluates its constituents",
+  "majority_rank": "the great majority of subjects rank the conjunctions (A&J and T&F) as more probable than their less representative constituents (J and T)",
+  "violates_rule": "people's probability judgments do not conform to the conjunction rule"
+ },
+ "Q08": {
+  "empty": "is empty space",
+  "has_properties": "has properties",
+  "nothing": "is \"nothing\"",
+  "space": "empty space",
+  "universe_from_nothing": "a universe full of stuff came from \"nothing\"",
+  "unstable": "is unstable"
+ },
+ "Q09": {
+  "creates_privacy": "creates a zone of privacy",
+  "fifth": "the Fifth Amendment's Self-Incrimination Clause",
+  "first": "the right of association in the penumbra of the First Amendment",
+  "fourth": "the Fourth Amendment's right of the people to be secure against unreasonable searches and seizures",
+  "privacy_right": "the Constitution's guarantees together create a right of privacy",
+  "third": "the Third Amendment's prohibition against quartering soldiers in any house in peacetime without the owner's consent"
+ },
+ "Q10": {
+  "many_want_work": "we have a lot of people who want to work",
+  "nonworkers": "the ninety-three million people who are not working",
+  "not_working": "are not working",
+  "rate42": "the real unemployment rate is 42%",
+  "unemployed": "are unemployed, in the real unemployment rate"
+ },
+ "Q11": {
+  "commodity_activity": "is the production, distribution, and consumption of commodities",
+  "csa": "the activities regulated by the CSA",
+  "dictionary": "Webster's Third New International Dictionary defines \"economics\" as the production, distribution, and consumption of commodities",
+  "economic": "is economic"
+ },
+ "Q12": {
+  "characterizes": "a ratio of positive to negative affect at or above 2.9 characterizes individuals in flourishing mental health",
+  "mean_above": "the mean ratio of positive to negative affect was above 2.9 for individuals classified as flourishing",
+  "mean_below": "the mean ratio of positive to negative affect was below 2.9 for individuals not classified as flourishing",
+  "study": "participants (N=188) completed an initial survey to identify flourishing mental health and then provided daily reports of positive and negative emotions over 28 days"
+ },
+ "Q13": {
+  "broader_right": "a woman enjoyed a substantially broader right to terminate a pregnancy than she does in most States today",
+  "disfavor_19c": "throughout the major portion of the 19th century abortion was viewed with less disfavor than under most American statutes currently in effect",
+  "disfavor_adoption": "at the time of the adoption of our Constitution abortion was viewed with less disfavor than under most American statutes currently in effect",
+  "disfavor_common_law": "at common law abortion was viewed with less disfavor than under most American statutes currently in effect"
+ },
+ "Q14": {
+  "born_us": "is born in the United States",
+  "child": "a child born in the United States of an alien domiciled here",
+  "citizen": "is a citizen of the United States",
+  "only_exclusions": "the real object of the words 'and subject to the jurisdiction thereof' was to exclude only children of Indian tribes' members, of alien enemies in hostile occupation, and of diplomatic representatives",
+  "subject": "is subject to the jurisdiction of the United States",
+  "domiciled_parent": "is a child of a citizen or subject of another country domiciled in the United States"
+ },
+ "Q15": {
+  "better_open": "there was open to God the obviously better possibility of making beings who would act freely but always go right",
+  "could_make": "God could have made men such that they always freely choose the good",
+  "every_possible": "there is no logical impossibility in a man's freely choosing the good on every occasion",
+  "some_possible": "there is no logical impossibility in a man's freely choosing the good on one, or on several, occasions",
+  "sometimes_good": "God has made men such that in their free choices they sometimes prefer what is good and sometimes what is evil"
+ },
+ "Q16": {
+  "baseline": "the neutrino baseline of about 730 km was measured in a high precision geodesy campaign",
+  "early_arrival": "an early arrival time of CNGS muon neutrinos with respect to the one computed assuming the speed of light in vacuum, of (60.7 +- 6.9 (stat.) +- 7.4 (sys.)) ns, was measured",
+  "velocity_diff": "the muon neutrino velocity differs from the speed of light by (v-c)/c = (2.48 +- 0.28 (stat.) +- 0.30 (sys.)) x 10^-5"
+ },
+ "Q17": {
+  "assoc": "in the county and state-level data, states adopting right-to-carry concealed gun provisions show fewer violent crimes",
+  "county_data": "cross-sectional time-series data for U.S. counties from 1977 to 1992 were used",
+  "deters": "allowing citizens to carry concealed weapons deters violent crimes"
+ },
+ "Q18": {
+  "extractive": "in places where Europeans faced high mortality rates they were more likely to set up extractive institutions",
+  "geo_no_effect": "once the effect of institutions is controlled for, countries in Africa or closer to the equator do not have lower incomes",
+  "high_mortality": "in places where Europeans faced high mortality rates they could not settle",
+  "inst_cause": "institutions have a large effect on income per capita",
+  "instrument_used": "European mortality rates are used as an instrument for current institutions",
+  "persisted": "these institutions persisted to the present"
+ },
+ "Q19": {
+  "check_strong": "there is a strong and constantly operating check on population from the difficulty of subsistence",
+  "difficulty_felt": "the difficulty of subsistence must fall somewhere and be severely felt by a large portion of mankind",
+  "food_law": "food is necessary to the life of man",
+  "pop_geo": "population, when unchecked, increases in a geometrical ratio",
+  "pop_greater": "the power of population is indefinitely greater than the power in the earth to produce subsistence for man",
+  "subs_arith": "subsistence increases only in an arithmetical ratio"
+ },
+ "Q20": {
+  "bond_chems": "potassium dichromate and 10-chloro-10H-phenoxarsine as Bond used them",
+  "covered": "falls within section 229",
+  "detergent": "the detergent under the kitchen sink",
+  "ordinary_cw": "is ordinarily described as a \"chemical weapon\"",
+  "stain_remover": "the stain remover in the laundry room",
+  "worlds_apart": "Bond's crime is worlds apart from poisoning a city's water supply"
+ }
+}

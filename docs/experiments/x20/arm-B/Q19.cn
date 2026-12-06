@@ -12,4 +12,5 @@ premise Law: food_law
 rule Power: pop_geo /\ subs_arith ==> pop_greater
 rule Check: pop_greater /\ food_law ==> check_strong
 rule Fall: check_strong ==> difficulty_felt
+objection O1: ~ subs_arith
 assess Conclusion: difficulty_felt

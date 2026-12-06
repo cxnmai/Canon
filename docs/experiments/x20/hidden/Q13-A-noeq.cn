@@ -1,0 +1,20 @@
+-- Q13 Roe v. Wade: S7 generalizing.
+sentence disfavor_common_law: at common law abortion was viewed with less disfavor than under most American statutes currently in effect
+sentence disfavor_adoption: at the time of the adoption of our Constitution abortion was viewed with less disfavor than under most American statutes currently in effect
+sentence disfavor_19c: throughout the major portion of the 19th century abortion was viewed with less disfavor than under most American statutes currently in effect
+sentence broader_right: a woman enjoyed a substantially broader right to terminate a pregnancy than she does in most States today
+sentence unsupported: the attributes are not really true of each case, or are poorly supported impressions
+sentence irrelevant: the cases do not bear on the conclusion about the group, or are not typical
+sentence insufficient: the attributes could be true and relevant yet the conclusion wrong; more needs to be known
+sentence counter_cases: the cases have other attributes, or there are counter-cases, so the conclusion is too strong or too weak
+
+premise CommonLaw: disfavor_common_law
+premise Adoption: disfavor_adoption
+premise Nineteenth: disfavor_19c
+rule History: disfavor_common_law /\ disfavor_adoption /\ disfavor_19c ==> broader_right
+unless History: unsupported
+unless History: irrelevant
+unless History: insufficient
+unless History: counter_cases
+objection O1: insufficient
+assess Conclusion: broader_right

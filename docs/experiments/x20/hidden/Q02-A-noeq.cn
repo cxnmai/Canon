@@ -1,0 +1,20 @@
+-- Q02 Romney: S5 causal (cause-to-effect).
+sentence cuts_made: the president has made cuts of $716 billion to Medicare
+sentence romney_pres: Romney becomes president
+sentence ryan_vp: Paul Ryan becomes vice president
+sentence restored: the cuts of $716 billion to Medicare are restored
+sentence no_link: there is no real link between Romney and Ryan taking office and the cuts being restored, or another factor is at work
+sentence weak_mechanism: taking office is not strong enough to bring about the restoration
+sentence inapplicable: the mechanism does not apply here
+sentence intervening: an intervening factor undermines the mechanism
+
+premise Cuts: cuts_made
+premise President: romney_pres
+premise VP: ryan_vp
+rule Restore: cuts_made /\ romney_pres /\ ryan_vp ==> restored
+unless Restore: no_link
+unless Restore: weak_mechanism
+unless Restore: inapplicable
+unless Restore: intervening
+objection O1: intervening
+assess Conclusion: restored

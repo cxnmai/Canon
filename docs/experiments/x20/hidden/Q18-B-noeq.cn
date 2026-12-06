@@ -1,0 +1,24 @@
+-- Q18 Acemoglu, Johnson & Robinson: S5 causal (cause-to-effect).
+sentence high_mortality: in places where Europeans faced high mortality rates they could not settle
+sentence extractive: in places where Europeans faced high mortality rates they were more likely to set up extractive institutions
+sentence persisted: these institutions persisted to the present
+sentence instrument_used: European mortality rates are used as an instrument for current institutions
+sentence geo_no_effect: once the effect of institutions is controlled for, countries in Africa or closer to the equator do not have lower incomes
+sentence inst_cause: institutions have a large effect on income per capita
+sentence no_link: the association is a coincidence, or another factor explains it
+sentence weak_mechanism: the mechanism is not strong enough to produce the effect
+sentence inapplicable: the mechanism does not apply here
+sentence intervening: an intervening factor undermines the mechanism
+
+premise Mortality: high_mortality
+premise Extractive: extractive
+premise Persisted: persisted
+premise Instrument: instrument_used
+premise Geography: geo_no_effect
+rule Institutions: high_mortality /\ extractive /\ persisted /\ instrument_used /\ geo_no_effect ==> inst_cause
+unless Institutions: no_link
+unless Institutions: weak_mechanism
+unless Institutions: inapplicable
+unless Institutions: intervening
+objection O1: no_link
+assess Conclusion: inst_cause

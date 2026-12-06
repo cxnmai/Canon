@@ -20,4 +20,5 @@ unless Penumbra: unsupported
 unless Penumbra: irrelevant
 unless Penumbra: insufficient
 unless Penumbra: counter_cases
+objection O1: insufficient
 assess Conclusion: privacy_right

@@ -18,4 +18,6 @@ unless Nothing: misfit
 unless Nothing: contested_def
 unless Nothing: sign_only
 rule Origin: unstable space /\ has_properties space /\ nothing space ==> universe_from_nothing
+objection O1: misfit
+objection O2: contested_def
 assess Conclusion: universe_from_nothing

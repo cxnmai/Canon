@@ -20,4 +20,5 @@ unless Threshold: unstable
 unless Threshold: small_sample
 unless Threshold: invalid_measure
 unless Threshold: external
+objection O1: unclear_pattern
 assess Conclusion: characterizes

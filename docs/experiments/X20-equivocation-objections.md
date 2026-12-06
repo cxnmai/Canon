@@ -36,3 +36,31 @@ With the equivocation form and a checklist that offers it, an objector states th
   - Q02 (cuts), Q05 (bankrupt) and Q07 (probability): the word sits inside sentence symbols, so these are loose hits only.
   - Q11: the translator's classifying word was "economic", while the critic's term is "commerce".
   - Q03: "coercion" occurs once, as "coerce". The translator classified by "establishes".
+
+## Result (2026-12-05)
+Artifacts: `x20/translated/`, `x20/arm-A/`, `x20/arm-B/`, `x20/OBJECTIONS-{A,B}.md`, `x20/runs.tsv`, `x20/pivots.json`, `x20/judge.tsv`, `x20/judge-p1.tsv`, `x20/hidden/map.json`; computed by `harness.py score`.
+
+| Prediction | Result | |
+|---|---|---|
+| P1 strict recall ≥ 7/10 | **5/10** (judge on the loose criterion: 8/10) | not met, not refuted |
+| P2 arm A term-shift yes/partly ≥ 6/10, yes ≥ 3/10 | **6/10, yes 3/10** | holds, at threshold |
+| P3 arm A − arm B ≥ 2 | **6 − 6 = 0** | **refuted** |
+| P4 equivocations on ≤ 2/10 controls; control match ≥ B − 1 | 1/10 (Q15); controls A 8/10, B 7/10 | holds |
+| P5 verdict change (exploratory) | the one term-shift equivocation (Q08, Krauss on "nothing") changed accepted → rejected | |
+
+- **Per item:** the arms tie on every term-shift item (yes: Q08, Q10, Q20; partly: Q03, Q05, Q11; no: Q02, Q07, Q09, Q14). The only difference is a control: Q15 (Mackie), where arm A's equivocation, from "logically possible" to "God could have made", was judged `partly` against Plantinga's critique and arm B got `no`.
+- **How the term-shift matches came about:** both arms matched through S9's definition questions (`misfit`, `contested_def`), or by denying a premise (Q05, "going bankrupt"). Arm A used the equivocation form on 2 of 20 items.
+
+## Verdict
+**P3 refuted again.** With S9 in the scheme library, an objector catches the same term shifts with or without the equivocation form: 6/10 in both arms here, 4/10 in both arms in X19. The form works as designed: when used, it states the shift precisely and Canon defeats the argument through it (Q08), with no false alarms on controls. But it adds no detection.
+
+Across X19 and X20, the term-shift catches came from the definition questions ("does the case fit the definition?", "is the definition contested?"). X20's higher level than X19 (6 vs 4) holds in both arms, so it is not due to the form. It may come from the translator's added instruction, from different items, or from noise.
+
+Changes:
+- Keep the equivocation form and the pivot list. They are cheap, correct, and the form gives an exact, attackable statement of an equivocation.
+- Stop building detection aids for equivocation. The remaining misses (Q02 "cuts", Q07 "probability", Q09 "privacy", Q14 "subject to the jurisdiction") are interpretive judgements that no scheme question made the objector raise.
+- ROADMAP: equivocation closed; next priorities move on.
+
+## Deviations
+- **Objector B, Q16 (a control):** the reason cites memory ("I recall the result was later traced to a fault"), against the protocol. B was judged `no` there, so it does not affect the scores.
+- **Judge:** its first reads cut long lines at 768 bytes. I asked it to re-read every packet in full before I looked at any score. It reported no change to any row.

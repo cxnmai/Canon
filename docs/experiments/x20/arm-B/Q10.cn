@@ -16,4 +16,6 @@ unless Real: misfit
 unless Real: contested_def
 unless Real: sign_only
 rule Sum: unemployed nonworkers ==> rate42
+objection O1: misfit
+objection O2: contested_def
 assess Conclusion: rate42

@@ -1,0 +1,18 @@
+-- Q06 Trump: S5 causal (cause-to-effect).
+sentence policies: Trump's policies are in force
+sentence lowest_reported: Black unemployment has just been reported to be at the lowest rate ever recorded
+sentence due_to_policies: Black unemployment is at the lowest rate ever recorded because of Trump's policies
+sentence no_link: there is no real link between the policies and the low rate, or another factor is at work
+sentence weak_mechanism: the policies are not strong enough to produce that effect
+sentence inapplicable: the mechanism does not apply here
+sentence intervening: an intervening factor undermines the mechanism
+
+premise Policies: policies
+premise Reported: lowest_reported
+rule Credit: policies /\ lowest_reported ==> due_to_policies
+unless Credit: no_link
+unless Credit: weak_mechanism
+unless Credit: inapplicable
+unless Credit: intervening
+objection O1: no_link
+assess Conclusion: due_to_policies

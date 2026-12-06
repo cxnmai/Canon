@@ -20,4 +20,5 @@ unless Institutions: no_link
 unless Institutions: weak_mechanism
 unless Institutions: inapplicable
 unless Institutions: intervening
+objection O1: no_link
 assess Conclusion: inst_cause

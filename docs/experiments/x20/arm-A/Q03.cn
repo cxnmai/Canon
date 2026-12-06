@@ -23,4 +23,5 @@ rule Establishes: ! a : 'act. attributable a /\ divisive a /\ overt_religious a 
 unless Establishes: misfit
 unless Establishes: contested_def
 unless Establishes: sign_only
+objection O1: contested_def
 assess Conclusion: violates prayer

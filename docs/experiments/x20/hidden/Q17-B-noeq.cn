@@ -1,0 +1,18 @@
+-- Q17 Lott & Mustard: S5 causal (correlation-to-cause).
+sentence county_data: cross-sectional time-series data for U.S. counties from 1977 to 1992 were used
+sentence assoc: in the county and state-level data, states adopting right-to-carry concealed gun provisions show fewer violent crimes
+sentence deters: allowing citizens to carry concealed weapons deters violent crimes
+sentence no_link: the association is a coincidence, or another factor explains it
+sentence weak_mechanism: the mechanism is not strong enough to produce the effect
+sentence inapplicable: the mechanism does not apply here
+sentence intervening: an intervening factor undermines the mechanism
+
+premise Data: county_data
+premise Association: assoc
+rule Deterrence: county_data /\ assoc ==> deters
+unless Deterrence: no_link
+unless Deterrence: weak_mechanism
+unless Deterrence: inapplicable
+unless Deterrence: intervening
+objection O1: no_link
+assess Conclusion: deters

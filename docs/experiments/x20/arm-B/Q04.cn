@@ -18,4 +18,5 @@ unless Record: unstable
 unless Record: small_sample
 unless Record: invalid_measure
 unless Record: external
+objection O1: external
 assess Conclusion: worst

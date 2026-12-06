@@ -16,4 +16,5 @@ unless Restore: no_link
 unless Restore: weak_mechanism
 unless Restore: inapplicable
 unless Restore: intervening
+objection O1: intervening
 assess Conclusion: restored

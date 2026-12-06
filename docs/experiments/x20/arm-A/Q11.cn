@@ -14,4 +14,5 @@ rule Economic: ! x : 'activity. dictionary /\ commodity_activity x ==> economic 
 unless Economic: misfit
 unless Economic: contested_def
 unless Economic: sign_only
+objection O1: misfit
 assess Conclusion: economic csa

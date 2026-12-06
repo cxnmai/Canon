@@ -18,4 +18,5 @@ rule Cover: ! x : 'substance. ~ ordinary_cw x ==> ~ covered x
 unless Cover: misfit
 unless Cover: contested_def
 unless Cover: sign_only
+objection O1: contested_def
 assess Conclusion: ~ covered bond_chems

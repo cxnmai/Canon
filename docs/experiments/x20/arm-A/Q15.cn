@@ -18,4 +18,6 @@ unless Every: insufficient
 unless Every: counter_cases
 rule Could: every_possible ==> could_make
 rule Better: could_make /\ sometimes_good ==> better_open
+objection O1: insufficient
+equivocation O2: every_possible in Every and Could
 assess Conclusion: better_open

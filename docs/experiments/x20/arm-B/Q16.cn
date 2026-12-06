@@ -22,4 +22,5 @@ unless Velocity: unstable
 unless Velocity: small_sample
 unless Velocity: invalid_measure
 unless Velocity: external
+objection O1: invalid_measure
 assess Conclusion: velocity_diff

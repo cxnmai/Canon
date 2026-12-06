@@ -16,4 +16,5 @@ rule Citizens: ! x : 'person. ~ people_member x ==> ~ citizen x
 unless Citizens: misfit
 unless Citizens: contested_def
 unless Citizens: sign_only
+objection O1: misfit
 assess Conclusion: ~ citizen plaintiff

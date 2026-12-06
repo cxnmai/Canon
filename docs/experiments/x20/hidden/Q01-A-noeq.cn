@@ -1,0 +1,20 @@
+-- Q01 Dred Scott: S9 verbal classification of "citizens".
+kind person
+individual plaintiff of person: the class of persons described in the plea in abatement
+property descendant of person: was imported as a slave or descends from one who was
+property people_member of person: is a portion of the people and a constituent member of the sovereignty
+property citizen of person: is included under the word 'citizens' in the Constitution
+sentence history: the legislation and histories of the times, and the language used in the Declaration of Independence, are the evidence
+sentence misfit: the class does in fact fit: its members were acknowledged as part of the people
+sentence contested_def: being a portion of the people is a definition of 'citizens' stipulated or contested for this dispute
+sentence sign_only: being a portion of the people is only a sign or part of being included under 'citizens', not convertible with it
+
+premise Descend: descendant plaintiff
+premise History: history
+rule Acknowledged: history /\ descendant plaintiff ==> ~ people_member plaintiff
+rule Citizens: ! x : 'person. ~ people_member x ==> ~ citizen x
+unless Citizens: misfit
+unless Citizens: contested_def
+unless Citizens: sign_only
+objection O1: misfit
+assess Conclusion: ~ citizen plaintiff

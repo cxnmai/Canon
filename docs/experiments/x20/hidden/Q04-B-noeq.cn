@@ -1,0 +1,22 @@
+-- Q04 Biden: S4 sample.
+sentence trump_loss: the monthly average under Trump was a loss of 57,000 jobs
+sentence biden_growth: the monthly average under Biden's presidency was a growth of 409,000 jobs
+sentence worst: the last guy (Trump) had the worst jobs record since the Great Depression
+sentence unclear_pattern: the pattern in the monthly averages is not clear-cut enough, or not in the right direction, to support the inference
+sentence unrepresentative: the monthly averages are not representative of the jobs record about which the inference is drawn
+sentence unstable: the pattern would not be stable across the circumstances the inference covers
+sentence small_sample: the monthly averages are not large and reliable enough to support the inference
+sentence invalid_measure: the monthly averages are not measured in a way that gives valid information on the jobs record
+sentence external: external considerations invalidate the claim
+
+premise Trump: trump_loss
+premise Biden: biden_growth
+rule Record: trump_loss /\ biden_growth ==> worst
+unless Record: unclear_pattern
+unless Record: unrepresentative
+unless Record: unstable
+unless Record: small_sample
+unless Record: invalid_measure
+unless Record: external
+objection O1: external
+assess Conclusion: worst
