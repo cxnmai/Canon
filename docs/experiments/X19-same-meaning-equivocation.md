@@ -44,6 +44,8 @@ Translators often write a whole clause as one sentence symbol, so the critic's w
   - Q05, Q18 and Q20 are looser fits for term-shift. Q05's critique is an abstract naming "the confusion of … capital and wealth", Q18 is Midgley on personifying genes, and Q20 is Warren on the "traditional argument".
   - Q01, Q17 and Q19 are speakers quoted on fact-check pages.
 
+- **Deviation (objector B):** arm B wrote the protocol's placeholder label `Ok` literally on all 21 of its objections. In the five files with two objections this was a duplicate-label syntax error. I relabelled them mechanically to `O1`, `O2`, … in order (no other change) before the judge stage. Arm B was not allowed to run Canon, so it could not catch this.
+
 ## Result (2026-12-05)
 Artifacts: `x19/translated/` (translator), `x19/arm-A/` and `x19/arm-B/` (objectors), `x19/runs.tsv`, `x19/pivots.json`, `x19/judge.tsv` and `x19/judge-p1.tsv` (judge), `x19/hidden/map.json`; computed by `harness.py score`. I scored P1 and P2 before the objectors finished and before the judge ran.
 
