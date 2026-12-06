@@ -36,3 +36,10 @@ Translators often write a whole clause as one sentence symbol, so the critic's w
 - The same model family plays every role.
 - 10 items per group: one item is 10 points.
 - Selection: the collector chooses term-shift items whose critic names the term, which makes the target unambiguous but may favour single-word shifts over structural ambiguity (X18 R26, a pronoun's referent, is the kind expected to be missed).
+
+## Data collection (2026-12-05, before translation)
+- `x19/arguments.md`: 20 items collected by a separate agent, Q numbers shuffled with seed 19042. There are 10 term-shift items (terms: tax, consciousness, representatives, capital, established by the State, public use, personal, theory, selfish, human) and 10 controls (statistical 3, false premise 2, gap 2, alternative 2, causal 1).
+- **Deviation:** the collector's `excerpts.md` titles quoted the disputed word, and some source lines named the critique (Block 1995, a retraction, FactCheck.org, Kitzmiller). I rewrote `excerpts.md` with neutral titles and author-and-work-only sources before any translation. The excerpts themselves are unchanged.
+- **Collector's caveats:**
+  - Q05, Q18 and Q20 are looser fits for term-shift. Q05's critique is an abstract naming "the confusion of … capital and wealth", Q18 is Midgley on personifying genes, and Q20 is Warren on the "traditional argument".
+  - Q01, Q17 and Q19 are speakers quoted on fact-check pages.
