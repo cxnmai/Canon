@@ -1,0 +1,1 @@
+- **Deviation (objector B):** arm B wrote the protocol's placeholder label `Ok` literally on all 21 of its objections. In the five files with two objections this was a duplicate-label syntax error. I relabelled them mechanically to `O1`, `O2`, … in order (no other change) before the judge stage. Arm B was not allowed to run Canon, so it could not catch this.

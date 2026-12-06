@@ -1,0 +1,14 @@
+-- Q05. Piketty on returns and growth. Scheme D (deductive): given the definitions of r and g, r > g implies wealth outgrows output. "Capital" and "wealth" are stipulated synonyms; the text's claim uses "wealth" throughout, so one symbol serves.
+
+sentence r_gt_g: the average annual rate of return on capital (r) is greater than the rate of growth of the economy (g)
+sentence wealth_grows_at_r: wealth accumulated in the past grows at the average annual rate of return on capital, r
+sentence output_grows_at_g: output grows at the rate of growth of the economy, g
+sentence wealth_faster: wealth accumulated in the past grows more rapidly than output and wages
+
+premise Inequality: r_gt_g
+premise DefinitionOfR: wealth_grows_at_r
+premise DefinitionOfG: output_grows_at_g
+
+rule Divergence: r_gt_g /\ wealth_grows_at_r /\ output_grows_at_g ==> wealth_faster
+
+assess Conclusion: wealth_faster

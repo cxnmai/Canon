@@ -1,0 +1,30 @@
+-- Q16. Pascal's wager. Scheme S6 (policy): the problem is deciding when reason is silent; the plan is to wager that God is; the goal is an infinitely happy life.
+
+sentence undecided: reason can decide nothing about whether God is or He is not
+sentence gain_all: if you wager that God is and you gain, you gain all; if you lose, you lose nothing
+sentence infinite_gain: there is an infinity of an infinitely happy life to gain, a chance of gain against a finite number of chances of loss
+sentence finite_stake: what you stake is finite
+sentence wager_god: you should wager, without hesitation, that God is
+sentence wag_problem: having to decide, with reason silent, whether God is or is not is not really a problem, or the problem is not well defined
+sentence wag_goal: an infinitely happy life is not a desirable goal, or it conflicts with goals we do not wish to sacrifice
+sentence wag_impl: it is not practically possible to carry out the plan (wagering that God is)
+sentence wag_def: the plan (wagering that God is) is not well defined
+sentence wag_side: there are negative side effects of the plan (wagering that God is) that should be taken into account
+sentence wag_altplan: there is a better alternative plan than wagering that God is that achieves the goal
+
+premise ReasonSilent: undecided
+premise GainLoss: gain_all
+premise Infinite: infinite_gain
+premise Stake: finite_stake
+
+rule Wager: undecided /\ gain_all /\ infinite_gain /\ finite_stake ==> wager_god
+unless Wager: wag_problem
+unless Wager: wag_goal
+unless Wager: wag_impl
+unless Wager: wag_def
+unless Wager: wag_side
+unless Wager: wag_altplan
+
+objection O1: wag_altplan
+objection O2: wag_impl
+assess Conclusion: wager_god

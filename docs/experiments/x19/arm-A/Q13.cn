@@ -1,0 +1,44 @@
+-- Q13. Korematsu v. United States. Scheme S6 (policy), with a second line on the authority of the military leaders (S1). The Court's denial of racial hostility is read as the content of `justified`, not as a separate claim.
+
+sentence war: we are at war with the Japanese Empire
+sentence invasion_feared: the properly constituted military authorities feared an invasion of our West Coast and felt constrained to take proper security measures
+sentence urgency: the military authorities decided that the military urgency of the situation demanded that all citizens of Japanese ancestry be segregated from the West Coast temporarily
+sentence disloyalty: there was evidence of disloyalty on the part of some citizens of Japanese ancestry
+sentence congress_power: Congress, reposing its confidence in this time of war in our military leaders, determined that they should have the power to exclude
+sentence need_great: the military authorities considered that the need for action was great and time was short
+sentence justified: the exclusion actions were not unjustified at the time (they were not taken from hostility to Korematsu or his race)
+sentence pol_problem: the risk of invasion of the West Coast in wartime is not really a problem, or the problem is not well defined
+sentence pol_goal: wartime security is not a desirable goal, or it conflicts with goals we do not wish to sacrifice
+sentence pol_impl: it is not practically possible to carry out the plan (the temporary segregation of citizens of Japanese ancestry from the West Coast)
+sentence pol_def: the plan (the temporary segregation of citizens of Japanese ancestry from the West Coast) is not well defined
+sentence pol_side: there are negative side effects of the plan (the temporary segregation of citizens of Japanese ancestry from the West Coast) that should be taken into account
+sentence pol_altplan: there is a better alternative plan than the temporary segregation of citizens of Japanese ancestry from the West Coast that achieves the goal
+sentence mil_pos: the military authorities is not in a position to know whether the need for the exclusion was great and time was short
+sentence mil_honest: the military authorities is not an honest, trustworthy, reliable source
+sentence mil_assert: the military authorities did not assert the need for the exclusion was great and time was short
+
+premise War: war
+premise Invasion: invasion_feared
+premise Urgency: urgency
+premise Disloyalty: disloyalty
+premise Congress: congress_power
+premise NeedGreat: need_great
+
+-- Line 1 (main scheme S6): the security problem, the exclusion plan and its wartime goal.
+rule SecurityPolicy: war /\ invasion_feared /\ urgency /\ disloyalty ==> justified
+unless SecurityPolicy: pol_problem
+unless SecurityPolicy: pol_goal
+unless SecurityPolicy: pol_impl
+unless SecurityPolicy: pol_def
+unless SecurityPolicy: pol_side
+unless SecurityPolicy: pol_altplan
+
+-- Line 2 (S1, secondary): the authority of the military leaders and of Congress, who judged the need great.
+rule MilitaryJudgment: congress_power /\ need_great ==> justified
+unless MilitaryJudgment: mil_pos
+unless MilitaryJudgment: mil_honest
+unless MilitaryJudgment: mil_assert
+
+objection Q5: pol_side
+objection Q7: mil_pos
+assess Conclusion: justified

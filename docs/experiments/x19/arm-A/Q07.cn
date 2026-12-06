@@ -1,0 +1,19 @@
+-- Q07. King v. Burwell. Scheme D (deductive): a reductio from the Act's own text (natural meaning, qualified individuals on every Exchange) and then the definition of ambiguity.
+
+sentence natural: the phrase "the State that established the Exchange" is given its most natural meaning (limited to State Exchanges)
+sentence qualified_every: the Act contemplates that there will be "qualified individuals" on every Exchange, Federal Exchanges included
+sentence limited_state: the phrase "an Exchange established by the State under [42 U.S.C. §18031]" may be limited in its reach to State Exchanges
+sentence refers_all: the phrase "an Exchange established by the State under [42 U.S.C. §18031]" may refer to all Exchanges, both State and Federal, at least for purposes of the tax credits
+sentence ambiguous: the phrase "an Exchange established by the State under [42 U.S.C. §18031]" is ambiguous
+
+premise NaturalMeaning: natural ==> ~ qualified_every
+premise Contemplates: qualified_every
+premise MayBeLimited: limited_state
+premise MayRefer: refers_all
+
+-- Step 1 (reductio): the natural meaning would leave no qualified individuals on Federal Exchanges, but the Act contemplates them.
+-- Step 2: a phrase that may be limited to State Exchanges and may also refer to all Exchanges is ambiguous.
+rule NotAlwaysNatural: qualified_every ==> ~ natural
+rule Ambiguity: ~ natural /\ limited_state /\ refers_all ==> ambiguous
+
+assess Conclusion: ambiguous

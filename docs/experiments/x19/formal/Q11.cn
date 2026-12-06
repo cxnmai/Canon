@@ -1,0 +1,24 @@
+-- Q11. AT&T v. FCC. Scheme S9 (verbal classification): a corporation (AT&T stands for it) is a "person" by FOIA's definition, and "personal" refers back to "person", so it has "personal privacy". "Person" and "personal" are kept as the text's two words, tied by the premise `adjectival`.
+
+kind entity
+individual corporation of entity: AT&T
+property foia_person of entity: is a "person" as FOIA defines the term, to include an individual, partnership, corporation, association, or public or private organization other than an agency
+property personal_privacy of entity: has "personal privacy" within Exemption 7(C)
+sentence adjectival: "personal" is the adjectival form of "person"
+sentence odd: it would be very odd for an adjectival form of a defined term not to refer back to that defined term
+sentence not_individual: in Exemption 7(C) Congress did not refer to "the privacy of any individual" or some variant thereof, but used the phrase "personal privacy"
+sentence pp_class: AT&T does not really fit being a "person" as FOIA defines it on the evidence given
+sentence pp_rule: being a "person" as FOIA defines it is not an accepted definition of having "personal privacy" in Exemption 7(C) but one stipulated or contested for this dispute
+sentence pp_kind: being a "person" as FOIA defines it is not convertible with having "personal privacy" in Exemption 7(C) but only a sign or part of it, so fitting it makes having "personal privacy" in Exemption 7(C) only presumably
+
+premise Defined: foia_person corporation
+premise Adjectival: adjectival
+premise Odd: odd
+premise Wording: not_individual
+
+rule PersonalPrivacy: foia_person corporation /\ adjectival /\ odd /\ not_individual ==> personal_privacy corporation
+unless PersonalPrivacy: pp_class
+unless PersonalPrivacy: pp_rule
+unless PersonalPrivacy: pp_kind
+
+assess Conclusion: personal_privacy corporation

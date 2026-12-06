@@ -1,0 +1,42 @@
+-- Q01. Sen. Chris Murphy on the gun lobby. Scheme S4 (sample): two samples of 2016 contests (referendums, Senate races) support a claim about the whole.
+
+sentence referendums: in 2016 four states had gun-law referendums on their ballot and three passed
+sentence senate_races: the winners of three top 2016 U.S. Senate races (New Hampshire, Pennsylvania, Nevada) all won with the support of advocates in the anti-gun-violence movement
+sentence unsustainable: advocating gun-safety laws is politically unsustainable because the gun lobby will defeat those who advocate them
+sentence ref_sig: the pattern in the sample (three of four 2016 gun-law referendums passed) is not clear-cut enough, or not in the right direction, to support the inference about the political fate of gun-safety advocacy
+sentence ref_rep: the sample is not representative of the political fate of gun-safety advocacy
+sentence ref_stab: the pattern is not stable across all the circumstances about which we wish to infer the political fate of gun-safety advocacy
+sentence ref_size: the sample is not large enough and reliable enough to support the inference about the political fate of gun-safety advocacy
+sentence ref_valid: the sample is not measured in a way that gives valid information about the political fate of gun-safety advocacy
+sentence ref_alt: external considerations invalidate the claim about the political fate of gun-safety advocacy
+sentence sen_sig: the pattern in the sample (three top 2016 Senate winners had the support of the anti-gun-violence movement) is not clear-cut enough, or not in the right direction, to support the inference about the political fate of gun-safety advocacy
+sentence sen_rep: the sample is not representative of the political fate of gun-safety advocacy
+sentence sen_stab: the pattern is not stable across all the circumstances about which we wish to infer the political fate of gun-safety advocacy
+sentence sen_size: the sample is not large enough and reliable enough to support the inference about the political fate of gun-safety advocacy
+sentence sen_valid: the sample is not measured in a way that gives valid information about the political fate of gun-safety advocacy
+sentence sen_alt: external considerations invalidate the claim about the political fate of gun-safety advocacy
+
+premise Referendums: referendums
+premise SenateRaces: senate_races
+
+-- Line 1 of support: the 2016 gun-law referendums.
+rule ReferendumRecord: referendums ==> ~ unsustainable
+unless ReferendumRecord: ref_sig
+unless ReferendumRecord: ref_rep
+unless ReferendumRecord: ref_stab
+unless ReferendumRecord: ref_size
+unless ReferendumRecord: ref_valid
+unless ReferendumRecord: ref_alt
+
+-- Line 2 of support: the 2016 Senate races.
+rule SenateRecord: senate_races ==> ~ unsustainable
+unless SenateRecord: sen_sig
+unless SenateRecord: sen_rep
+unless SenateRecord: sen_stab
+unless SenateRecord: sen_size
+unless SenateRecord: sen_valid
+unless SenateRecord: sen_alt
+
+objection Q2: ref_rep
+objection Q10: sen_size
+assess Conclusion: ~ unsustainable

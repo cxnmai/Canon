@@ -1,0 +1,34 @@
+-- Q20. Noonan. Scheme S9 (verbal classification): a being conceived by human parents, or one with a human genetic code, is human; the fetus is such a being.
+
+kind being
+individual fetus of being: the fetus, the new being at conception
+property human of being: is human
+property conceived_by_human_parents of being: is conceived by human parents
+property human_code of being: has a human genetic code
+sentence par_class: the fetus does not really fit being conceived by human parents on the evidence given
+sentence par_rule: being conceived by human parents is not an accepted definition of being human but one stipulated or contested for this dispute
+sentence par_kind: being conceived by human parents is not convertible with being human but only a sign or part of it, so fitting it makes being human only presumably
+sentence cod_class: the new being at conception does not really fit having a human genetic code on the evidence given
+sentence cod_rule: having a human genetic code is not an accepted definition of being human but one stipulated or contested for this dispute
+sentence cod_kind: having a human genetic code is not convertible with being human but only a sign or part of it, so fitting it makes being human only presumably
+
+premise ParentsCriterion: "Every being that is conceived by human parents is human."
+premise CodeCriterion: "Every being that has a human genetic code is human."
+premise Conceived: conceived_by_human_parents fetus
+premise Code: human_code fetus
+
+-- Line 1: the criterion of humanity (conception by human parents).
+rule ByParents: conceived_by_human_parents fetus ==> human fetus
+unless ByParents: par_class
+unless ByParents: par_rule
+unless ByParents: par_kind
+
+-- Line 2: the positive argument (the human genetic code received at conception).
+rule ByCode: human_code fetus ==> human fetus
+unless ByCode: cod_class
+unless ByCode: cod_rule
+unless ByCode: cod_kind
+
+objection Q2: par_rule
+objection Q6: cod_kind
+assess Conclusion: human fetus

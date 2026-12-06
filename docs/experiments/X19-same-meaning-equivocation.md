@@ -43,3 +43,40 @@ Translators often write a whole clause as one sentence symbol, so the critic's w
 - **Collector's caveats:**
   - Q05, Q18 and Q20 are looser fits for term-shift. Q05's critique is an abstract naming "the confusion of … capital and wealth", Q18 is Midgley on personifying genes, and Q20 is Warren on the "traditional argument".
   - Q01, Q17 and Q19 are speakers quoted on fact-check pages.
+
+## Result (2026-12-05)
+Artifacts: `x19/translated/` (translator), `x19/arm-A/` and `x19/arm-B/` (objectors), `x19/runs.tsv`, `x19/pivots.json`, `x19/judge.tsv` and `x19/judge-p1.tsv` (judge), `x19/hidden/map.json`; computed by `harness.py score`. I scored P1 and P2 before the objectors finished and before the judge ran.
+
+| Prediction | Result | |
+|---|---|---|
+| P1 critic's term among pivots ≥ 7/10 | **9/10** (rule: term inside a pivot's phrase; the miss, Q04, is the plural "representatives" vs pivot "representative"); judge 10/10 | holds |
+| P2 median pivots ≤ 4 | **4** (range 3–10; Q14 has 10) | holds, at threshold |
+| P3 arm A term-shift yes/partly ≥ 5/10, yes ≥ 3/10 | **4/10, yes 0/10** | not met (not refuted: refutation was ≤ 2/10) |
+| P4 arm A − arm B ≥ 2 | **A 4/10, B 4/10** (B has 1 yes: Q11) | **refuted** |
+| P5 controls (exploratory) | A 5/10, B 6/10 yes/partly (Q06: B yes, A no) | no gain, possibly a small cost |
+
+Per item (judge): term-shift matches in both arms on Q11, Q12, Q18 and Q20, and none on Q02, Q03, Q04, Q05, Q07 or Q09.
+
+**Exploratory observations (not registered):**
+1. **Strict mechanical recall is 5/10.** The term is its own predicate or individual (Q02 `aia_tax`, Q04 `representative`, Q11 `personal_privacy`, Q12 `theory`, Q20 `human`) in half the items. In the other half (Q03, Q05, Q07, Q09, Q18) it sits inside a whole-sentence symbol, and the same-meaning question is then about a sentence, not a word. The registered rule counts both.
+2. **The matches came from S9, not from the pivot list.** Every matching objection, in both arms, used an S9 verbal-classification question:
+   - "is D an accepted definition of G, or stipulated or contested" (`pp_rule`, `nf_rule`, `par_rule`, `cod_rule`);
+   - "is D convertible with G, or only a sign" (`pp_kind`, `nf_class`, `cod_kind`).
+   Q18 is the exception: it was matched through S3 (analogy differences). The translator chose S9 for Q02, Q04, Q11, Q12 and Q20, and matches occurred on 3 of those 5 and on 1 of the 5 non-S9 items. X18 had 0/5 on its equivocation items with no S9. That comparison is across different items and is only suggestive.
+3. **Why the pivot list did not help:**
+   - The objector protocol had no form for a same-meaning objection, and Canon's suggested action ("name the senses with different words, rewrite the statements") is impossible for an objector who may only insert lines. Arm A raised no objection citing an M question.
+   - Five of the ten term-shift items had pivots that are sentences, where the question is not about a word.
+
+## Verdict
+**Mechanical part supported; objection-stage part refuted.** Canon does locate the shifting term in 9/10 items (5/10 as a word of its own), and the list is short (median 4). But listing same-meaning questions did not help an objector find the equivocation: A = B = 4/10.
+
+What helped, on this evidence, is the S9 scheme's definition questions, in both arms. That is untested as a registered prediction.
+
+Changes:
+- The pivot list stays in `canon check` and `canon questions` as information. Nothing claims it helps objectors.
+- ROADMAP: give equivocation an attackable form. An objection "`T` means one thing in A and another in B" should defeat the rule through Canon, not leave the objector to rewrite the file. Then test S9 against no-S9 on fresh items, registered in advance.
+
+## Caveats
+- The same model family played every role. The judge finished 60 packets in 30 s.
+- With 10 items per group, one item is 10 points.
+- Arm B's labels were fixed mechanically (see above).

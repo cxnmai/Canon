@@ -1,0 +1,35 @@
+-- Q17. President Trump on health insurance. Scheme S5 (causal): crossing state lines produces competition, and competition brings premiums down.
+
+sentence no_competition: it is almost impossible now for insurance companies to compete in different states
+sentence cross_lines: insurers will be able to sell across state lines (it is in a popular bill, and that will come)
+sentence competition: there will be tremendous competition, with insurance companies bidding and forms of insurance not available now
+sentence premiums_down: premiums will be down 60 and 70 percent
+sentence cmp_mech: there is no real correlation between insurers crossing state lines and competition among insurers, or it is a coincidence, or there are alternative causal factors
+sentence cmp_eff: the causal mechanism from insurers crossing state lines to competition among insurers is not strong enough to produce the effect
+sentence cmp_appl: the causal mechanism from insurers crossing state lines to competition among insurers does not apply in this case
+sentence cmp_interv: intervening factors undermine the causal mechanism from insurers crossing state lines to competition among insurers
+sentence pre_mech: there is no real correlation between competition among insurers and premiums falling 60 to 70 percent, or it is a coincidence, or there are alternative causal factors
+sentence pre_eff: the causal mechanism from competition among insurers to premiums falling 60 to 70 percent is not strong enough to produce the effect
+sentence pre_appl: the causal mechanism from competition among insurers to premiums falling 60 to 70 percent does not apply in this case
+sentence pre_interv: intervening factors undermine the causal mechanism from competition among insurers to premiums falling 60 to 70 percent
+
+premise Barrier: no_competition
+premise CrossLines: cross_lines
+
+-- Step 1: crossing state lines produces competition.
+rule LinesCompetition: no_competition /\ cross_lines ==> competition
+unless LinesCompetition: cmp_mech
+unless LinesCompetition: cmp_eff
+unless LinesCompetition: cmp_appl
+unless LinesCompetition: cmp_interv
+
+-- Step 2: competition brings premiums down ("that's the way it works").
+rule CompetitionPremiums: competition ==> premiums_down
+unless CompetitionPremiums: pre_mech
+unless CompetitionPremiums: pre_eff
+unless CompetitionPremiums: pre_appl
+unless CompetitionPremiums: pre_interv
+
+objection O1: pre_eff
+objection O2: cmp_interv
+assess Conclusion: premiums_down

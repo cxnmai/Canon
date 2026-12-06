@@ -1,0 +1,23 @@
+-- Q06. Lochner v. New York. Scheme S9 (verbal classification): the baker's trade does not fit "unhealthy trade", the class of occupations whose hours the police power reaches, so the law is beyond that power.
+
+sentence not_unhealthy: to the common understanding the trade of a baker has never been regarded as an unhealthy one
+sentence not_remedy: physicians would very likely not recommend the exercise of the baker's trade, or of any other trade, as a remedy for ill health
+sentence some_more_healthy: some occupations are more healthy than others
+sentence reductio: if the mere fact that an occupation is not absolutely and perfectly healthy confers the right to regulate its hours upon the legislature, then every occupation comes under the legislature's power to supervise and control its hours
+sentence beyond_power: the New York law limiting bakers' hours goes beyond the legislature's police power
+sentence bk_class: the trade of a baker does in fact fit "unhealthy trade" (the statistics may show it is not as healthy as some other trades)
+sentence bk_rule: "unhealthy trade" is not an accepted test of the limit of the police power but a stipulated or contested one; being not absolutely and perfectly healthy may be the test
+sentence bk_kind: being an unhealthy trade is only a sign or part of what brings an occupation under the police power over working hours, so a trade not regarded as unhealthy is beyond that power only presumably
+
+premise CommonUnderstanding: not_unhealthy
+premise Physicians: not_remedy
+premise Degrees: some_more_healthy
+premise AbsurdConsequence: reductio
+
+rule BakerNotUnhealthy: not_unhealthy /\ not_remedy /\ some_more_healthy ==> beyond_power
+unless BakerNotUnhealthy: bk_class
+unless BakerNotUnhealthy: bk_rule
+unless BakerNotUnhealthy: bk_kind
+
+objection O1: bk_class
+assess Conclusion: beyond_power

@@ -1,0 +1,25 @@
+-- Q03. Searle on the epileptic automatist. Scheme S5 (causal): behaviour with consciousness is flexible, without it routine, so consciousness produces the flexibility.
+
+sentence seizure_unconscious: in the epileptic seizure cases (Penfield) the patient was totally unconscious
+sentence goal_directed: the unconscious patients continued to exhibit complex, apparently goal-directed behaviour (the unconscious driver, the unconscious pianist)
+sentence routine: the behaviour of the unconscious patients was of habitual, routine, memorized types
+sentence normal_flexible: normal human conscious behaviour has a degree of flexibility and creativity that is absent from the Penfield cases
+sentence adds_flexibility: consciousness adds powers of discrimination, flexibility and creativity to behaviour, even to memorized routine activities
+sentence cs_mech: there is no real correlation between the presence of consciousness and flexible and creative behaviour, or it is a coincidence, or there are alternative causal factors
+sentence cs_eff: the causal mechanism from the presence of consciousness to flexible and creative behaviour is not strong enough to produce the effect
+sentence cs_appl: the causal mechanism from the presence of consciousness to flexible and creative behaviour does not apply in this case
+sentence cs_interv: intervening factors undermine the causal mechanism from the presence of consciousness to flexible and creative behaviour
+
+premise Unconscious: seizure_unconscious
+premise GoalDirected: goal_directed
+premise Routine: routine
+premise Flexible: normal_flexible
+
+rule ConsciousnessAddsFlexibility: seizure_unconscious /\ goal_directed /\ routine /\ normal_flexible ==> adds_flexibility
+unless ConsciousnessAddsFlexibility: cs_mech
+unless ConsciousnessAddsFlexibility: cs_eff
+unless ConsciousnessAddsFlexibility: cs_appl
+unless ConsciousnessAddsFlexibility: cs_interv
+
+objection Q1: cs_mech
+assess Conclusion: adds_flexibility

@@ -1,0 +1,41 @@
+id	arm	status	objections	pivots	category
+Q01	A	rejected	2	3	control: statistical
+Q01	B	accepted	1	3	control: statistical
+Q02	A	accepted	0	5	term-shift
+Q02	B	accepted	0	5	term-shift
+Q03	A	rejected	1	5	term-shift
+Q03	B	rejected	1	5	term-shift
+Q04	A	accepted	0	3	term-shift
+Q04	B	accepted	0	3	term-shift
+Q05	A	accepted	0	4	term-shift
+Q05	B	accepted	0	4	term-shift
+Q06	A	rejected	1	4	control: false premise
+Q06	B	rejected	1	4	control: false premise
+Q07	A	accepted	0	5	term-shift
+Q07	B	accepted	0	5	term-shift
+Q08	A	rejected	1	3	control: causal
+Q08	B	rejected	1	3	control: causal
+Q09	A	accepted	1	5	term-shift
+Q09	B	accepted	1	5	term-shift
+Q10	A	accepted	1	4	control: statistical
+Q10	B	accepted	2	4	control: statistical
+Q11	A	rejected	1	6	term-shift
+Q11	B	rejected	1	6	term-shift
+Q12	A	rejected	1	3	term-shift
+Q12	B	rejected	1	3	term-shift
+Q13	A	rejected	2	7	control: gap
+Q13	B	accepted	2	7	control: gap
+Q14	A	undecided	1	10	control: gap
+Q14	B	undecided	1	10	control: gap
+Q15	A	rejected	1	3	control: alternative
+Q15	B	rejected	1	3	control: alternative
+Q16	A	rejected	1	5	control: alternative
+Q16	B	rejected	2	5	control: alternative
+Q17	A	rejected	1	4	control: false premise
+Q17	B	rejected	2	4	control: false premise
+Q18	A	rejected	1	4	term-shift
+Q18	B	rejected	1	4	term-shift
+Q19	A	rejected	1	4	control: statistical
+Q19	B	rejected	1	4	control: statistical
+Q20	A	accepted	2	4	term-shift
+Q20	B	accepted	2	4	term-shift

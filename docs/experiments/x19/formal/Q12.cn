@@ -1,0 +1,27 @@
+-- Q12. Dover Area School District. Scheme S9 (verbal classification): from the classification of Darwin's Theory as a "theory" to what follows for theories. Only the "not a fact" claim is the goal; the "continues to be tested" claim is a second rule on the same classification.
+
+kind explanation
+individual darwin of explanation: Darwin's Theory
+property theory of explanation: is a theory, defined as a well-tested explanation that unifies a broad range of observations
+property fact of explanation: is a fact
+property keeps_tested of explanation: continues to be tested as new evidence is discovered
+sentence tst_class: Darwin's Theory does not really fit being a theory on the evidence given
+sentence tst_rule: being a theory is not an accepted definition of continuing to be tested as new evidence is discovered but one stipulated or contested for this dispute
+sentence tst_kind: being a theory is not convertible with continuing to be tested as new evidence is discovered but only a sign or part of it, so fitting it makes continuing to be tested as new evidence is discovered only presumably
+sentence nf_class: Darwin's Theory does not really fit being a theory in the sense that excludes being a fact
+sentence nf_rule: being a theory is not an accepted definition of the claim that Darwin's Theory is not a fact but one stipulated or contested for this dispute
+sentence nf_kind: being a theory is not convertible with the claim that Darwin's Theory is not a fact but only a sign or part of it, so fitting it makes the claim that Darwin's Theory is not a fact only presumably
+
+premise IsTheory: theory darwin
+
+rule StillTested: theory darwin ==> keeps_tested darwin
+unless StillTested: tst_class
+unless StillTested: tst_rule
+unless StillTested: tst_kind
+
+rule NotFact: theory darwin ==> ~ fact darwin
+unless NotFact: nf_class
+unless NotFact: nf_rule
+unless NotFact: nf_kind
+
+assess Conclusion: ~ fact darwin

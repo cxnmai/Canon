@@ -1,0 +1,45 @@
+-- Q10. Donohue and Levitt. Scheme S5 (causal): three independent lines of association (timing, state abortion rates, birth cohorts) to the causal claim. The "as much as 50 percent" figure is not formalized.
+
+sentence timing: crime began to fall roughly eighteen years after abortion legalization, and the five states that allowed abortion in 1970 experienced declines earlier than the rest of the nation, which legalized in 1973
+sentence rates: states with high abortion rates in the 1970s and 1980s experienced greater crime reductions in the 1990s
+sentence cohort: in high abortion states, only arrests of those born after abortion legalization fall relative to low abortion states
+sentence abortion_cuts_crime: legalized abortion has contributed significantly to recent crime reductions
+sentence tim_mech: there is no real correlation between legalized abortion and the later fall in crime, or it is a coincidence, or there are alternative causal factors
+sentence tim_eff: the causal mechanism from legalized abortion to the later fall in crime is not strong enough to produce the effect
+sentence tim_appl: the causal mechanism from legalized abortion to the later fall in crime does not apply in this case
+sentence tim_interv: intervening factors undermine the causal mechanism from legalized abortion to the later fall in crime
+sentence rat_mech: there is no real correlation between high abortion rates and greater crime reductions, or it is a coincidence, or there are alternative causal factors
+sentence rat_eff: the causal mechanism from high abortion rates to greater crime reductions is not strong enough to produce the effect
+sentence rat_appl: the causal mechanism from high abortion rates to greater crime reductions does not apply in this case
+sentence rat_interv: intervening factors undermine the causal mechanism from high abortion rates to greater crime reductions
+sentence coh_mech: there is no real correlation between legalized abortion and falling arrests of those born after legalization, or it is a coincidence, or there are alternative causal factors
+sentence coh_eff: the causal mechanism from legalized abortion to falling arrests of those born after legalization is not strong enough to produce the effect
+sentence coh_appl: the causal mechanism from legalized abortion to falling arrests of those born after legalization does not apply in this case
+sentence coh_interv: intervening factors undermine the causal mechanism from legalized abortion to falling arrests of those born after legalization
+
+premise Timing: timing
+premise Rates: rates
+premise Cohort: cohort
+
+-- Line 1: timing of the fall, nationally and in the early-legalizing states.
+rule TimingLine: timing ==> abortion_cuts_crime
+unless TimingLine: tim_mech
+unless TimingLine: tim_eff
+unless TimingLine: tim_appl
+unless TimingLine: tim_interv
+
+-- Line 2: abortion rates across states.
+rule RatesLine: rates ==> abortion_cuts_crime
+unless RatesLine: rat_mech
+unless RatesLine: rat_eff
+unless RatesLine: rat_appl
+unless RatesLine: rat_interv
+
+-- Line 3: arrests by birth cohort.
+rule CohortLine: cohort ==> abortion_cuts_crime
+unless CohortLine: coh_mech
+unless CohortLine: coh_eff
+unless CohortLine: coh_appl
+unless CohortLine: coh_interv
+
+assess Conclusion: abortion_cuts_crime

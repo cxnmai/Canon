@@ -1,0 +1,37 @@
+-- Q09. Kelo v. City of New London. Scheme S7 (generalizing): from the course of state decisions and from this Court's cases to the definition of "public use".
+
+sentence state_trend: while many state courts in the mid-19th century endorsed "use by the public" as the definition of public use, that narrow view steadily eroded over time
+sentence court_broad: when this Court began applying the Fifth Amendment to the States at the close of the 19th century, it embraced the broader interpretation of public use as "public purpose"
+sentence cases_broad: without exception, this Court's cases have defined the concept of public use broadly
+sentence deference: this Court has a longstanding policy of deference to legislative judgments in this field
+sentence use_is_purpose: "public use" is properly defined as "public purpose"
+sentence hist_accept: the attributes (the narrow view eroded among state courts and this Court embraced "public purpose") are not really true of each case, or are poorly supported impressions
+sentence hist_relev: the cases do not bear on the conclusion about the proper definition of public use, or they are not typical
+sentence hist_suff: the attributes could be true and relevant yet the conclusion about the proper definition of public use wrong: more needs to be known
+sentence hist_dial: the cases have other attributes or there are counter-cases, or the conclusion about the proper definition of public use is too strong or too weak
+sentence case_accept: the attributes (this Court's cases define public use broadly, reflecting deference) are not really true of each case, or are poorly supported impressions
+sentence case_relev: the cases do not bear on the conclusion about the proper definition of public use, or they are not typical
+sentence case_suff: the attributes could be true and relevant yet the conclusion about the proper definition of public use wrong: more needs to be known
+sentence case_dial: the cases have other attributes or there are counter-cases, or the conclusion about the proper definition of public use is too strong or too weak
+
+premise StateCourts: state_trend
+premise CourtEmbraced: court_broad
+premise CasesBroad: cases_broad
+premise Deference: deference
+
+-- Line 1: the historical trend, state and federal.
+rule HistoricalTrend: state_trend /\ court_broad ==> use_is_purpose
+unless HistoricalTrend: hist_accept
+unless HistoricalTrend: hist_relev
+unless HistoricalTrend: hist_suff
+unless HistoricalTrend: hist_dial
+
+-- Line 2: the Court's own cases.
+rule OurCases: cases_broad /\ deference ==> use_is_purpose
+unless OurCases: case_accept
+unless OurCases: case_relev
+unless OurCases: case_suff
+unless OurCases: case_dial
+
+objection O1: case_dial
+assess Conclusion: use_is_purpose

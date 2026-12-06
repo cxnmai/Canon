@@ -1,0 +1,133 @@
+{
+ "Q01": {
+  "senate_races": "the winners of three top 2016 U.S. Senate races (New Hampshire, Pennsylvania, Nevada) all won with the support of advocates in the anti-gun-violence movement",
+  "unsustainable": "advocating gun-safety laws is politically unsustainable because the gun lobby will defeat those who advocate them",
+  "referendums": "in 2016 four states had gun-law referendums on their ballot and three passed"
+ },
+ "Q02": {
+  "aia_tax": "is a \"tax\" within the Anti-Injunction Act's \"any tax\"",
+  "any_tax_not_penalty": "there is no immediate reason to think that a statute applying to \"any tax\" would apply to a \"penalty\"",
+  "labelled_penalty": "Congress labelled this exaction a \"penalty\" rather than a \"tax\"",
+  "others_taxes": "the Affordable Care Act describes many other exactions it creates as \"taxes\"",
+  "payment": "the payment required by the individual mandate"
+ },
+ "Q03": {
+  "adds_flexibility": "consciousness adds powers of discrimination, flexibility and creativity to behaviour, even to memorized routine activities",
+  "goal_directed": "the unconscious patients continued to exhibit complex, apparently goal-directed behaviour (the unconscious driver, the unconscious pianist)",
+  "normal_flexible": "normal human conscious behaviour has a degree of flexibility and creativity that is absent from the Penfield cases",
+  "routine": "the behaviour of the unconscious patients was of habitual, routine, memorized types",
+  "seizure_unconscious": "in the epileptic seizure cases (Penfield) the patient was totally unconscious"
+ },
+ "Q04": {
+  "judge": "an elected judge",
+  "representative": "is a \"representative\" within \u00a7 2",
+  "winner": "has prevailed in a popular election"
+ },
+ "Q05": {
+  "output_grows_at_g": "output grows at the rate of growth of the economy, g",
+  "r_gt_g": "the average annual rate of return on capital (r) is greater than the rate of growth of the economy (g)",
+  "wealth_faster": "wealth accumulated in the past grows more rapidly than output and wages",
+  "wealth_grows_at_r": "wealth accumulated in the past grows at the average annual rate of return on capital, r"
+ },
+ "Q06": {
+  "beyond_power": "the New York law limiting bakers' hours goes beyond the legislature's police power",
+  "not_remedy": "physicians would very likely not recommend the exercise of the baker's trade, or of any other trade, as a remedy for ill health",
+  "not_unhealthy": "to the common understanding the trade of a baker has never been regarded as an unhealthy one",
+  "some_more_healthy": "some occupations are more healthy than others"
+ },
+ "Q07": {
+  "ambiguous": "the phrase \"an Exchange established by the State under [42 U.S.C. \u00a718031]\" is ambiguous",
+  "limited_state": "the phrase \"an Exchange established by the State under [42 U.S.C. \u00a718031]\" may be limited in its reach to State Exchanges",
+  "natural": "the phrase \"the State that established the Exchange\" is given its most natural meaning (limited to State Exchanges)",
+  "qualified_every": "the Act contemplates that there will be \"qualified individuals\" on every Exchange, Federal Exchanges included",
+  "refers_all": "the phrase \"an Exchange established by the State under [42 U.S.C. \u00a718031]\" may refer to all Exchanges, both State and Federal, at least for purposes of the tax credits"
+ },
+ "Q08": {
+  "episodes": "in episodes of large fiscal adjustments in OECD countries from 1970 to 2007, adjustments based on spending cuts and no tax increases more often reduced deficits and debt over GDP ratios, and less often created recessions, than adjustments based on tax increases",
+  "regression": "simple regression analysis confirms these results",
+  "spending_better": "fiscal adjustments based on spending cuts rather than tax increases are more likely to reduce deficits and debt over GDP ratios and less likely to create recessions"
+ },
+ "Q09": {
+  "cases_broad": "without exception, this Court's cases have defined the concept of public use broadly",
+  "deference": "this Court has a longstanding policy of deference to legislative judgments in this field",
+  "use_is_purpose": "\"public use\" is properly defined as \"public purpose\"",
+  "court_broad": "when this Court began applying the Fifth Amendment to the States at the close of the 19th century, it embraced the broader interpretation of public use as \"public purpose\"",
+  "state_trend": "while many state courts in the mid-19th century endorsed \"use by the public\" as the definition of public use, that narrow view steadily eroded over time"
+ },
+ "Q10": {
+  "abortion_cuts_crime": "legalized abortion has contributed significantly to recent crime reductions",
+  "cohort": "in high abortion states, only arrests of those born after abortion legalization fall relative to low abortion states",
+  "rates": "states with high abortion rates in the 1970s and 1980s experienced greater crime reductions in the 1990s",
+  "timing": "crime began to fall roughly eighteen years after abortion legalization, and the five states that allowed abortion in 1970 experienced declines earlier than the rest of the nation, which legalized in 1973"
+ },
+ "Q11": {
+  "adjectival": "\"personal\" is the adjectival form of \"person\"",
+  "corporation": "AT&T",
+  "foia_person": "is a \"person\" as FOIA defines the term, to include an individual, partnership, corporation, association, or public or private organization other than an agency",
+  "not_individual": "in Exemption 7(C) Congress did not refer to \"the privacy of any individual\" or some variant thereof, but used the phrase \"personal privacy\"",
+  "odd": "it would be very odd for an adjectival form of a defined term not to refer back to that defined term",
+  "personal_privacy": "has \"personal privacy\" within Exemption 7(C)"
+ },
+ "Q12": {
+  "darwin": "Darwin's Theory",
+  "fact": "is a fact",
+  "theory": "is a theory, defined as a well-tested explanation that unifies a broad range of observations"
+ },
+ "Q13": {
+  "congress_power": "Congress, reposing its confidence in this time of war in our military leaders, determined that they should have the power to exclude",
+  "justified": "the exclusion actions were not unjustified at the time (they were not taken from hostility to Korematsu or his race)",
+  "need_great": "the military authorities considered that the need for action was great and time was short",
+  "disloyalty": "there was evidence of disloyalty on the part of some citizens of Japanese ancestry",
+  "invasion_feared": "the properly constituted military authorities feared an invasion of our West Coast and felt constrained to take proper security measures",
+  "urgency": "the military authorities decided that the military urgency of the situation demanded that all citizens of Japanese ancestry be segregated from the West Coast temporarily",
+  "war": "we are at war with the Japanese Empire"
+ },
+ "Q14": {
+  "clear_idea_principle": "if I have a vivid and clear thought of something, God could have created it in a way that exactly corresponds to my thought",
+  "essence_thinking": "my essence consists solely in my being a thinking thing",
+  "exist_thinking": "I know that I exist and that nothing else belongs to my nature or essence except that I am a thinking thing",
+  "god_separable": "the mind and the body can be separated by God",
+  "god_separates_distinct": "things that can be separated by God are distinct from one another (are two)",
+  "idea_self": "I have a vivid and clear idea of myself as something that thinks and is not extended, and a clear idea of body as something extended that does not think",
+  "mind_distinct": "my mind is a distinct thing from my body",
+  "mind_is_me": "my mind is me",
+  "really_distinct": "I am really distinct from my body and can exist without it",
+  "think_apart": "I can think vividly and clearly of the mind apart from the body"
+ },
+ "Q15": {
+  "arsenate_found": "the data show evidence for arsenate in macromolecules that normally contain phosphate, most notably nucleic acids and proteins, in strain GFAJ-1 of the Halomonadaceae isolated from Mono Lake, CA",
+  "others_possible": "it is theoretically possible that some other elements in the periodic table could serve the same functions",
+  "substitutes": "strain GFAJ-1 substitutes arsenic for phosphorus to sustain its growth"
+ },
+ "Q16": {
+  "finite_stake": "what you stake is finite",
+  "gain_all": "if you wager that God is and you gain, you gain all; if you lose, you lose nothing",
+  "infinite_gain": "there is an infinity of an infinitely happy life to gain, a chance of gain against a finite number of chances of loss",
+  "undecided": "reason can decide nothing about whether God is or He is not",
+  "wager_god": "you should wager, without hesitation, that God is"
+ },
+ "Q17": {
+  "competition": "there will be tremendous competition, with insurance companies bidding and forms of insurance not available now",
+  "cross_lines": "insurers will be able to sell across state lines (it is in a popular bill, and that will come)",
+  "no_competition": "it is almost impossible now for insurance companies to compete in different states",
+  "premiums_down": "premiums will be down 60 and 70 percent"
+ },
+ "Q18": {
+  "gangsters_survive": "successful Chicago gangsters have survived in a highly competitive world",
+  "genes_ruthless": "a predominant quality to be expected in a successful gene is ruthless selfishness",
+  "genes_survive": "our genes have survived, in some cases for millions of years, in a highly competitive world",
+  "like_gangsters": "our genes are like successful Chicago gangsters"
+ },
+ "Q19": {
+  "british": "in 2016 the British Government pegged the warming at 0.01 degrees Celsius",
+  "margin": "the margin of error is 0.1 degree, not 0.01",
+  "meaningless": "the increases are well within the margin of error and so are statistically meaningless",
+  "noaa": "in 2016 NOAA said the Earth warmed by 0.04 degrees Celsius"
+ },
+ "Q20": {
+  "fetus": "the fetus, the new being at conception",
+  "human": "is human",
+  "human_code": "has a human genetic code",
+  "conceived_by_human_parents": "is conceived by human parents"
+ }
+}

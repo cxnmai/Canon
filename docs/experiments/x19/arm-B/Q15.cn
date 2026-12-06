@@ -1,0 +1,23 @@
+-- Q15. Wolfe-Simon et al. Scheme S5 (causal, correlation-to-cause): arsenate found in macromolecules that normally contain phosphate is read as arsenic substituting for phosphorus in sustaining growth.
+
+sentence six_elements: life is mostly composed of carbon, hydrogen, nitrogen, oxygen, sulfur and phosphorus, which make up nucleic acids, proteins and lipids
+sentence others_possible: it is theoretically possible that some other elements in the periodic table could serve the same functions
+sentence arsenate_found: the data show evidence for arsenate in macromolecules that normally contain phosphate, most notably nucleic acids and proteins, in strain GFAJ-1 of the Halomonadaceae isolated from Mono Lake, CA
+sentence substitutes: strain GFAJ-1 substitutes arsenic for phosphorus to sustain its growth
+sentence ars_mech: there is no real correlation between arsenate in the macromolecules of GFAJ-1 and the bacterium's use of arsenic in place of phosphorus to sustain its growth, or it is a coincidence, or there are alternative causal factors
+sentence ars_eff: the causal mechanism from arsenate in the macromolecules of GFAJ-1 to the bacterium's use of arsenic in place of phosphorus to sustain its growth is not strong enough to produce the effect
+sentence ars_appl: the causal mechanism from arsenate in the macromolecules of GFAJ-1 to the bacterium's use of arsenic in place of phosphorus to sustain its growth does not apply in this case
+sentence ars_interv: intervening factors undermine the causal mechanism from arsenate in the macromolecules of GFAJ-1 to the bacterium's use of arsenic in place of phosphorus to sustain its growth
+
+premise SixElements: six_elements
+premise OthersPossible: others_possible
+premise ArsenateFound: arsenate_found
+
+rule Substitution: others_possible /\ arsenate_found ==> substitutes
+unless Substitution: ars_mech
+unless Substitution: ars_eff
+unless Substitution: ars_appl
+unless Substitution: ars_interv
+
+objection O1: ars_mech
+assess Conclusion: substitutes

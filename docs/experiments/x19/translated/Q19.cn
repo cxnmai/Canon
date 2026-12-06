@@ -1,0 +1,26 @@
+-- Q19. Sen. Inhofe on temperature records. Scheme S8 (probabilistic evidence): increases of 0.04 and 0.01 degrees reported against a margin of error of 0.1 degree. The further remark about the models' predictions is not formalized.
+
+sentence touted: the Obama administration touted 2014, 2015 and 2016 as the hottest years on record
+sentence noaa: in 2016 NOAA said the Earth warmed by 0.04 degrees Celsius
+sentence british: in 2016 the British Government pegged the warming at 0.01 degrees Celsius
+sentence margin: the margin of error is 0.1 degree, not 0.01
+sentence meaningless: the increases are well within the margin of error and so are statistically meaningless
+sentence mg_transp: the reported probability (the 2016 increases of 0.04 and 0.01 degrees against a margin of error of 0.1 degree) is that of the evidence given the hypothesis, read as the probability of the hypothesis (the claim that the record years were hotter than earlier years) given the evidence
+sentence mg_base: the base rate (prior probability) of the claim that the record years were hotter than earlier years has been left out
+sentence mg_altern: the improbability of the evidence under one explanation is used without comparing its likelihood under the alternative
+sentence mg_indep: probabilities are multiplied without empirical justification that the events are independent
+sentence mg_signif: statistical significance is read as the probability that the claim that the record years were hotter than earlier years is true, or as the size or importance of the effect
+
+premise Touted: touted
+premise Noaa: noaa
+premise British: british
+premise Margin: margin
+
+rule WithinMargin: noaa /\ british /\ margin ==> meaningless
+unless WithinMargin: mg_transp
+unless WithinMargin: mg_base
+unless WithinMargin: mg_altern
+unless WithinMargin: mg_indep
+unless WithinMargin: mg_signif
+
+assess Conclusion: meaningless

@@ -1,0 +1,24 @@
+-- Q04. Chisom v. Roemer. Scheme S9 (verbal classification): the word "representative" names the winner of a popular election; an elected judge is one.
+
+kind official
+individual judge of official: an elected judge
+property winner of official: has prevailed in a popular election
+property representative of official: is a "representative" within § 2
+sentence exec_reps: executive officers such as prosecutors, sheriffs, state attorneys general and state treasurers are considered "representatives" simply because they are chosen by popular election
+sentence more_than_legislative: Congress intended the amendment to cover more than legislative elections
+sentence candidate_seeks: the word "candidate" refers to someone who is seeking an office
+sentence rep_class: an elected judge does not really fit having prevailed in a popular election on the evidence given
+sentence rep_rule: having prevailed in a popular election is not an accepted definition of "representative" in § 2 but one stipulated or contested for this dispute
+sentence rep_kind: having prevailed in a popular election is not convertible with "representative" in § 2 but only a sign or part of it, so fitting it makes "representative" in § 2 only presumably
+
+premise Substitution: more_than_legislative
+premise ElectedJudge: "An elected judge has prevailed in a popular election."
+premise ExecutiveOfficers: exec_reps
+premise Candidate: candidate_seeks
+
+rule JudgesRepresentatives: winner judge ==> representative judge
+unless JudgesRepresentatives: rep_class
+unless JudgesRepresentatives: rep_rule
+unless JudgesRepresentatives: rep_kind
+
+assess Conclusion: representative judge

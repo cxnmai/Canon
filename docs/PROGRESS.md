@@ -579,3 +579,18 @@ Template:
   - **X19 registered** before data, then given a scoring clarification (a P1 hit is the critic's term inside a pivot's phrase), also before data. A separate agent is collecting 20 fresh items.
 - **Evidence:** on Walton's own example ("every good law should be obeyed; the law of gravitation is a good law"), Canon lists `law` in Every and GoodLaw, his diagnosis. CLI test `same_meaning_pivots`; `bash scripts/ci.sh` passes. Pivot counts so far: tutorial 02 has 4, e12 6, X18 R03 3.
 - **Next:** run X19 when the data is in (translator, Canon, objector arms A and B, judge).
+
+## 2026-12-05: X19 run: same-meaning presumptions vs equivocation
+- **Who:** omp agent (claude-opus-5-5); collector, translator, two objectors and judge were separate agents.
+- **Did:**
+  - Collected 20 fresh items: 10 term-shift, 10 controls. The collector hit a rate limit once and was resumed.
+  - Neutralized the excerpt titles and sources before translation; fixed arm B's literal `Ok` labels mechanically. Both deviations are disclosed.
+  - Ran translator → two objector arms (A with the pivot list, B without) → blind judge.
+- **Evidence (`x19/`, `harness.py score`):**
+  - P1 held: the critic's term is among the pivots in 9/10 (judge 10/10); strictly, as a word of its own, 5/10.
+  - P2 held: median 4 pivots.
+  - P3 not met: arm A 4/10 yes/partly, 0 yes.
+  - P4 refuted: A 4/10 = B 4/10.
+  - P5: controls A 5/10, B 6/10.
+  - Exploratory: every term-shift match in both arms came through S9's definition questions (and S3 analogy for Q18), not through the pivot list.
+- **Next:** equivocation part 2 (ROADMAP): an attackable equivocation objection, then a registered S9 test on fresh items. Still waiting on the owner's first use.

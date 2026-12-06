@@ -1,0 +1,38 @@
+-- Q14. Descartes on mind and body. Scheme S9 (verbal classification) for the main step, from separability by God to distinctness; the other steps are D (deductive).
+
+sentence clear_idea_principle: if I have a vivid and clear thought of something, God could have created it in a way that exactly corresponds to my thought
+sentence think_apart: I can think vividly and clearly of the mind apart from the body
+sentence god_separable: the mind and the body can be separated by God
+sentence god_separates_distinct: things that can be separated by God are distinct from one another (are two)
+sentence mind_distinct: my mind is a distinct thing from my body
+sentence exist_thinking: I know that I exist and that nothing else belongs to my nature or essence except that I am a thinking thing
+sentence essence_thinking: my essence consists solely in my being a thinking thing
+sentence mind_is_me: my mind is me
+sentence idea_self: I have a vivid and clear idea of myself as something that thinks and is not extended, and a clear idea of body as something extended that does not think
+sentence really_distinct: I am really distinct from my body and can exist without it
+sentence dst_class: the mind and the body does not really fit being separable by God on the evidence given
+sentence dst_rule: being separable by God is not an accepted definition of being distinct from one another but one stipulated or contested for this dispute
+sentence dst_kind: being separable by God is not convertible with being distinct from one another but only a sign or part of it, so fitting it makes being distinct from one another only presumably
+
+premise ClearIdeaPrinciple: clear_idea_principle
+premise ThinkApart: think_apart
+premise SeparableMeansDistinct: god_separates_distinct
+premise ExistThinking: exist_thinking
+premise IdeaOfSelf: idea_self
+
+-- Step 1 (D): from the clear and vivid thought to separability by God.
+rule Separability: clear_idea_principle /\ think_apart ==> god_separable
+-- Step 2 (S9): separability by God is what makes two things distinct.
+rule Distinctness: god_separable /\ god_separates_distinct ==> mind_distinct
+unless Distinctness: dst_class
+unless Distinctness: dst_rule
+unless Distinctness: dst_kind
+
+-- Step 3 (D): the mind is me.
+rule MindIsMe: exist_thinking ==> essence_thinking
+rule Identity: essence_thinking ==> mind_is_me
+-- Step 4 (D): I am really distinct from my body.
+rule FinalStep: mind_distinct /\ mind_is_me /\ idea_self ==> really_distinct
+
+objection O1: ~ clear_idea_principle
+assess Conclusion: really_distinct

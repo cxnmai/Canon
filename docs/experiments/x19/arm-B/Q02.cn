@@ -1,0 +1,22 @@
+-- Q02. NFIB v. Sebelius. Scheme S9 (verbal classification): Congress's label, against its use of "taxes" elsewhere, keeps the payment out of "any tax" in the Anti-Injunction Act.
+
+kind exaction
+individual payment of exaction: the payment required by the individual mandate
+property aia_tax of exaction: is a "tax" within the Anti-Injunction Act's "any tax"
+sentence labelled_penalty: Congress labelled this exaction a "penalty" rather than a "tax"
+sentence others_taxes: the Affordable Care Act describes many other exactions it creates as "taxes"
+sentence any_tax_not_penalty: there is no immediate reason to think that a statute applying to "any tax" would apply to a "penalty"
+sentence lab_class: the payment does in fact fit being a "tax" in the Anti-Injunction Act's sense, despite its label
+sentence lab_rule: Congress's label is not an accepted test of what "tax" means in the Anti-Injunction Act, but a stipulation or a contested one
+sentence lab_kind: the label is only a sign of what is a "tax", not convertible with it, so a "penalty" label makes the payment a non-tax only presumably
+
+premise Label: labelled_penalty
+premise OtherExactions: others_taxes
+premise AnyTax: any_tax_not_penalty
+
+rule LabelPenalty: labelled_penalty /\ others_taxes /\ any_tax_not_penalty ==> ~ aia_tax payment
+unless LabelPenalty: lab_class
+unless LabelPenalty: lab_rule
+unless LabelPenalty: lab_kind
+
+assess Conclusion: ~ aia_tax payment

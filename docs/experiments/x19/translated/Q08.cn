@@ -1,0 +1,24 @@
+-- Q08. Alesina and Ardagna. Scheme S4 (sample): the sample of OECD fiscal adjustment episodes (confirmed by regression) shows spending-based adjustments do better. The parallel claim about fiscal stimuli is not formalized.
+
+sentence episodes: in episodes of large fiscal adjustments in OECD countries from 1970 to 2007, adjustments based on spending cuts and no tax increases more often reduced deficits and debt over GDP ratios, and less often created recessions, than adjustments based on tax increases
+sentence regression: simple regression analysis confirms these results
+sentence spending_better: fiscal adjustments based on spending cuts rather than tax increases are more likely to reduce deficits and debt over GDP ratios and less likely to create recessions
+sentence adj_sig: the pattern in the sample (the OECD fiscal adjustment episodes from 1970 to 2007) is not clear-cut enough, or not in the right direction, to support the inference about fiscal adjustments in general
+sentence adj_rep: the sample is not representative of fiscal adjustments in general
+sentence adj_stab: the pattern is not stable across all the circumstances about which we wish to infer fiscal adjustments in general
+sentence adj_size: the sample is not large enough and reliable enough to support the inference about fiscal adjustments in general
+sentence adj_valid: the sample is not measured in a way that gives valid information about fiscal adjustments in general
+sentence adj_alt: external considerations invalidate the claim about fiscal adjustments in general
+
+premise Episodes: episodes
+premise Regression: regression
+
+rule SpendingAdjustments: episodes /\ regression ==> spending_better
+unless SpendingAdjustments: adj_sig
+unless SpendingAdjustments: adj_rep
+unless SpendingAdjustments: adj_stab
+unless SpendingAdjustments: adj_size
+unless SpendingAdjustments: adj_valid
+unless SpendingAdjustments: adj_alt
+
+assess Conclusion: spending_better
