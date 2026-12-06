@@ -1,0 +1,21 @@
+-- Q15 Mackie: S7 generalizing (from one or several occasions to every occasion), then deductive steps.
+sentence sometimes_good: God has made men such that in their free choices they sometimes prefer what is good and sometimes what is evil
+sentence some_possible: there is no logical impossibility in a man's freely choosing the good on one, or on several, occasions
+sentence every_possible: there is no logical impossibility in a man's freely choosing the good on every occasion
+sentence could_make: God could have made men such that they always freely choose the good
+sentence better_open: there was open to God the obviously better possibility of making beings who would act freely but always go right
+sentence unsupported: the attributes are not really true of each case, or are poorly supported impressions
+sentence irrelevant: the cases do not bear on the conclusion about the group, or are not typical
+sentence insufficient: the attributes could be true and relevant yet the conclusion wrong; more needs to be known
+sentence counter_cases: the cases have other attributes, or there are counter-cases, so the conclusion is too strong or too weak
+
+premise Sometimes: sometimes_good
+premise Some: some_possible
+rule Every: some_possible ==> every_possible
+unless Every: unsupported
+unless Every: irrelevant
+unless Every: insufficient
+unless Every: counter_cases
+rule Could: every_possible ==> could_make
+rule Better: could_make /\ sometimes_good ==> better_open
+assess Conclusion: better_open

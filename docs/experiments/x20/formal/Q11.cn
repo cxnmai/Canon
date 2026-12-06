@@ -1,0 +1,17 @@
+-- Q11 Gonzales v. Raich: S9 verbal classification of "economic".
+kind activity
+individual csa of activity: the activities regulated by the CSA
+property commodity_activity of activity: is the production, distribution, and consumption of commodities
+property economic of activity: is economic
+sentence dictionary: Webster's Third New International Dictionary defines "economics" as the production, distribution, and consumption of commodities
+sentence misfit: the CSA's activities do not in fact fit the definition
+sentence contested_def: the production, distribution, and consumption of commodities is a definition of "economic" stipulated or contested for this dispute
+sentence sign_only: the production, distribution, and consumption of commodities is only a sign or part of being economic, not convertible with it
+
+premise Dictionary: dictionary
+premise Fits: commodity_activity csa
+rule Economic: ! x : 'activity. dictionary /\ commodity_activity x ==> economic x
+unless Economic: misfit
+unless Economic: contested_def
+unless Economic: sign_only
+assess Conclusion: economic csa

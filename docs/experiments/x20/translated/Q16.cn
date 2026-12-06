@@ -1,0 +1,25 @@
+-- Q16 OPERA: S4 sample.
+sentence early_arrival: an early arrival time of CNGS muon neutrinos with respect to the one computed assuming the speed of light in vacuum, of (60.7 +- 6.9 (stat.) +- 7.4 (sys.)) ns, was measured
+sentence baseline: the neutrino baseline of about 730 km was measured in a high precision geodesy campaign
+sentence velocity_diff: the muon neutrino velocity differs from the speed of light by (v-c)/c = (2.48 +- 0.28 (stat.) +- 0.30 (sys.)) x 10^-5
+sentence unclear_pattern: the pattern in the measurements is not clear-cut enough, or not in the right direction, to support the inference
+sentence unrepresentative: the measured neutrinos are not representative of the muon neutrinos about which the inference is drawn
+sentence unstable: the pattern would not be stable across the circumstances the inference covers
+sentence small_sample: the data are not large and reliable enough to support the inference
+sentence invalid_measure: the timing and baseline are not measured in a way that gives valid information on the velocity
+sentence external: external considerations invalidate the claim
+
+premise Early: early_arrival
+premise Baseline: baseline
+-- the excerpt answers sample size: "high-statistics data taken in 2009, 2010 and 2011"
+premise HighStatistics: ~ small_sample
+-- the excerpt answers validity: dedicated timing-system and detector upgrades allowed comparable systematic and statistical accuracies
+premise Upgrades: ~ invalid_measure
+rule Velocity: early_arrival /\ baseline ==> velocity_diff
+unless Velocity: unclear_pattern
+unless Velocity: unrepresentative
+unless Velocity: unstable
+unless Velocity: small_sample
+unless Velocity: invalid_measure
+unless Velocity: external
+assess Conclusion: velocity_diff

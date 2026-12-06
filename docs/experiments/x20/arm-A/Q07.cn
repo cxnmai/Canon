@@ -1,0 +1,21 @@
+-- Q07 Tversky & Kahneman: S4 sample.
+sentence majority_rank: the great majority of subjects rank the conjunctions (A&J and T&F) as more probable than their less representative constituents (J and T)
+sentence indirect_design: in the indirect tests one group of subjects evaluates the probability of the conjunction and another group evaluates its constituents
+sentence violates_rule: people's probability judgments do not conform to the conjunction rule
+sentence unclear_pattern: the pattern in the subjects' rankings is not clear-cut enough, or not in the right direction, to support the inference
+sentence unrepresentative: the subjects are not representative of the people about whom the inference is drawn
+sentence unstable: the pattern would not be stable across the circumstances the inference covers
+sentence small_sample: the sample of subjects is not large and reliable enough to support the inference
+sentence invalid_measure: the rankings are not measured in a way that gives valid information on people's probability judgments
+sentence external: external considerations invalidate the claim
+
+premise Majority: majority_rank
+premise Indirect: indirect_design
+rule Conjunction: majority_rank /\ indirect_design ==> violates_rule
+unless Conjunction: unclear_pattern
+unless Conjunction: unrepresentative
+unless Conjunction: unstable
+unless Conjunction: small_sample
+unless Conjunction: invalid_measure
+unless Conjunction: external
+assess Conclusion: violates_rule

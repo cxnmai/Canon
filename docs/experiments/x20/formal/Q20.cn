@@ -1,0 +1,21 @@
+-- Q20 Bond: S9 verbal classification of "chemical weapon" (ordinary meaning).
+kind substance
+individual bond_chems of substance: potassium dichromate and 10-chloro-10H-phenoxarsine as Bond used them
+individual detergent of substance: the detergent under the kitchen sink
+individual stain_remover of substance: the stain remover in the laundry room
+property ordinary_cw of substance: is ordinarily described as a "chemical weapon"
+property covered of substance: falls within section 229
+sentence worlds_apart: Bond's crime is worlds apart from poisoning a city's water supply
+sentence misfit: the substance does not in fact fit: it is ordinarily described as a "chemical weapon"
+sentence contested_def: the ordinary meaning of "chemical weapon" is a definition of section 229's reach stipulated or contested for this dispute
+sentence sign_only: the ordinary meaning is only a sign or part of the statute's reach, not convertible with it
+
+premise Worlds: worlds_apart
+premise Detergent: ~ ordinary_cw detergent
+premise StainRemover: ~ ordinary_cw stain_remover
+rule Fit: worlds_apart /\ ~ ordinary_cw detergent /\ ~ ordinary_cw stain_remover ==> ~ ordinary_cw bond_chems
+rule Cover: ! x : 'substance. ~ ordinary_cw x ==> ~ covered x
+unless Cover: misfit
+unless Cover: contested_def
+unless Cover: sign_only
+assess Conclusion: ~ covered bond_chems

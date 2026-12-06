@@ -1,0 +1,15 @@
+-- Q19 Malthus: D deductive (no scheme fits; a chain of three steps).
+sentence pop_geo: population, when unchecked, increases in a geometrical ratio
+sentence subs_arith: subsistence increases only in an arithmetical ratio
+sentence food_law: food is necessary to the life of man
+sentence pop_greater: the power of population is indefinitely greater than the power in the earth to produce subsistence for man
+sentence check_strong: there is a strong and constantly operating check on population from the difficulty of subsistence
+sentence difficulty_felt: the difficulty of subsistence must fall somewhere and be severely felt by a large portion of mankind
+
+premise Population: pop_geo
+premise Subsistence: subs_arith
+premise Law: food_law
+rule Power: pop_geo /\ subs_arith ==> pop_greater
+rule Check: pop_greater /\ food_law ==> check_strong
+rule Fall: check_strong ==> difficulty_felt
+assess Conclusion: difficulty_felt

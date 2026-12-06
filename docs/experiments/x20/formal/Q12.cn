@@ -1,0 +1,23 @@
+-- Q12 Fredrickson & Losada: S4 sample.
+sentence study: participants (N=188) completed an initial survey to identify flourishing mental health and then provided daily reports of positive and negative emotions over 28 days
+sentence mean_above: the mean ratio of positive to negative affect was above 2.9 for individuals classified as flourishing
+sentence mean_below: the mean ratio of positive to negative affect was below 2.9 for individuals not classified as flourishing
+sentence characterizes: a ratio of positive to negative affect at or above 2.9 characterizes individuals in flourishing mental health
+sentence unclear_pattern: the pattern in the sample is not clear-cut enough, or not in the right direction, to support the inference
+sentence unrepresentative: the sample is not representative of the group about which the inference is drawn
+sentence unstable: the pattern would not be stable across the circumstances the inference covers
+sentence small_sample: the sample is not large and reliable enough to support the inference
+sentence invalid_measure: the sample is not measured in a way that gives valid information on the population attributes
+sentence external: external considerations invalidate the claim
+
+premise Study: study
+premise Above: mean_above
+premise Below: mean_below
+rule Threshold: study /\ mean_above /\ mean_below ==> characterizes
+unless Threshold: unclear_pattern
+unless Threshold: unrepresentative
+unless Threshold: unstable
+unless Threshold: small_sample
+unless Threshold: invalid_measure
+unless Threshold: external
+assess Conclusion: characterizes

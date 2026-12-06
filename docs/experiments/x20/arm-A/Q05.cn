@@ -1,0 +1,25 @@
+-- Q05 Scott: S6 policy.
+sentence medicare_bankrupt: Medicare goes bankrupt in four years
+sentence ss_bankrupt: Social Security goes bankrupt in 12 years
+sentence no_sunset: no one that Scott knows of wants to sunset Medicare or Social Security
+sentence not_discussed: we do not even talk about it
+sentence ought_figure_out: we ought to figure out how to preserve those programs
+sentence not_a_problem: this is not really a problem, or the problem is not well defined
+sentence conflicting_goals: the goal is not desirable enough, or conflicts with goals we do not wish to sacrifice
+sentence impractical: it is not practically possible to carry out the plan
+sentence plan_undefined: the plan is not well defined
+sentence side_effects: there are negative side effects that should be taken into account
+sentence better_alternative: there are better alternatives that could achieve the goal
+
+premise Medicare: medicare_bankrupt
+premise SocialSecurity: ss_bankrupt
+premise NoSunset: no_sunset
+premise Silence: not_discussed
+rule Preserve: medicare_bankrupt /\ ss_bankrupt /\ no_sunset /\ not_discussed ==> ought_figure_out
+unless Preserve: not_a_problem
+unless Preserve: conflicting_goals
+unless Preserve: impractical
+unless Preserve: plan_undefined
+unless Preserve: side_effects
+unless Preserve: better_alternative
+assess Conclusion: ought_figure_out

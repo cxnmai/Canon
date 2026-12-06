@@ -29,3 +29,10 @@ With the equivocation form and a checklist that offers it, an objector states th
 - The same model family plays every role.
 - 10 items per group: one item is 10 points.
 - Arm A differs from B in two ways (the form and the checklist that offers it). X20 tests the pair, not each part.
+
+## P1, scored before the objectors ran (2026-12-05)
+- **Strict recall: 5/10**, on Q08 `nothing`, Q09 `creates_privacy`, Q10 `unemployed`, Q14 `subject` and Q20 `ordinary_cw`. Not met and not refuted. Median pivots: 5.
+- **Misses:**
+  - Q02 (cuts), Q05 (bankrupt) and Q07 (probability): the word sits inside sentence symbols, so these are loose hits only.
+  - Q11: the translator's classifying word was "economic", while the critic's term is "commerce".
+  - Q03: "coercion" occurs once, as "coerce". The translator classified by "establishes".
