@@ -35,7 +35,8 @@ The tutor's memory for [the curriculum](README.md). Updated and committed after 
 ## Background
 
 - Took UCSB ECE 15A, *Fundamentals of Logic Design* (Boolean algebra, logic of propositions, minterm/maxterm expansions, Karnaugh maps, Quine–McCluskey; catalog: https://catalog.ucsb.edu/courses/ECE%2015A). Expect 1.2 (truth tables, normal forms) to be strong; check the material conditional and entailment, which circuit courses do not usually cover.
-- Took UCSB PHIL 4, *Introduction to Ethics* (catalog: https://catalog.ucsb.edu/courses/PHIL%204). Big interest in ethics: use ethical examples where they fit, and U5.2 (deontic logic) and the parked Kant case study are good motivators.
+- Took UCSB PHIL 4, *Introduction to Ethics* (catalog: https://catalog.ucsb.edu/courses/PHIL%204). Interested in ethics, but asked not to tilt examples toward it: pick examples on merit.
+- **Preference:** not starting from zero in logical reasoning. Start questions harder and climb fast; drop to easier only after a miss.
 
 ## Misconceptions to revisit
 
@@ -43,7 +44,7 @@ The tutor's memory for [the curriculum](README.md). Updated and committed after 
 
 ## Next
 
-Placement diagnostic, in progress: five questions, easy to hard, across U1, U2 and U4. Q1 done; Q2 (quantifier scope, "everyone ought to help someone" vs "someone everyone ought to help") asked. Remaining plan: Q3 natural deduction (conditional proof / discharge), Q4 trusted kernel (why only the kernel may make theorems), Q5 Dung grounded semantics. After the diagnostic, fill in the map and start the first subskill below level 4.
+Placement diagnostic, in progress: five questions, easy to hard, across U1, U2 and U4. Q1 done; Q2 raised in difficulty at the owner's request: the drinker paradox ("there is someone such that, if they drink, everyone drinks": valid in every non-empty domain?), probing quantifiers, the material conditional and case reasoning. Remaining plan: Q3 natural deduction (conditional proof / discharge), Q4 trusted kernel (why only the kernel may make theorems), Q5 Dung grounded semantics. After the diagnostic, fill in the map and start the first subskill below level 4.
 
 ## Notes
 
