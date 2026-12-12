@@ -650,3 +650,9 @@ Template:
   - No stored verdict changed across X15–X20.
   - `bash scripts/ci.sh` passes.
 - **Next:** translation fidelity, the remaining ROADMAP item 2.
+
+## 2026-12-11: Learning track for the owner
+- **Who:** omp agent (claude-opus-5-5)
+- **Did:** `docs/learning/`: a 23-subskill curriculum in five units (classical logic, proof assistants, automation and audit, argumentation, modal logic and language), each tied to Canon files and an exercise; `LOG.md` holds the skill map and session notes; `AGENTS.md` tells agents to read them for tutoring sessions.
+- **Evidence:** every repository path the curriculum names exists; every reading-list URL returned HTTP 200 on 2026-12-11.
+- **Next:** finish the placement diagnostic, then daily sessions per `LOG.md`.

@@ -10,6 +10,8 @@ This project runs for a long time, across many sessions, humans, and AI agents. 
 4. Skim [`docs/decisions/`](docs/decisions/) titles. Do not contradict an accepted ADR without writing a new ADR that supersedes it.
 5. Before you design something, read the relevant [`docs/research/`](docs/research/) survey.
 
+**Tutoring sessions.** When the owner asks to be tutored or to resume learning, skip the steps above. Read [`docs/learning/README.md`](docs/learning/README.md) and [`docs/learning/LOG.md`](docs/learning/LOG.md), follow the `socratic-tutor` skill, and update `LOG.md` and commit at the end of the session.
+
 ## 2. Work
 
 - Pick the **first unchecked task** in the current milestone, unless the user directs otherwise.
