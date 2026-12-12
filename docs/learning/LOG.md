@@ -32,15 +32,21 @@ The tutor's memory for [the curriculum](README.md). Updated and committed after 
 | 5.3 | Natural-language semantics | ? | |
 | 5.4 | Parsing | ? | |
 
+## Background
+
+- Took UCSB ECE 15A, *Fundamentals of Logic Design* (Boolean algebra, logic of propositions, minterm/maxterm expansions, Karnaugh maps, Quine–McCluskey; catalog: https://catalog.ucsb.edu/courses/ECE%2015A). Expect 1.2 (truth tables, normal forms) to be strong; check the material conditional and entailment, which circuit courses do not usually cover.
+- Took UCSB PHIL 4, *Introduction to Ethics* (catalog: https://catalog.ucsb.edu/courses/PHIL%204). Big interest in ethics: use ethical examples where they fit, and U5.2 (deontic logic) and the parked Kant case study are good motivators.
+
 ## Misconceptions to revisit
 
-(none yet)
+- Gaps from diagnostic Q1, not misconceptions: has not yet stated validity as "premises true ⇒ conclusion cannot be false" in their own words; did not say that (B), being invalid, is also unsound.
 
 ## Next
 
-Placement diagnostic, in progress: five questions, easy to hard, across U1, U2 and U4. Question 1 (validity vs soundness) asked on 2026-12-11. After the diagnostic, fill in the map and start the first subskill below level 4.
+Placement diagnostic, in progress: five questions, easy to hard, across U1, U2 and U4. Q1 done; Q2 (quantifier scope, "everyone ought to help someone" vs "someone everyone ought to help") asked. Remaining plan: Q3 natural deduction (conditional proof / discharge), Q4 trusted kernel (why only the kernel may make theorems), Q5 Dung grounded semantics. After the diagnostic, fill in the map and start the first subskill below level 4.
 
 ## Notes
 
 ### 2026-12-11: curriculum created
 - Curriculum written; placement diagnostic started.
+- Q1 (validity vs soundness): verdicts all correct (A valid, unsound because "every fish can fly" is false; B invalid). Explained B's flaw unprompted as the conditional not being a biconditional, plus an alternative cause: a countermodel intuition (affirming the consequent, not named). Provisional 1.1 ≈ 3.
