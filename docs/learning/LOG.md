@@ -1,6 +1,6 @@
 # Learning log
 
-The tutor's memory for [the curriculum](README.md). Update at the end of every session ("save state"): the skill map, misconceptions, and **Next**. Newest session at the bottom.
+The tutor's memory for [the curriculum](README.md). Updated and committed after every level change and every few exchanges: the skill map, misconceptions, and **Next** (precise enough to resume mid-topic). Newest note at the bottom.
 
 ## Skill map
 
@@ -40,7 +40,7 @@ The tutor's memory for [the curriculum](README.md). Update at the end of every s
 
 Placement diagnostic, in progress: five questions, easy to hard, across U1, U2 and U4. Question 1 (validity vs soundness) asked on 2026-12-11. After the diagnostic, fill in the map and start the first subskill below level 4.
 
-## Sessions
+## Notes
 
 ### 2026-12-11: curriculum created
 - Curriculum written; placement diagnostic started.

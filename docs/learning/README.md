@@ -1,15 +1,14 @@
 # Learning track: the logic behind Canon
 
-A curriculum for the project owner, taught Socratically by an agent using the `socratic-tutor` skill, one session a day. The goal is to understand every layer of Canon well enough to review and extend it, not only use it.
+A curriculum for the project owner, taught Socratically by an agent using the `socratic-tutor` skill. It is one continuous course with no sessions or schedule: do a few questions or a long stretch, whenever you like. The goal is to understand every layer of Canon well enough to review and extend it, not only use it.
 
-Progress, levels and notes live in [`LOG.md`](LOG.md). Nobody remembers between sessions, so the log is the tutor's memory.
+Progress, levels and notes live in [`LOG.md`](LOG.md). Agents remember nothing between conversations, so the log is the tutor's memory.
 
-## How a session runs
+## How it runs
 
-1. **Start:** say "tutor me" (or "resume"). The tutor reads `LOG.md`, renders the skill map, and continues from **Next**.
-2. **Warm-up (about 5 min):** unannounced review questions on earlier subskills (spaced review). A failed review lowers the level.
-3. **Main (about 25 min):** questions on the current subskill. Short explanations only for material you cannot derive yourself.
-4. **Close (about 5 min):** say "save state". The tutor updates `LOG.md` (levels, misconceptions, next step) and commits it.
+- **Pick up:** say "tutor me" (or "resume"). The tutor reads `LOG.md` and continues from **Next**, mid-topic if that is where you stopped.
+- **The loop:** one question at a time on the current subskill, with unannounced review questions on earlier subskills mixed in (spaced review; a failed review lowers the level). Short explanations only for material you cannot derive yourself.
+- **Stop anytime:** just stop. The tutor saves to `LOG.md` and commits after every level change and every few exchanges, so at most the last few answers are lost. "save state" forces a save.
 
 Levels: `0` unaware, `1` heard of it, `2` can follow along, `3` can do with help, `4` can do independently, `5` can teach it and handle edge cases. A level goes up only after two independent checks, one of them unprompted recall. **Target: 4 on every subskill**, and 5 on the starred ones (★), because they are the ones a contributor to Canon must be able to defend.
 
